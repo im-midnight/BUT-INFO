@@ -22,7 +22,7 @@ const matieres = [
   {
     id: "analyse",
     titre: "R303 - Analyse",
-    description: "Rien n'a encore été ajouté.",
+    description: "Résumé du cours + TD3 corrigé et commenté",
     lien: "pages/analyse/indexAnalyse.html",
     semestre: "S3",
   },
