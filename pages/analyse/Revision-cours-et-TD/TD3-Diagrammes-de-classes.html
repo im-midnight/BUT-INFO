@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 3 Diagrammes de classes (R303) | BUT Info Nantes</title>
+  <meta name="description" content="Correction du TD 3 R303 : diagrammes de classes.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 3 Diagrammes de classes (R303) | BUT Info Nantes">
+  <meta property="og:description" content="Correction du TD 3 R303 : diagrammes de classes.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html"}]}
+  </script>
+</head>
+<body>
+
+<style>
+  /* Mise en page : cours en colonne unique, cartes blanches sur fond gris très clair, palette bleue du cours de probabilités */
+  :root {
+    --bg: #f9fafb;
+    --fg: #222222;
+    --titre: #111111;
+    --muet: #555555;
+    --carte: #ffffff;
+    --bordure: #e5e7eb;
+    --bordure-tableau: #d1d5db;
+    --entete: #f3f4f6;
+    --accent: #2563eb;
+    --accent-titre: #1e3a8a;
+    --survol: #dbeafe;
+    --code-bg: #1f2937;
+    --code-fg: #f9fafb;
+    --tip-bg: #1f2937;
+    --tip-fg: #f9fafb;
+    --tip-titre: #60a5fa;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    max-width: 850px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    color: var(--fg);
+    background-color: var(--bg);
+    color-scheme: light;
+  }
+
+  h1 { text-align: center; margin-bottom: 2rem; color: var(--titre); }
+
+  .sous-titre { text-align: center; color: var(--muet); }
+
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  h2 {
+    margin-top: 0;
+    color: var(--accent-titre);
+    font-size: 1.25rem;
+    border-bottom: 2px solid var(--bordure);
+    padding-bottom: 0.5rem;
+    text-wrap: balance;
+  }
+
+  h3 { color: var(--titre); font-size: 1rem; margin: 1rem 0 0.25rem; }
+
+  ul { padding-left: 1.25rem; }
+  li { margin-bottom: 0.5rem; }
+
+  .enonce { font-style: italic; color: var(--muet); }
+
+  .exemple-titre {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muet);
+    margin: 1rem 0 0.4rem;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+  .alerte {
+    border-left: 4px solid var(--accent);
+    background: var(--survol);
+    padding: 0.6rem 0.9rem;
+    border-radius: 4px;
+    margin: 0.75rem 0;
+  }
+
+  /* Termes interactifs */
+  .terme {
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom: 2px dotted var(--accent);
+    cursor: help;
+    transition: background-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .terme:hover { background-color: var(--survol); }
+
+  .astuce-tactile { display: none; }
+
+  /* Tableau de synthèse */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--carte);
+    margin-top: 1rem;
+  }
+  th, td {
+    border: 1px solid var(--bordure-tableau);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background-color: var(--entete); }
+
+  /* Infobulle */
+  #tooltip {
+    position: absolute;
+    display: none;
+    width: 380px;
+    max-width: 90vw;
+    background: var(--tip-bg);
+    color: var(--tip-fg);
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  #tooltip h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--tip-titre);
+    font-size: 1.05rem;
+  }
+  #tooltip p { margin: 0.25rem 0; }
+  #tooltip code { background: rgba(255, 255, 255, 0.12); padding: 0 0.2rem; border-radius: 3px; }
+  .def-bloc { display: none; }
+  .def-bloc.actif { display: block; }
+
+  figure.schema { margin: 0.75rem 0 1rem; }
+  figure.schema img { display: block; max-width: 100%; height: auto; border: 1px solid var(--bordure); border-radius: 6px; background: #fff; }
+  figure.schema figcaption { font-size: 0.8rem; color: var(--muet); margin-top: 0.3rem; }
+
+  @media (hover: none) {
+    .astuce-souris { display: none; }
+    .astuce-tactile { display: inline; }
+    #tooltip {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      width: auto;
+      max-width: none;
+      max-height: 60vh;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body { padding-top: 1rem; padding-bottom: 1rem; }
+  }
+</style>
+
+
+<h1>TD 3 : Diagrammes de classes</h1>
+<p class="sous-titre">
+  <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="diagramme">termes soulignés en bleu</span> pour afficher leur définition.</em>
+</p>
+
+<section class="carte">
+  <h2>Le principe</h2>
+  <p>Chaque phrase de l'énoncé devient une partie de <span class="terme" data-def="diagramme">diagramme de classes</span>.</p>
+  <ul>
+    <li>On cherche les <span class="terme" data-def="classe">classes</span>.</li>
+    <li>On relie les classes par des <span class="terme" data-def="association">associations</span>, avec leurs <span class="terme" data-def="multiplicite">multiplicités</span> (combien d'objets de chaque côté).</li>
+    <li>On ajoute les <span class="terme" data-def="contrainte">contraintes</span> si l'énoncé en donne.</li>
+  </ul>
+</section>
+
+<section class="carte">
+  <h2>1. Répertoire et fichiers</h2>
+  <p class="enonce">Un répertoire contient des fichiers et des répertoires, chacun identifié avec un nom.</p>
+  <ul>
+    <li>Un fichier appartient à un seul répertoire. C'est une <span class="terme" data-def="composition">composition</span> (losange noir).</li>
+    <li>Si le répertoire est supprimé, ses fichiers le sont aussi.</li>
+    <li>Un répertoire peut contenir d'autres répertoires : le lien revient sur la même classe.</li>
+    <li>Avec les noms (qualifications), les multiplicités changent.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-01.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-02.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>2. Pièce, mur et brique</h2>
+  <p class="enonce">Une pièce contient des murs. Un mur est constitué de briques.</p>
+  <ul>
+    <li>Un mur peut être commun à deux pièces voisines. C'est une <span class="terme" data-def="agregation">agrégation</span> (losange blanc).</li>
+    <li>Un mur est fait de briques, et une brique appartient à un seul mur. C'est une <span class="terme" data-def="composition">composition</span> (losange noir).</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-03.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>3. Employés et clients d'un hôtel</h2>
+  <p class="enonce">Les employés d'un hôtel n'ont pas le droit de prendre une chambre dans ce même hôtel en tant que clients.</p>
+  <ul>
+    <li>On relie Hôtel et Personne par deux liens : <em>employé</em> et <em>clients</em>.</li>
+    <li>La <span class="terme" data-def="contrainte">contrainte</span> <code>{xor}</code> dit : l'un ou l'autre, jamais les deux.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-04.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>4. Une personne et les pays</h2>
+  <p class="enonce">Une personne est née dans un pays. Cette information n'est pas modifiable. Elle a visité un certain nombre de pays, dans un ordre donné, et ce nombre ne peut que croître. Elle aimerait encore visiter une liste de pays qu'elle a ordonnée.</p>
+  <ul>
+    <li><strong>a)</strong> Le pays de naissance ne change pas : <code>{frozen}</code>.</li>
+    <li><strong>b)</strong> Les pays visités sont dans un ordre : <code>{ordered}</code>. On n'en retire jamais : <code>{addOnly}</code>.</li>
+    <li><strong>c)</strong> Les pays à visiter sont dans un ordre : <code>{ordered}</code>.</li>
+    <li>Un pays ne peut pas être à la fois visité et à visiter : <code>{xor}</code>.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-05.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>5. Adhésion aux clubs</h2>
+  <p class="enonce">Des personnes adhèrent à des clubs de sport auprès desquels elles sont identifiées de manière unique.</p>
+  <ul>
+    <li>L'identifiant unique est un <span class="terme" data-def="attribut">attribut</span> <code>-id</code> de la classe Personne.</li>
+    <li>Une personne adhère à un club au maximum (<code>0..1</code>).</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-06.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>6. Banque centrale, agences et comptes</h2>
+  <p class="enonce">Une banque centrale a plusieurs banques (agences) numérotées. Chaque banque gère des comptes identifiés par des numéros.</p>
+  <h3>1re solution</h3>
+  <ul>
+    <li>Une banque centrale a plusieurs banques. Chaque banque a plusieurs comptes.</li>
+    <li>Les numéros sont écrits dans les classes.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-07.jpg"></figure>
+  <h3>2e solution (plus précise)</h3>
+  <ul>
+    <li>Les numéros sont écrits sur le lien. On dit qu'ils sont des <span class="terme" data-def="qualifieur">qualifieurs</span>.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-08.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>7. Périphériques et transactions boursières</h2>
+  <p class="enonce">Les modems et les claviers sont des périphériques d'entrée/sortie. Une transaction boursière est un achat ou une vente.</p>
+  <ul>
+    <li>Modem et clavier sont des sortes de périphérique : c'est une <span class="terme" data-def="generalisation">généralisation</span>.</li>
+    <li>La généralisation est <span class="terme" data-def="incomplet">incomplète</span> : il existe d'autres périphériques.</li>
+    <li>Achat et vente sont des sortes de transaction : c'est une <span class="terme" data-def="specialisation">spécialisation</span>.</li>
+    <li>Les classes du haut sont <span class="terme" data-def="abstraite">abstraites</span> : on ne crée pas d'objet directement avec elles.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-09.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>8. Compte bancaire : personne physique ou morale</h2>
+  <p class="enonce">Un compte bancaire peut appartenir à une personne physique ou morale.</p>
+  <ul>
+    <li>Première idée : deux liens séparés. C'est trop imprécis.</li>
+    <li>Meilleure idée : <em>Personne physique</em> et <em>Personne morale</em> sont des sortes de <em>Personne</em>.</li>
+    <li>Il n'y a alors qu'un seul lien entre Compte bancaire et Personne.</li>
+    <li>La contrainte <code>{xor}</code> dit : une personne physique OU morale, pas les deux.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-10.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-11.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>9. Mariage</h2>
+  <p class="enonce">Deux personnes peuvent être mariées. Donnez la modélisation avant la loi sur le mariage pour tous, puis depuis cette même loi.</p>
+  <ul>
+    <li>Avant la loi : seul un homme et une femme peuvent être mariés.</li>
+    <li>Depuis la loi : une personne physique peut être mariée à une autre personne physique. Le lien revient sur la même classe. Il faut ajouter la contrainte : une personne ne peut pas être mariée à elle-même.</li>
+    <li>Si on ajoute le PACS : c'est un second lien sur la même classe, avec <code>{xor}</code> (marié ou pacsé, pas les deux).</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-12.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-13.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>10. Vols, aéroports et escales</h2>
+  <p class="enonce">Un vol a un aéroport de départ et un aéroport d'arrivée. Un vol est piloté par un pilote et un co-pilote. Un aéroport dessert une ou plusieurs villes. Un vol peut comporter des escales dans des aéroports, et une escale a une heure d'arrivée et une heure de départ. Toute compagnie aérienne propose des vols.</p>
+
+  <h3>a) Départ et arrivée</h3>
+  <ul>
+    <li>Mauvaise idée : écrire les aéroports dans la classe Vol.</li>
+    <li>Mieux, mais on ne sait pas si l'aéroport est le départ ou l'arrivée.</li>
+    <li>Pas bon : un aéroport peut être le départ d'un vol et l'arrivée d'un autre. Une seule association ne suffit pas.</li>
+    <li>Bonne solution : deux liens entre Vol et Aéroport, nommés <span class="terme" data-def="role">+départ</span> et <span class="terme" data-def="role">+arrivée</span>.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-14.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-15.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-16.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-17.jpg"></figure>
+
+  <h3>b) Aéroport et villes</h3>
+  <ul>
+    <li>Un aéroport dessert une ou plusieurs villes : <code>1..*</code> côté Ville.</li>
+    <li>Une ville peut être desservie par zéro ou plusieurs aéroports : <code>0..*</code> côté Aéroport.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-18.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-19.jpg"></figure>
+
+  <h3>c) Escales</h3>
+  <ul>
+    <li>Une escale a lieu dans un seul aéroport. Un aéroport peut avoir plusieurs escales.</li>
+    <li>Une escale peut être dans deux vols différents. Ce n'est donc pas une composition : c'est une <span class="terme" data-def="agregation">agrégation</span>.</li>
+    <li>Les escales sont dans un ordre : <code>{ordonné}</code>.</li>
+    <li>L'escale a une heure d'arrivée et une heure de départ. Ces informations sont portées par une <span class="terme" data-def="classe-association">classe d'association</span>.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-20.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-21.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-22.jpg"></figure>
+
+  <h3>d) Compagnies et vols</h3>
+  <ul>
+    <li>Une compagnie propose des vols. On relie donc Compagnie et Vol.</li>
+    <li>Un vol a un pilote et un co-pilote. Ce sont deux liens, avec <code>{xor}</code>.</li>
+    <li>La solution finale regroupe tout le schéma.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-23.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-24.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-25.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>11. Structure d'arbre</h2>
+  <p class="enonce">Représentez la structure d'un arbre (élément, nœud, feuille).</p>
+  <ul>
+    <li>Un <span class="terme" data-def="element">élément</span> est la classe mère.</li>
+    <li>Un <span class="terme" data-def="noeud">nœud</span> contient 0..* éléments.</li>
+    <li>Une <span class="terme" data-def="feuille">feuille</span> ne contient rien.</li>
+    <li>Nœud et feuille sont des sortes d'élément.</li>
+  </ul>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-26.jpg"></figure>
+</section>
+
+<section class="carte">
+  <h2>Synthèse</h2>
+  <table>
+    <thead><tr><th>Notion</th><th>Quand l'utiliser</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Agrégation ◇</strong></td><td>Le lien est faible : la partie peut exister sans le tout.</td></tr>
+      <tr><td><strong>Composition ◆</strong></td><td>Le lien est fort : la partie disparaît avec le tout.</td></tr>
+      <tr><td><strong>Généralisation</strong></td><td>Plusieurs classes ont des points communs.</td></tr>
+      <tr><td><strong>Contrainte {xor}</strong></td><td>Un choix entre deux possibilités, jamais les deux.</td></tr>
+      <tr><td><strong>Association réflexive</strong></td><td>Une classe liée à elle-même.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- INFOBULLE : DÉFINITIONS DES TERMES -->
+<div id="tooltip">
+  <div id="def-diagramme" class="def-bloc">
+    <h3>Diagramme de classes</h3>
+    <p>Représentation UML de la structure statique d'un système : classes, attributs, associations et contraintes.</p>
+  </div>
+  <div id="def-classe" class="def-bloc">
+    <h3>Classe</h3>
+    <p>Rectangle en trois parties : nom, attributs, méthodes. C'est un modèle d'objets partageant les mêmes caractéristiques.</p>
+  </div>
+  <div id="def-association" class="def-bloc">
+    <h3>Association</h3>
+    <p>Lien entre deux classes, avec ses <strong>multiplicités</strong> aux deux extrémités et éventuellement un nom ou des rôles.</p>
+  </div>
+  <div id="def-multiplicite" class="def-bloc">
+    <h3>Multiplicité</h3>
+    <p>Nombre d'objets liés de chaque côté : <code>1</code>, <code>0..1</code>, <code>0..*</code>, <code>1..*</code>.</p>
+  </div>
+  <div id="def-contrainte" class="def-bloc">
+    <h3>Contrainte</h3>
+    <p>Règle écrite entre accolades, par exemple <code>{xor}</code> (choix exclusif), <code>{ordered}</code> (ordre) ou <code>{frozen}</code> (non modifiable).</p>
+  </div>
+  <div id="def-agregation" class="def-bloc">
+    <h3>Agrégation ◇</h3>
+    <p>Relation « tout-partie » <strong>faible</strong> : la partie peut exister et être partagée sans le tout. Losange blanc.</p>
+  </div>
+  <div id="def-composition" class="def-bloc">
+    <h3>Composition ◆</h3>
+    <p>Relation « tout-partie » <strong>forte</strong> : la partie est détruite avec le tout, et n'appartient qu'à un seul tout. Losange noir.</p>
+  </div>
+  <div id="def-generalisation" class="def-bloc">
+    <h3>Généralisation</h3>
+    <p>Relation d'héritage : la sous-classe hérite de la super-classe et la <strong>spécialise</strong>. Flèche à triangle blanc.</p>
+  </div>
+  <div id="def-specialisation" class="def-bloc">
+    <h3>Spécialisation</h3>
+    <p>Le même lien vu de l'autre côté : la super-classe se découpe en sous-classes plus précises.</p>
+  </div>
+  <div id="def-incomplet" class="def-bloc">
+    <h3>Généralisation incomplète</h3>
+    <p>Il existe d'autres sous-classes non représentées dans le diagramme. Notée <code>{incomplète}</code>.</p>
+  </div>
+  <div id="def-abstraite" class="def-bloc">
+    <h3>Classe abstraite</h3>
+    <p>Classe qu'on ne peut pas instancier directement. Son nom s'écrit en italique et elle sert de super-classe.</p>
+  </div>
+  <div id="def-attribut" class="def-bloc">
+    <h3>Attribut</h3>
+    <p>Donnée d'une classe (ex. <code>-id</code>, <code>-num</code>). En UML, un attribut n'est pas une association.</p>
+  </div>
+  <div id="def-reflexive" class="def-bloc">
+    <h3>Association réflexive</h3>
+    <p>Association d'une classe avec elle-même. Exemple : une <em>Personne</em> est mariée à une autre <em>Personne</em>.</p>
+  </div>
+  <div id="def-role" class="def-bloc">
+    <h3>Rôle</h3>
+    <p>Nom donné à une extrémité d'association (ex. <code>+départ</code>, <code>+arrivée</code>), utile quand une même classe est liée deux fois.</p>
+  </div>
+  <div id="def-classe-association" class="def-bloc">
+    <h3>Classe d'association</h3>
+    <p>Classe attachée à une association pour porter ses propres attributs (ex. les heures de l'escale).</p>
+  </div>
+  <div id="def-element" class="def-bloc">
+    <h3>Élément</h3>
+    <p>Super-classe commune à un nœud et à une feuille dans une structure d'arbre.</p>
+  </div>
+  <div id="def-noeud" class="def-bloc">
+    <h3>Nœud</h3>
+    <p>Élément qui peut contenir d'autres éléments (0..*).</p>
+  </div>
+  <div id="def-qualifieur" class="def-bloc">
+    <h3>Qualifieur</h3>
+    <p>Petit élément écrit sur une association pour réduire la multiplicité (ex. un numéro de compte).</p>
+  </div>
+  <div id="def-feuille" class="def-bloc">
+    <h3>Feuille</h3>
+    <p>Élément terminal de l'arbre, qui ne contient aucun autre élément.</p>
+  </div>
+</div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+  const termes = document.querySelectorAll('.terme');
+  const tactile = window.matchMedia('(hover: none)');
+  let termeOuvert = null;
+
+  function afficher(cle) {
+    document.querySelectorAll('.def-bloc').forEach(b => b.classList.remove('actif'));
+    const bloc = document.getElementById('def-' + cle);
+    if (!bloc) return;
+    bloc.classList.add('actif');
+    tooltip.style.display = 'block';
+  }
+
+  function masquer() {
+    tooltip.style.display = 'none';
+    termeOuvert = null;
+  }
+
+  termes.forEach(terme => {
+    const cle = terme.getAttribute('data-def');
+
+    terme.addEventListener('mouseenter', () => {
+      if (tactile.matches) return;
+      afficher(cle);
+    });
+
+    terme.addEventListener('mousemove', (e) => {
+      if (tactile.matches) return;
+      const decalage = 15;
+      let x = e.pageX + decalage;
+      let y = e.pageY + decalage;
+      if (x + tooltip.offsetWidth > window.innerWidth - 20) {
+        x = e.pageX - tooltip.offsetWidth - decalage;
+      }
+      if (x < 10) x = 10;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    });
+
+    terme.addEventListener('mouseleave', () => {
+      if (tactile.matches) return;
+      masquer();
+    });
+
+    terme.addEventListener('click', (e) => {
+      if (!tactile.matches) return;
+      e.stopPropagation();
+      if (termeOuvert === terme) {
+        masquer();
+        return;
+      }
+      termeOuvert = terme;
+      afficher(cle);
+    });
+  });
+
+  document.addEventListener('click', () => {
+    if (tactile.matches) masquer();
+  });
+</script>
+
+</body>
+</html>
