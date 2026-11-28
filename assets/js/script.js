@@ -199,6 +199,49 @@ const pages = [
     ],
   },
 
+
+
+  // R303
+  {
+    titre: "Analyse et diagrammes UML",
+    lien: "pages/analyse/cours-analyse-uml.html",
+    matiere: "analyse",
+    type: "Cours",
+    sections: [
+      "Les 3 types de diagrammes",
+      "1. Diagramme de cas d'utilisation",
+      "2. Diagramme de séquences",
+      "3. Diagramme d'activités",
+      "4. Diagramme de classes du domaine",
+      "5. Agrégation et composition",
+      "6. Workflow des exigences et de l'analyse",
+      "7. Design patterns à connaître",
+    ],
+  },
+  {
+    titre: "TD 3 : Diagrammes de classes",
+    lien: "pages/analyse/td3-diagrammes-de-classes.html",
+    matiere: "analyse",
+    type: "TD",
+    sections: [
+      "Le principe",
+      "1. Répertoire et fichiers",
+      "2. Pièce, mur et brique",
+      "3. Employés et clients d'un hôtel",
+      "4. Une personne et les pays",
+      "5. Adhésion aux clubs",
+      "6. Banque centrale, agences et comptes",
+      "7. Périphériques et transactions boursières",
+      "8. Compte bancaire : personne physique ou morale",
+      "9. Mariage",
+      "10. Vols, aéroports et escales",
+      "11. Structure d'arbre",
+      "Synthèse",
+    ],
+  },
+
+  
+
   // R304
   {
     titre: "Design patterns en Kotlin",
