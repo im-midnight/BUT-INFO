@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Modèles OSI et TCP/IP (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Les 7 couches du modèle OSI, le modèle TCP/IP, l'encapsulation, la couche physique (bande passante, débit, bande de base, modulation) et la sous-couche MAC.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/modeles.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="1. Modèles OSI et TCP/IP (R306)">
+  <meta property="og:description" content="Les 7 couches du modèle OSI, le modèle TCP/IP, l'encapsulation, la couche physique (bande passante, débit, bande de base, modulation) et la sous-couche MAC.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/modeles.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 680px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 12px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 13px; }
+    .schema-svg .boite { fill: var(--surface-2); stroke: var(--bordure-forte); stroke-width: 1.5; }
+    .schema-svg .boite-accent { fill: var(--info-fond); stroke: var(--primaire); stroke-width: 1.5; }
+    .schema-svg .cadre { fill: none; stroke: var(--bordure-forte); stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .schema-svg .lien { stroke: var(--primaire); stroke-width: 1.6; fill: none; }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 11px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "1. Modèles", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/modeles.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>1. Modèles OSI et TCP/IP</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="osi" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. MODELE OSI -->
+  <section class="loi-card">
+    <h2>1. Le modèle OSI (7 couches)</h2>
+    <p>Pour que des machines hétérogènes puissent communiquer, le réseau est découpé en <span class="terme" data-def="osi" tabindex="0">couches indépendantes</span>. Chaque couche offre un service à la couche supérieure et s'appuie sur la couche inférieure.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>N°</th><th>Couche</th><th>Rôle principal</th><th>Unité de données</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>7</strong></td><td><strong>Application</strong></td><td>Exécution des applications réseau (mail, web, transfert de fichiers…).</td><td>Données</td></tr>
+          <tr><td><strong>6</strong></td><td><strong>Présentation</strong></td><td>Syntaxe et sémantique : traduction (ex. ASN.1), compression, chiffrement.</td><td>Données</td></tr>
+          <tr><td><strong>5</strong></td><td><strong>Session</strong></td><td>Synchronisation du dialogue : échange bi- ou unidirectionnel, points de reprise.</td><td>Données</td></tr>
+          <tr><td><strong>4</strong></td><td><strong>Transport</strong></td><td>Découpe les messages, optimise et fiabilise le transfert de bout en bout (contrôle de flux, pertes, erreurs).</td><td><span class="terme" data-def="segment" tabindex="0">Segment</span> / Datagramme</td></tr>
+          <tr><td><strong>3</strong></td><td><strong>Réseau</strong></td><td>Interconnexion de réseaux hétérogènes : adressage et routage/relayage.</td><td><span class="terme" data-def="paquet" tabindex="0">Paquet</span></td></tr>
+          <tr><td><strong>2</strong></td><td><strong>Liaison</strong></td><td>Transforme le flot binaire en trames, gère la liaison locale (flux, erreurs, adressage, ACK).</td><td><span class="terme" data-def="trame" tabindex="0">Trame</span></td></tr>
+          <tr><td><strong>1</strong></td><td><strong>Physique</strong></td><td>Transfert des bits sur le médium (câbles, RJ45/BNC, codage électrique, topologie).</td><td>Bit (0 ou 1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <svg class="schema-svg" viewBox="0 0 660 280" role="img" aria-label="Architecture en 7 couches du modèle OSI entre deux hôtes et un routeur">
+      <rect class="cadre" x="50" y="12" width="150" height="232" rx="6"/>
+      <rect class="cadre" x="260" y="142" width="140" height="102" rx="6"/>
+      <rect class="cadre" x="460" y="12" width="150" height="232" rx="6"/>
+
+      <text class="titre-svg" x="125" y="264" text-anchor="middle">Hôte A</text>
+      <text class="titre-svg" x="330" y="264" text-anchor="middle">Routeur (couches 1 à 3)</text>
+      <text class="titre-svg" x="535" y="264" text-anchor="middle">Hôte B</text>
+
+      <!-- Hôte A & B -->
+      <rect class="boite-accent" x="65" y="22" width="120" height="24" rx="4"/><text x="125" y="38" text-anchor="middle">7. Application</text>
+      <rect class="boite-accent" x="475" y="22" width="120" height="24" rx="4"/><text x="535" y="38" text-anchor="middle">7. Application</text>
+
+      <rect class="boite" x="65" y="54" width="120" height="24" rx="4"/><text x="125" y="70" text-anchor="middle">6. Présentation</text>
+      <rect class="boite" x="475" y="54" width="120" height="24" rx="4"/><text x="535" y="70" text-anchor="middle">6. Présentation</text>
+
+      <rect class="boite" x="65" y="86" width="120" height="24" rx="4"/><text x="125" y="102" text-anchor="middle">5. Session</text>
+      <rect class="boite" x="475" y="86" width="120" height="24" rx="4"/><text x="535" y="102" text-anchor="middle">5. Session</text>
+
+      <rect class="boite-accent" x="65" y="118" width="120" height="24" rx="4"/><text x="125" y="134" text-anchor="middle">4. Transport</text>
+      <rect class="boite-accent" x="475" y="118" width="120" height="24" rx="4"/><text x="535" y="134" text-anchor="middle">4. Transport</text>
+
+      <rect class="boite-accent" x="65" y="150" width="120" height="24" rx="4"/><text x="125" y="166" text-anchor="middle">3. Réseau</text>
+      <rect class="boite-accent" x="275" y="150" width="110" height="24" rx="4"/><text x="330" y="166" text-anchor="middle">3. Réseau</text>
+      <rect class="boite-accent" x="475" y="150" width="120" height="24" rx="4"/><text x="535" y="166" text-anchor="middle">3. Réseau</text>
+
+      <rect class="boite" x="65" y="182" width="120" height="24" rx="4"/><text x="125" y="198" text-anchor="middle">2. Liaison</text>
+      <rect class="boite" x="275" y="182" width="110" height="24" rx="4"/><text x="330" y="198" text-anchor="middle">2. Liaison</text>
+      <rect class="boite" x="475" y="182" width="120" height="24" rx="4"/><text x="535" y="198" text-anchor="middle">2. Liaison</text>
+
+      <rect class="boite" x="65" y="214" width="120" height="24" rx="4"/><text x="125" y="230" text-anchor="middle">1. Physique</text>
+      <rect class="boite" x="275" y="214" width="110" height="24" rx="4"/><text x="330" y="230" text-anchor="middle">1. Physique</text>
+      <rect class="boite" x="475" y="214" width="120" height="24" rx="4"/><text x="535" y="230" text-anchor="middle">1. Physique</text>
+
+      <!-- Liens logiques & physiques -->
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="34" x2="475" y2="34"/>
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="66" x2="475" y2="66"/>
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="98" x2="475" y2="98"/>
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="130" x2="475" y2="130"/>
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="162" x2="275" y2="162"/>
+      <line class="lien" stroke-dasharray="4 3" x1="385" y1="162" x2="475" y2="162"/>
+      <line class="lien" stroke-dasharray="4 3" x1="185" y1="194" x2="275" y2="194"/>
+      <line class="lien" stroke-dasharray="4 3" x1="385" y1="194" x2="475" y2="194"/>
+      <line class="lien" x1="185" y1="226" x2="275" y2="226"/>
+      <line class="lien" x1="385" y1="226" x2="475" y2="226"/>
+    </svg>
+
+    <div class="a-retenir">
+      <p>Un <strong>routeur</strong> intermédiaire ne traite que les couches <strong>1 à 3</strong> (Physique, Liaison, Réseau). Les couches <strong>4 à 7</strong> (Transport à Application) fonctionnent <strong>de bout en bout</strong> entre l'hôte A et l'hôte B.</p>
+    </div>
+  </section>
+
+  <!-- 2. MODELE TCP/IP -->
+  <section class="loi-card">
+    <h2>2. Le modèle TCP/IP</h2>
+    <p>Dans la pratique (Internet), le modèle <span class="terme" data-def="tcpip" tabindex="0">TCP/IP</span> regroupe les 7 couches OSI en <strong>4 couches</strong> :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Couche TCP/IP</th><th>Équivalent OSI</th><th>Protocoles emblématiques</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Application</strong></td><td>Couches 5, 6, 7 (Session, Présentation, Application)</td><td>HTTP, DNS, SMTP, FTP, SSH</td></tr>
+          <tr><td><strong>Transport</strong></td><td>Couche 4 (Transport)</td><td>TCP, UDP</td></tr>
+          <tr><td><strong>Réseau (Internet)</strong></td><td>Couche 3 (Réseau)</td><td>IP (IPv4 / IPv6), ICMP</td></tr>
+          <tr><td><strong>Interface réseau</strong></td><td>Couches 1 et 2 (Physique, Liaison)</td><td>Ethernet, Wi-Fi, ARP</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. ENCAPSULATION -->
+  <section class="loi-card">
+    <h2>3. Encapsulation et désencapsulation</h2>
+    <p>Lors de l'émission d'un message depuis l'hôte A, chaque couche descendue ajoute son propre <span class="terme" data-def="encapsulation" tabindex="0">en-tête</span> (et parfois une queue de trame en couche 2) autour des données reçues de la couche supérieure :</p>
+    <ol>
+      <li><strong>Application :</strong> génère les données applicatives.</li>
+      <li><strong>Transport :</strong> ajoute l'en-tête TCP ou UDP → on obtient un <strong>segment</strong> (TCP) ou un <strong>datagramme</strong> (UDP).</li>
+      <li><strong>Réseau :</strong> ajoute l'en-tête IP → on obtient un <strong>paquet</strong>.</li>
+      <li><strong>Interface réseau :</strong> ajoute l'en-tête (et le contrôle d'erreur en fin) de liaison → on obtient une <strong>trame</strong>, transmise sous forme de <strong>bits</strong> sur le support physique.</li>
+    </ol>
+
+    <svg class="schema-svg" viewBox="0 0 640 165" role="img" aria-label="Principe d'encapsulation des données de la couche Application à la couche Physique">
+      <text class="etiquette" x="10" y="25">Couche Application</text>
+      <rect class="boite" x="180" y="8" width="220" height="26" rx="3"/><text x="290" y="25" text-anchor="middle">Données</text>
+
+      <text class="etiquette" x="10" y="61">Couche Transport</text>
+      <rect class="boite-accent" x="180" y="44" width="60" height="26" rx="3"/><text x="210" y="61" text-anchor="middle">TCP/UDP</text>
+      <rect class="boite" x="240" y="44" width="220" height="26" rx="3"/><text x="350" y="61" text-anchor="middle">Données</text>
+      <text class="etiquette" x="472" y="61">→ segment / datagramme</text>
+
+      <text class="etiquette" x="10" y="97">Couche Réseau</text>
+      <rect class="boite-accent" x="180" y="80" width="46" height="26" rx="3"/><text x="203" y="97" text-anchor="middle">IP</text>
+      <rect class="boite-accent" x="226" y="80" width="60" height="26" rx="3"/><text x="256" y="97" text-anchor="middle">TCP/UDP</text>
+      <rect class="boite" x="286" y="80" width="220" height="26" rx="3"/><text x="396" y="97" text-anchor="middle">Données</text>
+      <text class="etiquette" x="518" y="97">→ paquet</text>
+
+      <text class="etiquette" x="10" y="133">Couche Liaison</text>
+      <rect class="boite-accent" x="180" y="116" width="44" height="26" rx="3"/><text x="202" y="133" text-anchor="middle">MAC</text>
+      <rect class="boite-accent" x="224" y="116" width="46" height="26" rx="3"/><text x="247" y="133" text-anchor="middle">IP</text>
+      <rect class="boite-accent" x="270" y="116" width="60" height="26" rx="3"/><text x="300" y="133" text-anchor="middle">TCP/UDP</text>
+      <rect class="boite" x="330" y="116" width="220" height="26" rx="3"/><text x="440" y="133" text-anchor="middle">Données</text>
+      <rect class="boite-accent" x="550" y="116" width="36" height="26" rx="3"/><text x="568" y="133" text-anchor="middle">FCS</text>
+      <text class="etiquette" x="594" y="133">→ trame</text>
+    </svg>
+
+    <div class="astuce">
+      <p>À l'arrivée (désencapsulation), l'hôte B lit et retire les en-têtes en remontant la pile. Un routeur intermédiaire désencapsule jusqu'à la couche 3 pour lire l'adresse IP, puis ré-encapsule dans une nouvelle trame de couche 2 pour le réseau suivant.</p>
+    </div>
+  </section>
+
+  <!-- 4. COUCHE PHYSIQUE -->
+  <section class="loi-card">
+    <h2>4. Couche physique : canal, signal et transmission</h2>
+    <p>La couche 1 spécifie le <strong>canal</strong> et le <strong>signal</strong> sans aucune sémantique de l'information (niveau bit).</p>
+
+    <h3>Canal, bande passante et débit</h3>
+    <ul>
+      <li><strong>Canal :</strong> tout médium capable d'assurer le transfert d'une information binaire.</li>
+      <li><strong><span class="terme" data-def="bande-passante" tabindex="0">Bande passante</span> :</strong> plage des fréquences utilisables sur le canal, $W = F_{\max} - F_{\min}$.</li>
+      <li><strong><span class="terme" data-def="debit" tabindex="0">Débit</span> :</strong> nombre d'éléments binaires transmis par seconde, mesuré en bits par seconde (bps, ex. $D = 10\text{ Mbps}$).</li>
+      <li><strong>Signal :</strong> variation d'une grandeur physique porteuse d'informations (tension électrique, onde lumineuse optique, onde électromagnétique hertzienne).</li>
+    </ul>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Type de support</th><th>Bande passante typique</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Paire torsadée</td><td>$&gt; 100\text{ kHz}$</td></tr>
+          <tr><td>Câble coaxial</td><td>$&gt; 100\text{ MHz}$</td></tr>
+          <tr><td>Fibre optique</td><td>$&gt; 1\text{ GHz}$</td></tr>
+          <tr><td>Espace entre 2 antennes (sans fil)</td><td>Variable</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Deux types de transmissions</h3>
+    <ul>
+      <li><strong>Transmission en <span class="terme" data-def="bande-de-base" tabindex="0">bande de base</span> :</strong> changements d'états discrets du signal physique sans transposition en fréquence, avec une durée de bit constante. Exemples : codage binaire simple, codage <strong>Manchester</strong>, codage <strong>Manchester différentiel</strong>.</li>
+      <li><strong>Transmission d'un <span class="terme" data-def="modulation" tabindex="0">signal modulé</span> :</strong> utilisation d'une onde porteuse dont on modifie une caractéristique (modulation de fréquence, de phase…) pour augmenter le débit et diminuer le taux d'erreur.</li>
+    </ul>
+  </section>
+
+  <!-- 5. COUCHE LIAISON ET MAC -->
+  <section class="loi-card">
+    <h2>5. Couche liaison et sous-couche MAC</h2>
+    <p>La couche 2 (liaison de données) transforme le flot binaire brut de la couche 1 en <strong>trames</strong> et gère l'établissement, le maintien et la libération de la liaison entre terminaux : transmission, contrôle de flux, contrôle d'erreur, adressage des terminaux et accusé de réception.</p>
+    <p>Sur un réseau à diffusion (où plusieurs machines partagent le même médium), on distingue la sous-couche <strong>1bis : <span class="terme" data-def="mac" tabindex="0">MAC</span></strong> (<em>Medium Access Control</em>) :</p>
+    <ul>
+      <li><strong>Adressage des hôtes :</strong> identification matérielle par <strong>adresses MAC</strong>.</li>
+      <li><strong>Protocoles de gestion d'accès au canal :</strong>
+        <ul>
+          <li><code>CSMA/CD</code> (<em>Collision Detection</em>) : écoute puis émission et détection des collisions (Ethernet filaire historique).</li>
+          <li><code>CSMA/CA</code> (<em>Collision Avoidance</em>) : écoute et prévention des collisions avant d'émettre (réseaux sans fil Wi-Fi).</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Couche clé</th><th>Unité</th><th>Rôle essentiel à retenir</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Application (5–7)</td><td>Données</td><td>Interface avec les programmes (HTTP, DNS…)</td></tr>
+          <tr><td>Transport (4)</td><td>Segment / Datagramme</td><td>De bout en bout d'application à application (TCP, UDP)</td></tr>
+          <tr><td>Réseau (3)</td><td>Paquet</td><td>Interconnexion de réseaux, adressage IP et routage</td></tr>
+          <tr><td>Liaison + MAC (2 / 1bis)</td><td>Trame</td><td>Liaison locale, accès au médium (CSMA), adresses MAC</td></tr>
+          <tr><td>Physique (1)</td><td>Bit</td><td>Transmission des 0 et 1 (bande de base ou signal modulé)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-osi" class="def-bloc">
+      <h3>Modèle OSI</h3>
+      <p>Modèle de référence en 7 couches normalisé par l'ISO pour décrire les communications réseau de la couche Physique (1) à l'Application (7).</p>
+    </div>
+    <div id="def-tcpip" class="def-bloc">
+      <h3>Modèle TCP/IP</h3>
+      <p>Architecture en 4 couches effectivement utilisée sur Internet (Interface réseau, Réseau, Transport, Application).</p>
+    </div>
+    <div id="def-segment" class="def-bloc">
+      <h3>Segment / Datagramme</h3>
+      <p>Unité de données manipulée par la couche Transport : on parle de <strong>segment</strong> avec TCP et de <strong>datagramme</strong> avec UDP.</p>
+    </div>
+    <div id="def-paquet" class="def-bloc">
+      <h3>Paquet</h3>
+      <p>Unité de données de la couche Réseau (IP), contenant l'adresse IP source et l'adresse IP destination.</p>
+    </div>
+    <div id="def-trame" class="def-bloc">
+      <h3>Trame</h3>
+      <p>Unité de données de la couche Liaison (ex. trame Ethernet), encapsulant un paquet IP avec les adresses MAC.</p>
+    </div>
+    <div id="def-encapsulation" class="def-bloc">
+      <h3>Encapsulation</h3>
+      <p>Ajout successif d'en-têtes propres à chaque couche traversée lors de l'envoi des données sur le réseau.</p>
+    </div>
+    <div id="def-bande-passante" class="def-bloc">
+      <h3>Bande passante</h3>
+      <p>Largeur de la plage de fréquences utilisables sur un canal : différence entre la fréquence maximale et la fréquence minimale ($W = F_{\max} - F_{\min}$).</p>
+    </div>
+    <div id="def-debit" class="def-bloc">
+      <h3>Débit</h3>
+      <p>Quantité de bits transmis par seconde (en bps). À ne pas confondre avec la bande passante (en Hz).</p>
+    </div>
+    <div id="def-bande-de-base" class="def-bloc">
+      <h3>Transmission en bande de base</h3>
+      <p>Envoi direct du signal numérique discret sur le support sans transposition de fréquence (ex. codage Manchester).</p>
+    </div>
+    <div id="def-modulation" class="def-bloc">
+      <h3>Signal modulé</h3>
+      <p>Transmission utilisant une onde porteuse sinusoïdale dont on fait varier la fréquence, la phase ou l'amplitude selon les bits.</p>
+    </div>
+    <div id="def-mac" class="def-bloc">
+      <h3>MAC (Medium Access Control)</h3>
+      <p>Sous-couche de contrôle d'accès au canal partagé et d'adressage matériel des interfaces réseau.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

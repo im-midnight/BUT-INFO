@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.3 NAT : traduction d'adresses, PAT et port forwarding (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Network Address Translation (RFC 1631) : NAT statique et dynamique, SNAT/DNAT, PAT (IP Masquerading), port forwarding et port mapping.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/nat.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="5.3 NAT : traduction d'adresses, PAT et port forwarding (R306)">
+  <meta property="og:description" content="Network Address Translation (RFC 1631) : NAT statique et dynamique, SNAT/DNAT, PAT (IP Masquerading), port forwarding et port mapping.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/nat.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 650px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 11.5px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 13px; }
+    .schema-svg .boite { fill: var(--surface-2); stroke: var(--bordure-forte); stroke-width: 1.5; }
+    .schema-svg .boite-accent { fill: var(--info-fond); stroke: var(--primaire); stroke-width: 1.5; }
+    .schema-svg .fleche { stroke: var(--primaire); stroke-width: 1.8; fill: none; }
+    .schema-svg .pointe { fill: var(--primaire); }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 10.5px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "5. Services réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/index.html"}, {"@type": "ListItem", "position": 5, "name": "5.3 NAT", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/nat.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>5.3 NAT (Network Address Translation)</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="nat" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. PRINCIPE ET ROLE -->
+  <section class="loi-card">
+    <h2>1. Principe et rôle du NAT (RFC 1631)</h2>
+    <p>Les réseaux internes utilisent des adresses IPv4 privées (ex. <code>192.168.X.0/24</code>, RFC 1918) qui sont invalides et non routables sur Internet, ou confidentielles pour un usage externe.</p>
+    <p>Le <span class="terme" data-def="nat" tabindex="0">NAT</span> (<em>Network Address Translation</em>) est effectué par un routeur (passerelle NAT) qui <strong>réécrit à la volée les adresses IP</strong> dans l'en-tête des paquets entre les $N$ adresses IP internes et les $M$ adresses IP externes.</p>
+    <div class="a-retenir">
+      <p>Le NAT repose sur trois actions élémentaires : <strong>Source NAT (SNAT)</strong>, <strong>Destination NAT (DNAT)</strong> et <strong>Port NAT (PAT)</strong>.</p>
+    </div>
+  </section>
+
+  <!-- 2. NAT STATIQUE, DYNAMIQUE, SNAT, DNAT -->
+  <section class="loi-card">
+    <h2>2. NAT statique, NAT dynamique, SNAT et DNAT</h2>
+    <p>Le NAT classique (sans traduction de ports) fait correspondre $n$ adresses internes à $n$ adresses externes :</p>
+    <ul>
+      <li><strong>NAT statique :</strong> correspondance fixe 1-à-1 entre une IP privée (ex. <code>192.168.0.1</code>) et une IP publique (ex. <code>12.128.4.2</code>).</li>
+      <li><strong>NAT dynamique :</strong> attribution dynamique à partir d'un <em>pool</em> d'adresses publiques disponibles.</li>
+      <li><strong><span class="terme" data-def="snat" tabindex="0">SNAT</span> (interne → externe) :</strong> l'adresse IP <strong>source</strong> du paquet sortant est réécrite avec l'IP publique correspondante.</li>
+      <li><strong><span class="terme" data-def="dnat" tabindex="0">DNAT</span> (externe → interne) :</strong> l'adresse IP <strong>destination</strong> du paquet entrant (réponse ou accès entrant) est réécrite vers l'IP privée interne.</li>
+    </ul>
+    <div class="piege">
+      <p><strong>Limite du NAT 1-à-1 :</strong> une machine privée accède à Internet et ses adresses sont masquées, mais il faut autant d'adresses IP publiques que de machines simultanément connectées — cela ne résout donc pas la pénurie d'adresses IPv4.</p>
+    </div>
+  </section>
+
+  <!-- 3. PAT -->
+  <section class="loi-card">
+    <h2>3. PAT (Port Address Translation)</h2>
+    <p>Le <span class="terme" data-def="pat" tabindex="0">PAT</span> (ou <em>IP Masquerading</em>) fait correspondre $n$ adresses internes à $m &lt; n$ adresses externes (le plus souvent <strong>une seule adresse publique</strong>, comme sur une box Internet).</p>
+    <p>Il n'y a plus de correspondance directe 1-à-1 : la passerelle joue sur les <strong>numéros de ports</strong> TCP/UDP en maintenant une table de correspondance.</p>
+
+    <svg class="schema-svg" viewBox="0 0 650 155" role="img" aria-label="Fonctionnement du PAT réécrivant IP source et port source vers une seule IP publique">
+      <defs>
+        <marker id="arr-nat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" class="pointe"/>
+        </marker>
+      </defs>
+      <rect class="boite" x="15" y="16" width="120" height="44" rx="5"/><text class="titre-svg" x="75" y="35" text-anchor="middle">PC 1</text><text class="etiquette" x="75" y="51" text-anchor="middle">192.168.0.1:2509</text>
+      <rect class="boite" x="15" y="92" width="120" height="44" rx="5"/><text class="titre-svg" x="75" y="111" text-anchor="middle">PC 2</text><text class="etiquette" x="75" y="127" text-anchor="middle">192.168.0.4:1818</text>
+
+      <rect class="boite-accent" x="260" y="38" width="130" height="78" rx="6"/><text class="titre-svg" x="325" y="65" text-anchor="middle">Passerelle PAT</text><text class="etiquette" x="325" y="84" text-anchor="middle">LAN: 192.168.0.254</text><text class="etiquette" x="325" y="100" text-anchor="middle">WAN: 12.128.4.2</text>
+
+      <rect class="boite" x="515" y="50" width="120" height="54" rx="5"/><text class="titre-svg" x="575" y="74" text-anchor="middle">Serveur Web</text><text class="etiquette" x="575" y="91" text-anchor="middle">X.X.X.X:80</text>
+
+      <line class="fleche" x1="135" y1="38" x2="256" y2="62" marker-end="url(#arr-nat)"/>
+      <text class="etiquette" x="195" y="40" text-anchor="middle">src :2509</text>
+      <line class="fleche" x1="135" y1="114" x2="256" y2="92" marker-end="url(#arr-nat)"/>
+      <text class="etiquette" x="195" y="120" text-anchor="middle">src :1818</text>
+
+      <line class="fleche" x1="390" y1="68" x2="511" y2="68" marker-end="url(#arr-nat)"/>
+      <text class="etiquette" x="452" y="58" text-anchor="middle">12.128.4.2:4242</text>
+      <line class="fleche" x1="390" y1="88" x2="511" y2="88" marker-end="url(#arr-nat)"/>
+      <text class="etiquette" x="452" y="104" text-anchor="middle">12.128.4.2:4244</text>
+    </svg>
+
+    <h3>Avantages et inconvénients du PAT</h3>
+    <ul>
+      <li><strong>Avantages :</strong> économise massivement les adresses IPv4 publiques et masque l'architecture interne (sécurité).</li>
+      <li><strong>Inconvénients :</strong>
+        <ul>
+          <li>les machines internes ne sont plus directement joignables depuis Internet ;</li>
+          <li><strong>fragmentation :</strong> les fragments IP suivants ne contiennent pas d'en-tête TCP/UDP (donc pas de numéro de port) ;</li>
+          <li><strong>protocoles complexes :</strong> certains protocoles embarquent adresses IP ou ports dans leurs données applicatives (FTP, DHCP…) ou n'ont pas de port (ICMP).</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 4. PORT FORWARDING ET MAPPING -->
+  <section class="loi-card">
+    <h2>4. Port forwarding et port mapping</h2>
+    <p>Pour rendre un serveur interne (ex. <code>192.168.0.4</code>) accessible depuis Internet malgré le PAT, on configure une redirection entrante (DNAT) sur la passerelle NAT (<code>12.128.4.2</code>) :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Mécanisme</th><th>Fonctionnement</th><th>Exemple</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><span class="terme" data-def="port-forwarding" tabindex="0">Port forwarding</span></strong></td><td>Redirige le trafic reçu sur un port externe vers une machine interne sur le <strong>même port</strong>.</td><td><code>12.128.4.2:80</code> → <code>192.168.0.4:80</code></td></tr>
+          <tr><td><strong><span class="terme" data-def="port-mapping" tabindex="0">Port mapping</span></strong></td><td>Redirige le trafic reçu sur un port externe vers une machine interne sur un <strong>port différent</strong>.</td><td><code>12.128.4.2:80</code> → <code>192.168.0.4:8080</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="astuce">
+      <p>Avec une seule IP publique et du <em>port forwarding</em> sur le port 80, on ne peut exposer qu'un seul serveur Web standard sur le port 80 depuis l'extérieur (d'où l'intérêt d'un reverse proxy ou du <em>port mapping</em> sur d'autres ports).</p>
+    </div>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><strong>SNAT :</strong> réécrit l'IP source (sortie LAN → Internet). <strong>DNAT :</strong> réécrit l'IP destination (entrée Internet → LAN).</li>
+        <li><strong>PAT (Masquerading) :</strong> permet à tout un LAN privé de partager une unique IP publique grâce aux ports sources.</li>
+        <li><strong>Port forwarding / mapping :</strong> expose un service hébergé en interne via une règle DNAT sur un port donné.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-nat" class="def-bloc">
+      <h3>NAT (Network Address Translation)</h3>
+      <p>Technique de réécriture à la volée des adresses IP (et éventuellement des ports) par un routeur passerelle entre réseau privé et réseau public.</p>
+    </div>
+    <div id="def-snat" class="def-bloc">
+      <h3>SNAT (Source NAT)</h3>
+      <p>Traduction de l'adresse IP source d'un paquet sortant d'un réseau interne vers l'extérieur.</p>
+    </div>
+    <div id="def-dnat" class="def-bloc">
+      <h3>DNAT (Destination NAT)</h3>
+      <p>Traduction de l'adresse IP destination d'un paquet entrant depuis l'extérieur vers une machine interne.</p>
+    </div>
+    <div id="def-pat" class="def-bloc">
+      <h3>PAT (Port Address Translation)</h3>
+      <p>Variante du NAT (aussi appelée NAPT ou <em>IP Masquerading</em>) qui traduit à la fois l'IP et le port pour multiplexer plusieurs hôtes privés sur une seule IP publique.</p>
+    </div>
+    <div id="def-port-forwarding" class="def-bloc">
+      <h3>Port forwarding</h3>
+      <p>Redirection d'un port externe de la passerelle NAT vers le même port d'une machine interne.</p>
+    </div>
+    <div id="def-port-mapping" class="def-bloc">
+      <h3>Port mapping</h3>
+      <p>Redirection d'un port externe de la passerelle NAT vers un port différent sur une machine interne.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

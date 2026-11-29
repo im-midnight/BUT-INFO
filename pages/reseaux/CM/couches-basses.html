@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. Couches basses : équipements, ARP et MAC (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Équipements d'interconnexion (répéteur, hub, pont, switch, routeur, passerelle), protocole ARP et configuration MAC sous Linux (arp, ifconfig, iproute2).">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couches-basses.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="2. Couches basses : équipements, ARP et MAC (R306)">
+  <meta property="og:description" content="Équipements d'interconnexion (répéteur, hub, pont, switch, routeur, passerelle), protocole ARP et configuration MAC sous Linux (arp, ifconfig, iproute2).">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couches-basses.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "2. Couches basses", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couches-basses.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>2. Couches basses</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="arp" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. EQUIPEMENTS D'INTERCONNEXION -->
+  <section class="loi-card">
+    <h2>1. Équipements d'interconnexion par couche</h2>
+    <p>Selon la couche OSI à laquelle il opère, un équipement réseau ne lit pas les mêmes informations :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Couche OSI</th><th>Équipements</th><th>Ce qu'ils manipulent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Couche 1 (Physique)</strong></td><td>Câbles, cartes réseau, <span class="terme" data-def="repeteur" tabindex="0">répéteur</span> (<em>repeater</em>), <span class="terme" data-def="hub" tabindex="0">concentrateur</span> (<em>hub</em>)</td><td>Signaux électriques/optiques bruts (bits), sans lire d'adresse.</td></tr>
+          <tr><td><strong>Couche 2 (Liaison)</strong></td><td><span class="terme" data-def="pont" tabindex="0">Pont</span> (<em>bridge</em>), <span class="terme" data-def="switch" tabindex="0">commutateur</span> (<em>switch</em>)</td><td>Trames et <strong>adresses MAC</strong> sur le réseau local.</td></tr>
+          <tr><td><strong>Couche 3 (Réseau)</strong></td><td><span class="terme" data-def="routeur" tabindex="0">Routeur</span> (<em>router</em>)</td><td>Paquets et <strong>adresses IP</strong> pour interconnecter des réseaux différents.</td></tr>
+          <tr><td><strong>Couches supérieures (4–7)</strong></td><td>Passerelles applicatives (<em>gateway</em>)</td><td>Données et protocoles applicatifs (ex. proxy applicatif).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="a-retenir">
+      <p>Un <strong>hub</strong> (couche 1) diffuse le signal à tous les ports, tandis qu'un <strong>switch</strong> (couche 2) dirige la trame vers le port correspondant à l'adresse MAC destinataire. Pour changer de réseau IP, il faut un <strong>routeur</strong> (couche 3).</p>
+    </div>
+  </section>
+
+  <!-- 2. PROTOCOLE ARP -->
+  <section class="loi-card">
+    <h2>2. Le protocole ARP</h2>
+    <p>Pour envoyer une trame Ethernet sur un réseau local, l'émetteur connaît l'adresse IP du prochain saut mais doit trouver son adresse matérielle (MAC). Le protocole <span class="terme" data-def="arp" tabindex="0">ARP</span> (<em>Address Resolution Protocol</em>) assure l'association dynamique entre <strong>adresse réseau (IP)</strong> et <strong>adresse MAC (Ethernet)</strong>.</p>
+
+    <h3>Consulter et modifier le cache ARP</h3>
+    <p>Sous Linux, l'outil historique est <code>arp</code> et l'outil moderne du paquet <code>iproute2</code> est <code>ip neighbor</code> :</p>
+<pre data-lang="aucun"><code># Méthode historique (arp)
+# arp -s 192.168.1.1 ca:fe:00:ca:fe:00
+# arp
+Address         HWtype  HWaddress           Flags Mask   Iface
+172.21.60.1     ether   00:e0:b1:a9:75:c0   C            eth0
+192.168.1.1     ether   00:ca:fe:00:ca:fe   CM           eth0
+
+# Méthode moderne (iproute2)
+# ip neighbor add 192.168.1.1 lladdr 00:ca:fe:00:ca:fe dev eth0
+# ip neighbor show
+172.21.60.1 dev eth0 lladdr 00:e0:b1:a9:75:c0 STALE
+192.168.1.1 dev eth0 lladdr 00:ca:fe:00:ca:fe PERMANENT</code></pre>
+
+    <div class="astuce">
+      <p>Dans <code>ip neighbor show</code>, <code>lladdr</code> signifie <em>link-layer address</em> (adresse MAC). L'état <code>STALE</code> indique une entrée apprise dynamiquement qui devra être revalidée, alors que <code>PERMANENT</code> (ou drapeau <code>M</code> dans <code>arp</code>) désigne une entrée statique ajoutée manuellement.</p>
+    </div>
+  </section>
+
+  <!-- 3. CONFIGURATION MAC -->
+  <section class="loi-card">
+    <h2>3. Configuration et lecture de l'adresse MAC</h2>
+    <p>On peut consulter ou modifier l'<span class="terme" data-def="adresse-mac" tabindex="0">adresse MAC</span> d'une interface Ethernet (6 octets en hexadécimal séparés par des deux-points) avec <code>ifconfig</code> (ancien) ou <code>ip link</code> (<code>iproute2</code>).</p>
+
+<pre data-lang="aucun"><code># Avec ifconfig (vénérable)
+# ifconfig eth0 hw ether 00:ca:fe:00:ca:fe
+# ifconfig
+eth0      Link encap:Ethernet  HWaddr 00:ca:fe:00:ca:fe
+...
+
+# Avec iproute2 (recommandé)
+# ip link set eth0 addr 00:ca:fe:00:ca:fe
+# ip link show
+1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 00:ca:fe:00:ca:fe brd ff:ff:ff:ff:ff:ff</code></pre>
+
+    <h3>Décoder la sortie de <code>ip link show</code></h3>
+    <ul>
+      <li><strong><code>lo</code> :</strong> interface virtuelle de boucle locale (<em>loopback</em>), avec un <span class="terme" data-def="mtu" tabindex="0">MTU</span> de 65536 octets.</li>
+      <li><strong><code>eth0</code> :</strong> interface Ethernet physique (ou <code>enpXsY</code> en nommage prédictible), avec un MTU standard de 1500 octets.</li>
+      <li><strong><code>UP,LOWER_UP</code> :</strong> l'interface est activée logiquement (<code>UP</code>) et le lien physique est branché/actif (<code>LOWER_UP</code>).</li>
+      <li><strong><code>link/ether ... brd ff:ff:ff:ff:ff:ff</code> :</strong> adresse MAC de l'interface suivie de l'adresse MAC de diffusion (<em>broadcast</em>) sur le réseau local.</li>
+    </ul>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Besoin</th><th>Commande historique</th><th>Commande moderne (<code>iproute2</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Voir / modifier la table ARP</td><td><code>arp</code> / <code>arp -s &lt;ip&gt; &lt;mac&gt;</code></td><td><code>ip neighbor show</code> / <code>ip neighbor add &lt;ip&gt; lladdr &lt;mac&gt; dev &lt;iface&gt;</code></td></tr>
+          <tr><td>Voir / modifier les interfaces et MAC</td><td><code>ifconfig</code> / <code>ifconfig &lt;iface&gt; hw ether &lt;mac&gt;</code></td><td><code>ip link show</code> / <code>ip link set &lt;iface&gt; addr &lt;mac&gt;</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-arp" class="def-bloc">
+      <h3>ARP (Address Resolution Protocol)</h3>
+      <p>Protocole permettant de retrouver l'adresse MAC d'une machine sur le réseau local à partir de son adresse IP.</p>
+    </div>
+    <div id="def-repeteur" class="def-bloc">
+      <h3>Répéteur</h3>
+      <p>Équipement de couche 1 qui régénère et amplifie un signal physique pour augmenter la portée d'un câble.</p>
+    </div>
+    <div id="def-hub" class="def-bloc">
+      <h3>Concentrateur (Hub)</h3>
+      <p>Équipement de couche 1 qui réplique chaque signal reçu sur tous ses autres ports, créant un seul domaine de collision.</p>
+    </div>
+    <div id="def-pont" class="def-bloc">
+      <h3>Pont (Bridge)</h3>
+      <p>Équipement de couche 2 reliant deux segments de réseau local en filtrant les trames selon les adresses MAC.</p>
+    </div>
+    <div id="def-switch" class="def-bloc">
+      <h3>Commutateur (Switch)</h3>
+      <p>Pont multi-ports de couche 2 qui apprend les adresses MAC associées à chaque port et ne transfère les trames qu'au destinataire.</p>
+    </div>
+    <div id="def-routeur" class="def-bloc">
+      <h3>Routeur</h3>
+      <p>Équipement de couche 3 reliant plusieurs réseaux IP et acheminant les paquets grâce à sa table de routage.</p>
+    </div>
+    <div id="def-adresse-mac" class="def-bloc">
+      <h3>Adresse MAC</h3>
+      <p>Identifiant physique sur 48 bits (6 octets en hexadécimal, ex. <code>00:ca:fe:00:ca:fe</code>) attribué à une carte réseau.</p>
+    </div>
+    <div id="def-mtu" class="def-bloc">
+      <h3>MTU (Maximum Transmission Unit)</h3>
+      <p>Taille maximale en octets d'un paquet pouvant être encapsulé dans une trame sur une interface (1500 octets en Ethernet standard).</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

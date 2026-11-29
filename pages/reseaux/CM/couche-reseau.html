@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. Couche réseau : IPv4, CIDR, subnetting et routage (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Adressage IPv4, plages privées RFC 1918, notation CIDR, masque, méthode du nombre magique, subnetting, paquet IP, et routage statique et dynamique (RIP, OSPF).">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couche-reseau.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="3. Couche réseau : IPv4, CIDR, subnetting et routage (R306)">
+  <meta property="og:description" content="Adressage IPv4, plages privées RFC 1918, notation CIDR, masque, méthode du nombre magique, subnetting, paquet IP, et routage statique et dynamique (RIP, OSPF).">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couche-reseau.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "3. Couche réseau", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/couche-reseau.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>3. Couche réseau : IPv4 et routage</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="cidr" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. ADRESSAGE IPV4 -->
+  <section class="loi-card">
+    <h2>1. Adressage IPv4 et plages privées (RFC 1918)</h2>
+    <p>Chaque interface réseau d'un hôte possède (au moins) une adresse IP unique dans son réseau. Une adresse <strong>IPv4</strong> est un nombre de <strong>32 bits</strong> noté en décimal pointé (quatre octets compris entre 0 et 255 séparés par des points, ex. <code>192.168.2.200</code>).</p>
+    <p>Elle est structurée en deux parties séparées par le <strong>masque de sous-réseau</strong> :</p>
+    <ol>
+      <li><strong>Partie réseau (<code>netID</code>) :</strong> identifie le réseau.</li>
+      <li><strong>Partie hôte (<code>hostID</code>) :</strong> identifie la machine dans ce réseau.</li>
+    </ol>
+
+    <h3>Plages d'adresses privées (RFC 1918) et adresses spéciales</h3>
+    <p>Les adresses privées sont <strong>non routables sur Internet</strong> : toute organisation peut les utiliser en interne sans conflit avec les adresses publiques allouées par l'IANA.</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Préfixe / Bloc</th><th>Plage d'adresses</th><th>Usage (RFC)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code> à <code>10.255.255.255</code></td><td>Réseau privé (RFC 1918, $2^{24}$ adresses)</td></tr>
+          <tr><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code> à <code>172.31.255.255</code></td><td>Réseaux privés (RFC 1918, $2^{20}$ adresses)</td></tr>
+          <tr><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code> à <code>192.168.255.255</code></td><td>Réseaux privés (RFC 1918, $2^{16}$ adresses)</td></tr>
+          <tr><td><code>127.0.0.0/8</code></td><td><code>127.0.0.0</code> à <code>127.255.255.255</code></td><td>Boucle locale (<em>localhost</em>, RFC 1122)</td></tr>
+          <tr><td><code>169.254.0.0/16</code></td><td><code>169.254.0.0</code> à <code>169.254.255.255</code></td><td>Adresses locales autoconfigurées (APIPA, RFC 3927)</td></tr>
+          <tr><td><code>100.64.0.0/10</code></td><td><code>100.64.0.0</code> à <code>100.127.255.255</code></td><td>Espace partagé pour Carrier Grade NAT (RFC 6598)</td></tr>
+          <tr><td><code>224.0.0.0/4</code></td><td><code>224.0.0.0</code> à <code>239.255.255.255</code></td><td>Multicast / multidiffusion (RFC 5771)</td></tr>
+          <tr><td><code>255.255.255.255/32</code></td><td><code>255.255.255.255</code></td><td>Broadcast limité (RFC 919)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. CIDR ET MASQUE -->
+  <section class="loi-card">
+    <h2>2. Notation CIDR et utilisation du masque</h2>
+    <p>La notation <span class="terme" data-def="cidr" tabindex="0">CIDR</span> (<em>Classless Inter-Domain Routing</em>) supprime les anciennes classes fixes. On écrit <code>adresse/X</code>, où <code>X</code> indique le nombre de bits à <code>1</code> en tête du masque (toujours une succession de <code>1</code> suivie d'une succession de <code>0</code>).</p>
+
+    <h3>Table de correspondance des valeurs d'octet d'un masque</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Bits à 1 dans l'octet</th><th>Binaire</th><th>Décimal</th><th>CIDR équivalent (4ᵉ octet)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 bit</td><td><code>10000000</code></td><td><code>128</code></td><td><code>/25</code></td></tr>
+          <tr><td>2 bits</td><td><code>11000000</code></td><td><code>192</code></td><td><code>/26</code></td></tr>
+          <tr><td>3 bits</td><td><code>11100000</code></td><td><code>224</code></td><td><code>/27</code></td></tr>
+          <tr><td>4 bits</td><td><code>11110000</code></td><td><code>240</code></td><td><code>/28</code></td></tr>
+          <tr><td>5 bits</td><td><code>11111000</code></td><td><code>248</code></td><td><code>/29</code></td></tr>
+          <tr><td>6 bits</td><td><code>11111100</code></td><td><code>252</code></td><td><code>/30</code></td></tr>
+          <tr><td>7 bits</td><td><code>11111110</code></td><td><code>254</code></td><td><code>/31</code></td></tr>
+          <tr><td>8 bits</td><td><code>11111111</code></td><td><code>255</code></td><td><code>/32</code> (ou <code>/24</code> sur le 3ᵉ octet)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Opérations bit-à-bit avec le masque</h3>
+    <ul>
+      <li><strong>Adresse réseau :</strong> <code>IP ET Masque</code> (tous les bits de la partie hôte mis à <code>0</code>).</li>
+      <li><strong>Partie hôte :</strong> <code>IP ET (NON Masque)</code> (tous les bits de la partie réseau mis à <code>0</code>).</li>
+      <li><strong>Adresse de <span class="terme" data-def="diffusion" tabindex="0">diffusion</span> (broadcast) :</strong> partie réseau conservée et tous les bits de la partie hôte mis à <code>1</code>.</li>
+      <li><strong>Nombre d'hôtes utilisables :</strong> si $h = 32 - X$ bits restent pour l'hôte, on dispose de $2^h - 2$ adresses valides (on retire l'adresse réseau et l'adresse de diffusion).</li>
+    </ul>
+
+<pre data-lang="aucun"><code>Exemple : 192.168.168.38 avec masque 255.255.255.224 (/27)
+IP      : 11000000 10101000 10101000 00100110   (192.168.168.38)
+Masque  : 11111111 11111111 11111111 11100000   (255.255.255.224)
+------------------------------------------------------------------
+ET      : 11000000 10101000 10101000 00100000   =&gt; 192.168.168.32 (réseau)
+Broadcast : partie hôte à 1 (00111111 = 63)     =&gt; 192.168.168.63
+Hôtes valides : 192.168.168.33 à .62 (2^5 - 2 = 30 hôtes)</code></pre>
+
+    <div class="a-retenir">
+      <p>Pour savoir si une destination B est sur le <strong>même sous-réseau</strong> qu'un hôte A, A calcule <code>@A ET Masque</code> et <code>@B ET Masque</code>. Si les deux adresses réseau sont identiques, B est sur le même lien (remise directe) ; sinon, A doit passer par un routeur.</p>
+    </div>
+  </section>
+
+  <!-- 3. SUBNETTING ET NOMBRE MAGIQUE -->
+  <section class="loi-card">
+    <h2>3. Découpage en sous-réseaux (subnetting) et méthode du nombre magique</h2>
+
+    <h3>La méthode du nombre magique (calcul rapide sans binaire complet)</h3>
+    <p>Pour trouver rapidement l'adresse réseau et l'adresse de diffusion à partir d'un masque décimal :</p>
+    <ol>
+      <li>Repérer l'<strong>octet significatif</strong> du masque (le premier octet différent de <code>255</code> en partant de la gauche, s'il n'est pas nul).</li>
+      <li>Calculer le <strong>nombre magique</strong> : $\text{NM} = 256 - \text{octet significatif}$.</li>
+      <li>Lister les multiples de $\text{NM}$ ($0, \text{NM}, 2\cdot\text{NM}, \dots, 256$) :
+        <ul>
+          <li>L'octet correspondant de l'<strong>adresse réseau</strong> est le multiple de $\text{NM}$ immédiatement inférieur ou égal à celui de l'IP.</li>
+          <li>L'octet correspondant de l'<strong>adresse de diffusion</strong> est le multiple suivant moins 1 (les octets suivants à droite valent <code>255</code>).</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="astuce">
+      <p><strong>Exemple <code>192.20.4.1/21</code> :</strong> masque <code>255.255.248.0</code>. L'octet significatif est le 3ᵉ (<code>248</code>), donc $\text{NM} = 256 - 248 = 8$. Multiples de 8 : $0, 8, 16, \dots$ Comme $0 \le 4 &lt; 8$, l'adresse réseau est <code>192.20.0.0</code>, la diffusion est <code>192.20.7.255</code>, et la plage d'hôtes va de <code>192.20.0.1</code> à <code>192.20.7.254</code> ($2^{11} - 2 = 2046$ hôtes).</p>
+    </div>
+
+    <h3>Principe du découpage en sous-réseaux (Subnetting)</h3>
+    <p>Pour découper un réseau (ex. <code>192.168.22.0/24</code>) en plusieurs sous-réseaux afin d'isoler des services et limiter les domaines de diffusion, on <strong>emprunte $k$ bits de poids fort à la partie <code>hostID</code></strong> :</p>
+    <ul>
+      <li><strong>Nombre de sous-réseaux créés :</strong> $2^k$.</li>
+      <li><strong>Nouveau masque CIDR :</strong> $\text{CIDR}_{\text{initial}} + k$.</li>
+      <li><strong>Nombre d'hôtes par sous-réseau :</strong> $2^{h - k} - 2$.</li>
+    </ul>
+    <p>Ainsi, en empruntant $k = 2$ bits sur un <code>/24</code>, on obtient $2^2 = 4$ sous-réseaux en <code>/26</code> (<code>255.255.255.192</code>) de $2^6 - 2 = 62$ hôtes chacun : <code>.0/26</code>, <code>.64/26</code>, <code>.128/26</code> et <code>.192/26</code>.</p>
+  </section>
+
+  <!-- 4. CONFIGURATION IP ET PAQUET IP -->
+  <section class="loi-card">
+    <h2>4. Configuration IP sous Linux et paquet IPv4</h2>
+    <p>Sous Linux, l'attribution d'une adresse IP peut se faire de trois manières :</p>
+<pre data-lang="aucun"><code># 1. Fichier /etc/network/interfaces (configuration persistante Debian)
+iface eth0 inet static
+    address 192.168.1.1
+    netmask 255.255.255.0
+
+# 2. Commande historique ifconfig
+# ifconfig eth0 192.168.1.1/24
+
+# 3. Suite moderne iproute2
+# ip addr add 192.168.1.1/24 dev eth0
+# ip addr show</code></pre>
+
+    <h3>Structure d'un paquet IPv4</h3>
+    <p>L'en-tête IPv4 de base mesure 20 octets (hors options) découpés en mots de 32 bits :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Champ</th><th>Taille</th><th>Rôle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Version</strong></td><td>4 bits</td><td>Version du protocole (<code>4</code> pour IPv4).</td></tr>
+          <tr><td><strong>LET (IHL)</strong></td><td>4 bits</td><td>Longueur d'en-tête en mots de 32 bits (5 par défaut = 20 octets).</td></tr>
+          <tr><td><strong>Type de Service (ToS)</strong></td><td>8 bits</td><td>Priorité / qualité de service (DSCP/ECN).</td></tr>
+          <tr><td><strong>Longueur totale</strong></td><td>16 bits</td><td>Taille totale du paquet (en-tête + données) en octets.</td></tr>
+          <tr><td><strong>Identification / Flags / Fragment Offset</strong></td><td>16 + 3 + 13 bits</td><td>Gestion de la fragmentation des paquets dépassant le MTU.</td></tr>
+          <tr><td><strong><span class="terme" data-def="ttl" tabindex="0">Durée de vie (TTL)</span></strong></td><td>8 bits</td><td>Nombre maximal de routeurs traversables (décrémenté de 1 à chaque saut).</td></tr>
+          <tr><td><strong>Protocole</strong></td><td>8 bits</td><td>Protocole transporté : <code>0x06</code> (6) pour TCP, <code>0x11</code> (17) pour UDP, <code>0x01</code> pour ICMP.</td></tr>
+          <tr><td><strong>Checksum d'en-tête</strong></td><td>16 bits</td><td>Contrôle d'erreur sur l'en-tête IP (recalculé à chaque routeur car TTL change).</td></tr>
+          <tr><td><strong>Adresse Source / Destination</strong></td><td>32 + 32 bits</td><td>Adresses IPv4 de l'émetteur et du destinataire final.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. ROUTAGE : PRINCIPE ET MECANISME -->
+  <section class="loi-card">
+    <h2>5. Routage : principe, table et mécanisme</h2>
+    <p>Le <span class="terme" data-def="routage" tabindex="0">routage</span> permet l'interconnexion de réseaux différents (il est inutile sur un LAN isolé). Des hôtes spécialisés appelés <strong>routeurs</strong> (ou des machines ordinaires multi-interfaces avec routage activé) relaient les paquets d'un réseau à l'autre grâce à une <strong>table de routage</strong>.</p>
+    <p>Chaque ligne de la table contient essentiellement trois informations :</p>
+    <ol>
+      <li>Une <strong>adresse de réseau</strong> de destination.</li>
+      <li>Un <strong>masque de réseau</strong>.</li>
+      <li><strong>Comment l'atteindre :</strong> soit directement par une interface connectée sur ce réseau (<strong>routage direct</strong>), soit via un autre routeur identifié par son IP et l'interface de sortie (<strong>routage indirect</strong>).</li>
+    </ol>
+
+    <h3>Décision de routage (les 4 cas)</h3>
+    <p>Pour chaque paquet reçu, l'hôte ou le routeur parcourt sa table et applique le masque de chaque ligne à l'adresse IP destination (du préfixe le plus spécifique au moins spécifique) :</p>
+    <ol>
+      <li><strong>Réseau directement connecté :</strong> remise directe via le réseau local sous-jacent (ARP + trame).</li>
+      <li><strong>Réseau accessible via un routeur :</strong> le paquet est transmis au routeur (<em>next-hop</em>) <strong>sans modifier les adresses IP source et destination</strong>.</li>
+      <li><strong>Réseau absent, mais une route par défaut existe :</strong> le paquet est transmis au routeur désigné comme <span class="terme" data-def="passerelle" tabindex="0">passerelle par défaut</span> (<code>0.0.0.0/0</code>).</li>
+      <li><strong>Réseau absent et pas de route par défaut :</strong> le paquet est abandonné et un message <span class="terme" data-def="icmp" tabindex="0">ICMP</span> <code>Network is unreachable</code> est renvoyé à l'émetteur.</li>
+    </ol>
+  </section>
+
+  <!-- 6. ROUTAGE STATIQUE VS DYNAMIQUE -->
+  <section class="loi-card">
+    <h2>6. Routage statique et routage dynamique (RIP, OSPF)</h2>
+    <p>On distingue deux modes de construction des tables de routage :</p>
+    <ul>
+      <li><strong>Routage statique (non adaptatif) :</strong> les tables sont configurées manuellement par l'administrateur.</li>
+      <li><strong>Routage dynamique (adaptatif) :</strong> les routeurs échangent automatiquement des informations sur l'état du réseau et mettent à jour leurs tables en cas de coupure ou de nouvelle liaison.</li>
+    </ul>
+
+    <h3>Commandes de routage statique sous Linux</h3>
+<pre data-lang="aucun"><code># Dans /etc/network/interfaces (persistant)
+iface eth0 inet static
+    address 192.168.1.1
+    netmask 255.255.255.0
+    gateway 192.168.1.254
+    up route add -net 172.20.11.0/16 gw 192.168.1.253 dev eth0
+
+# Commande historique : route
+# route add -net 172.20.11.0/16 gw 192.168.1.253
+# route
+
+# Commande moderne iproute2 : ip route
+# ip route add 172.20.11.0/16 via 192.168.1.253
+# ip route show
+172.21.60.0/22 dev eth0 proto kernel scope link src 172.21.62.8
+10.0.0.0/8 via 172.21.63.5 dev eth0
+default via 172.21.60.1 dev eth0 metric 100</code></pre>
+
+    <h3>Les deux familles de routage dynamique</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Critère</th><th>Vecteur de distance (ex. RIP)</th><th>État de lien (ex. OSPF)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Principe d'échange</strong></td><td>Échange local d'informations globales : chaque routeur envoie sa table à ses voisins (union de tables).</td><td>Échange global d'informations locales : l'état des liens voisins est diffusé à tous les routeurs du domaine.</td></tr>
+          <tr><td><strong>Algorithme</strong></td><td>Bellman-Ford.</td><td>Dijkstra (<em>Shortest Path First</em> — SPF).</td></tr>
+          <tr><td><strong>Métrique</strong></td><td>Nombre de sauts (<em>hops</em>).</td><td>Qualité du lien, bande passante, encombrement, coût…</td></tr>
+          <tr><td><strong>Inconvénients</strong></td><td>Convergence lente, limité à 15 sauts max, problème du « comptage à l'infini ».</td><td>Charge de calcul plus élevée sur chaque routeur.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><strong>IPv4 :</strong> 32 bits = <code>netID</code> + <code>hostID</code> séparés par le masque CIDR <code>/X</code> ($2^{32-X}-2$ hôtes).</li>
+        <li><strong>Routeur :</strong> regarde l'IP destination dans sa table, choisit le prochain saut et laisse les adresses IP source/destination intactes (seule la trame L2 change).</li>
+        <li><strong>Statique vs dynamique :</strong> <code>ip route add</code> à la main vs protocoles adaptatifs <strong>RIP</strong> (vecteur de distance, Bellman-Ford) et <strong>OSPF</strong> (état de lien, Dijkstra).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-cidr" class="def-bloc">
+      <h3>CIDR (Classless Inter-Domain Routing)</h3>
+      <p>Notation <code>/X</code> indiquant le nombre de bits à 1 du masque de sous-réseau, permettant d'agréger ou de découper des réseaux sans contrainte de classe.</p>
+    </div>
+    <div id="def-diffusion" class="def-bloc">
+      <h3>Adresse de diffusion (Broadcast)</h3>
+      <p>Dernière adresse d'un sous-réseau (tous les bits d'hôte à 1). Un paquet envoyé à cette adresse est remis à tous les hôtes du sous-réseau.</p>
+    </div>
+    <div id="def-ttl" class="def-bloc">
+      <h3>TTL (Time To Live)</h3>
+      <p>Compteur décrémenté de 1 par chaque routeur traversé. S'il atteint 0, le paquet est détruit pour éviter les boucles de routage infinies.</p>
+    </div>
+    <div id="def-routage" class="def-bloc">
+      <h3>Routage</h3>
+      <p>Mécanisme d'acheminement d'un paquet IP d'un réseau à un autre à travers des routeurs.</p>
+    </div>
+    <div id="def-passerelle" class="def-bloc">
+      <h3>Passerelle par défaut (Default gateway)</h3>
+      <p>Routeur vers lequel une machine envoie tout paquet dont le réseau destination ne figure pas dans sa table de routage (route <code>0.0.0.0/0</code>).</p>
+    </div>
+    <div id="def-icmp" class="def-bloc">
+      <h3>ICMP (Internet Control Message Protocol)</h3>
+      <p>Protocole de contrôle associé à IP permettant de signaler des erreurs de routage (ex. <em>Network unreachable</em>) ou de tester la connectivité (<code>ping</code>).</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

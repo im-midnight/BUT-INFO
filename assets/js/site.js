@@ -110,8 +110,17 @@ const ButInfo = (() => {
       if (m && !meme(m.lien, page.lien)) {
         liste.push({ titre: m.titre, lien: m.lien, court: codeMatiere(m.titre) });
       }
-      const parent = page.parent && lesPages.find((p) => meme(p.lien, page.parent));
-      if (parent) liste.push({ titre: parent.titre, lien: parent.lien, court: parent.titre });
+      const parents = [];
+      const vus = new Set([page.lien]);
+      let courant = page;
+      while (courant.parent && !vus.has(courant.parent)) {
+        vus.add(courant.parent);
+        const parent = lesPages.find((p) => meme(p.lien, courant.parent));
+        if (!parent) break;
+        parents.unshift(parent);
+        courant = parent;
+      }
+      parents.forEach((p) => liste.push({ titre: p.titre, lien: p.lien, court: p.titre }));
       liste.push({ titre: page.titre });
       return liste;
     }
@@ -168,13 +177,26 @@ const ButInfo = (() => {
 
   // ███ 3. PRÉCÉDENT / SUIVANT ET PIED DE PAGE ███████████████████████
 
+  function parentRacine(page, lesPages) {
+    const vus = new Set([page.lien]);
+    let courant = page;
+    while (courant.parent && !vus.has(courant.parent)) {
+      vus.add(courant.parent);
+      const parent = lesPages.find((p) => meme(p.lien, courant.parent));
+      if (!parent) return courant.parent;
+      courant = parent;
+    }
+    return courant === page ? "" : courant.lien;
+  }
+
   function navigationCours(chemin) {
     if (typeof pages === "undefined") return null;
     const page = pages.find((p) => meme(p.lien, chemin));
     if (!page || page.sommaire) return null;
 
+    const groupe = parentRacine(page, pages);
     const voisines = pages.filter(
-      (p) => p.matiere === page.matiere && !p.sommaire && (p.parent || "") === (page.parent || "")
+      (p) => p.matiere === page.matiere && !p.sommaire && parentRacine(p, pages) === groupe
     );
     const i = voisines.indexOf(page);
     const avant = voisines[i - 1];
