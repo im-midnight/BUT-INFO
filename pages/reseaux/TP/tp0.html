@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TP0 : Routage statique et dynamique (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Routage avec ip route, forwarding, routes par défaut, trois routeurs en ligne et OSPF avec FRR.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp0.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TP0 : Routage statique et dynamique (R306)">
+  <meta property="og:description" content="Routage avec ip route, forwarding, routes par défaut, trois routeurs en ligne et OSPF avec FRR.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp0.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-img { display: block; max-width: 100%; height: auto; margin: 1rem auto 0; background: #fff; border-radius: 8px; padding: 0.5rem; }
+    td code, th code { white-space: nowrap; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp.html"}, {"@type": "ListItem", "position": 4, "name": "TP0 : Routage", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp0.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>R306 - TP0 : Routage</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="routage" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+  <p class="subtitle"><mark>Les réponses viennent de mon travail en séance et ne valent pas une correction.</mark></p>
+
+  <section class="loi-card">
+    <h2>Préambule : créer les machines</h2>
+    <p>Les TP réseaux se font sur des machines virtuelles. Il faut créer trois machines debian, <code>S1</code>, <code>S2</code> et <code>R1</code>, puis démarrer <code>S1</code> et <code>S2</code> (le détail de chaque commande est dans son <code>man</code>).</p>
+    <pre data-lang="aucun"><code>vm-add -d S1
+vm-add -d S2
+vm-add -d R1
+vm-ls
+vm-run S1
+vm-run S2</code></pre>
+    <p>Dans mes essais, <code>X</code> vaut <code>168</code> pour les adresses <code>172.X.…</code> et <code>10.X.…</code>, et <code>0</code> pour les <code>192.168.X.…</code>.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>1. Rappels</h2>
+    <h3>Adresse IP et masque</h3>
+    <p>Une adresse IP se découpe en une partie réseau et une partie hôte, séparées par le masque. Un ET bit à bit entre l'adresse et le masque donne l'adresse du réseau ; la partie hôte à 1 donne l'adresse de diffusion.</p>
+    <pre data-lang="aucun"><code>192.168.2.200   11000000.10101000.00000010.11001000
+   ET
+255.255.224.0   11111111.11111111.11100000.00000000
+   =
+192.168.0.0     11000000.10101000.00000000.00000000</code></pre>
+    <h3>Décision de routage</h3>
+    <p>À chaque ligne de la table de <span class='terme' data-def='routage' tabindex='0'>routage</span>, on applique le masque à l'adresse de destination. Quatre cas :</p>
+    <ul><li>le réseau est directement connecté : remise directe ;</li><li>le réseau est joignable via un <span class='terme' data-def='routeur' tabindex='0'>routeur</span> : le paquet lui est transmis sans changer les adresses IP ;</li><li>le réseau est absent mais il y a une route par défaut : le paquet part vers le routeur désigné ;</li><li>ni route ni route par défaut : message ICMP <code>Network is unreachable</code>.</li></ul>
+    <p>Le routage est <strong>statique</strong> quand les tables sont remplies à la main, <strong>dynamique</strong> quand un algorithme distribué les construit.</p>
+    <h3>Commandes <code>ip</code></h3>
+    <div class="table-wrapper"><table><thead><tr><th>Objet</th><th>Consulter</th><th>Modifier</th></tr></thead><tbody><tr><td>interface</td><td><code>ip link</code></td><td><code>ip link set eth1 up</code></td></tr><tr><td>adresse</td><td><code>ip addr</code></td><td><code>ip addr add 192.168.1.1/24 dev eth0</code></td></tr><tr><td>voisinage (ARP)</td><td><code>ip neigh</code></td><td>-</td></tr><tr><td>routes</td><td><code>ip route</code></td><td><code>ip route add 172.20.11.0/24 via 192.168.1.253</code> (<code>del</code>, <code>default</code>)</td></tr></tbody></table></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>2. Configuration réseau de S1</h2>
+    <div class="table-wrapper"><table><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody><tr><td>Combien d'interfaces ?</td><td>4 : <code>eth0</code> à <code>eth3</code> (à activer avec <code>ip link set up</code>).</td></tr><tr><td>Quelle IP ?</td><td><code>172.21.180.135/24</code>, attribuée en DHCP sur <code>host0</code>.</td></tr><tr><td>Quels types de liens ?</td><td>Ethernet (<code>link/ether</code>), plus la boucle locale <code>lo</code>.*</td></tr><tr><td>Quelle adresse MAC ?</td><td><code>72:af:41:04:54:c0</code> (<code>host0</code>).</td></tr><tr><td>État du cache ARP ?</td><td><code>ip neigh</code> est vide au départ, puis se remplit au premier échange avec un voisin (ici S2 après le ping).*</td></tr></tbody></table></div>
+    <p><small>* Ces deux réponses n'étaient pas notées en séance : ce sont des réponses générales.</small></p>
+    <h3>Les routes (<code>ip route</code>)</h3>
+    <pre data-lang="aucun"><code>default via 172.21.180.1 dev host0 proto dhcp src 172.21.180.135 metric 1024
+172.21.0.60 via 172.21.180.1 dev host0 proto dhcp src 172.21.180.135 metric 1024
+172.21.0.61 via 172.21.180.1 dev host0 proto dhcp src 172.21.180.135 metric 1024
+172.21.0.203 via 172.21.180.1 dev host0 proto dhcp src 172.21.180.135 metric 1024
+172.21.0.204 via 172.21.180.1 dev host0 proto dhcp src 172.21.180.135 metric 1024
+172.21.180.0/24 dev host0 proto kernel scope link src 172.21.180.135 metric 1024
+172.21.180.1 dev host0 proto dhcp scope link src 172.21.180.135 metric 1024</code></pre>
+    <ul><li>La route par défaut passe par la <span class='terme' data-def='passerelle' tabindex='0'>passerelle</span> <code>172.21.180.1</code>.</li><li>Quatre routes mènent à des hôtes précis (<code>172.21.0.60</code>, <code>.61</code>, <code>.203</code> et <code>.204</code>), via la même passerelle.</li><li><code>172.21.180.0/24</code> est le réseau local : remise directe (<code>proto kernel</code>).</li></ul>
+    <h3>Ajouter une IP sur eth3 et tester avec ping</h3>
+    <pre data-lang="aucun"><code># S1
+ip link set eth3 up
+ip a a 192.168.0.101/24 dev eth3
+# S2
+ip link set eth3 up
+ip a a 192.168.0.102/24 dev eth3
+
+# depuis S1
+ping 192.168.0.102
+64 bytes from 192.168.0.102: icmp_seq=1 ttl=64 time=0.056 ms
+64 bytes from 192.168.0.102: icmp_seq=2 ttl=64 time=0.071 ms</code></pre>
+    <p>Pour observer le trafic, on lance <code>vm-tcpdump S1 eth3</code> pendant un <code>ping</code> : on voit les messages <span class='terme' data-def='icmp' tabindex='0'>ICMP</span> <code>echo request</code> puis <code>echo reply</code>.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.1 Situation 1 : un routeur entre deux réseaux</h2>
+    <img class='schema-img' src='img/situation1.png' alt='S1, R1 et S2 reliés par les réseaux 172.X.1.0/24 et 172.X.2.0/24'>
+    <div class="table-wrapper"><table><thead><tr><th>Machine</th><th>Interface</th><th>Adresse</th></tr></thead><tbody><tr><td>S1</td><td>eth0</td><td>172.168.1.1/24</td></tr><tr><td>R1</td><td>eth0</td><td>172.168.1.254/24</td></tr><tr><td>R1</td><td>eth1</td><td>172.168.2.254/24</td></tr><tr><td>S2</td><td>eth1</td><td>172.168.2.1/24</td></tr></tbody></table></div>
+    <h3>Qui peut joindre qui depuis S1 ?</h3>
+    <ul><li>Possible : S1 elle-même et <code>172.168.1.254</code> (R1, même réseau).</li><li>Impossible : <code>172.168.2.254</code> et <code>172.168.2.1</code>, car S1 n'a aucune route vers <code>172.168.2.0/24</code> (<code>Network is unreachable</code>).</li><li>Avec la route ajoutée sur S1, R1 répond pour sa propre adresse <code>172.168.2.254</code>. En revanche S2 reste injoignable tant que R1 ne retransmet pas (<span class='terme' data-def='forwarding' tabindex='0'>forwarding</span>) et que S2 n'a pas de route retour.</li></ul>
+    <h3>Configuration avec routes statiques</h3>
+    <pre data-lang="aucun"><code># S1
+ip link set up eth0
+ip a add 172.168.1.1/24 dev eth0
+ip r a 172.168.2.0/24 via 172.168.1.254
+
+# S2
+ip link set up eth1
+ip a add 172.168.2.1/24 dev eth1
+ip r a 172.168.1.0/24 via 172.168.2.254
+
+# R1
+ip link set up eth0
+ip link set up eth1
+ip a add 172.168.1.254/24 dev eth0
+ip a add 172.168.2.254/24 dev eth1
+sysctl net.ipv4.ip_forward=1</code></pre>
+    <h3>Le forwarding</h3>
+    <ul><li>Consulter : <code>cat /proc/sys/net/ipv4/ip_forward</code> ou <code>sysctl net.ipv4.ip_forward</code>.</li><li><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code> écrit 1 dans ce fichier du noyau : le forwarding est actif tout de suite, mais perdu au redémarrage.</li><li>Pour le rendre permanent : décommenter <code>net.ipv4.ip_forward=1</code> dans <code>/etc/sysctl.conf</code>, puis <code>sysctl -p</code>.</li></ul>
+    <h3>Remplacer les routes par des routes par défaut</h3>
+    <pre data-lang="aucun"><code># S1
+ip r del 172.168.2.0/24
+ip r a default via 172.168.1.254
+
+# S2
+ip r del 172.168.1.0/24
+ip r a default via 172.168.2.254</code></pre>
+    <div class="a-retenir"><p>Une station ordinaire n'a besoin que d'<strong>une</strong> IP sur <strong>une</strong> interface avec <strong>une</strong> route par défaut. Seul le routeur a plusieurs interfaces et le forwarding activé.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.2 Situation 2 : trois routeurs en ligne</h2>
+    <img class='schema-img' src='img/situation2.png' alt='R1, R2 et R3 reliés en ligne, chacun avec une station derrière lui'>
+    <pre data-lang="aucun"><code>vm-add R2
+vm-add R3
+vm-add S3</code></pre>
+    <div class="table-wrapper"><table><thead><tr><th>Machine</th><th>Routes à ajouter</th></tr></thead><tbody><tr><td>S1</td><td><code>default via 172.168.1.254</code></td></tr><tr><td>S2</td><td><code>default via 172.168.2.254</code></td></tr><tr><td>S3</td><td><code>default via 172.168.3.254</code></td></tr><tr><td>R1</td><td><code>172.168.2.0/24</code> et <code>172.168.3.0/24</code> via <code>10.168.1.2</code></td></tr><tr><td>R2</td><td><code>172.168.1.0/24</code> via <code>10.168.1.1</code> ; <code>172.168.3.0/24</code> via <code>10.168.2.3</code></td></tr><tr><td>R3</td><td><code>172.168.1.0/24</code> et <code>172.168.2.0/24</code> via <code>10.168.2.2</code></td></tr></tbody></table></div>
+    <pre data-lang="aucun"><code># S1
+ip link set up eth0
+ip a add 172.168.1.1/24 dev eth0
+ip r a default via 172.168.1.254
+
+# R1
+ip link set up eth0
+ip link set up eth2
+ip a add 172.168.1.254/24 dev eth0
+ip a add 10.168.1.1/24 dev eth2
+ip r a 172.168.2.0/24 via 10.168.1.2
+ip r a 172.168.3.0/24 via 10.168.1.2
+sysctl net.ipv4.ip_forward=1
+
+# S2
+ip link set up eth1
+ip a add 172.168.2.1/24 dev eth1
+ip r a default via 172.168.2.254
+
+# R2
+ip link set up eth1
+ip link set up eth2
+ip link set up eth3
+ip a add 172.168.2.254/24 dev eth1
+ip a add 10.168.1.2/24 dev eth2
+ip a add 10.168.2.2/24 dev eth3
+ip r a 172.168.1.0/24 via 10.168.1.1
+ip r a 172.168.3.0/24 via 10.168.2.3
+sysctl net.ipv4.ip_forward=1
+
+# S3
+ip link set up eth2
+ip a add 172.168.3.1/24 dev eth2
+ip r a default via 172.168.3.254
+
+# R3
+ip link set up eth2
+ip link set up eth3
+ip a add 172.168.3.254/24 dev eth2
+ip a add 10.168.2.3/24 dev eth3
+ip r a 172.168.2.0/24 via 10.168.2.2
+ip r a 172.168.1.0/24 via 10.168.2.2
+sysctl net.ipv4.ip_forward=1</code></pre>
+    <div class="piege"><p>Ne pas oublier l'interface <code>eth3</code> de R3 (<code>10.168.2.3/24</code>) : sans elle, R2 ne peut pas joindre R3. Il faut aussi les routes dans les <strong>deux</strong> sens, sinon le ping part mais la réponse se perd.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>4. Routage dynamique avec OSPF</h2>
+    <img class='schema-img' src='img/situation3.png' alt='Trois routeurs reliés en triangle, chacun avec une station derrière lui'>
+    <p>Les stations gardent une IP et une route par défaut ; seuls les routeurs changent. <span class='terme' data-def='frr' tabindex='0'>FRR</span> installe les protocoles de routage dynamique, ici <span class='terme' data-def='ospf' tabindex='0'>OSPF</span>.</p>
+    <pre data-lang="aucun"><code># sur R1, R2 et R3
+apt update
+apt install frr</code></pre>
+    <h3>Les deux fichiers à produire</h3>
+    <ul><li><code>/etc/frr/daemons</code> : activer le démon avec <code>ospfd=yes</code>.</li><li><code>/etc/frr/frr.conf</code> : les adresses des interfaces, puis la déclaration des réseaux dans <code>router ospf</code>.</li></ul>
+    <p>Configuration de R1 (A = 1, B = 3, C = 2) :</p>
+    <pre data-lang="aucun"><code>interface ethB
+ ip address 10.X.3.1/24
+!
+interface ethC
+ ip address 10.X.2.1/24
+!
+interface ethA
+ ip address 172.X.1.254/24
+!
+router ospf
+ network 10.X.3.0/24 area 0
+ network 10.X.2.0/24 area 0
+ network 172.X.1.0/24 area 0
+!
+ passive-interface ethA</code></pre>
+    <ul><li><code>passive-interface ethA</code> : pas de voisin OSPF côté station, on n'y annonce que le réseau.</li><li>Le modèle du sujet ajoute <code>log file /var/log/frr/frr.log</code> et permet de régler <code>bandwidth</code> par interface pour avoir des coûts conformes.</li></ul>
+    <div class="table-wrapper"><table><thead><tr><th>Routeur</th><th>Réseaux déclarés dans <code>router ospf</code></th></tr></thead><tbody><tr><td>R1</td><td><code>10.X.3.0/24</code> (vers R2), <code>10.X.2.0/24</code> (vers R3), <code>172.X.1.0/24</code></td></tr><tr><td>R2</td><td><code>10.X.3.0/24</code> (vers R1), <code>10.X.1.0/24</code> (vers R3), <code>172.X.2.0/24</code></td></tr><tr><td>R3</td><td><code>10.X.2.0/24</code> (vers R1), <code>10.X.1.0/24</code> (vers R2), <code>172.X.3.0/24</code></td></tr></tbody></table></div>
+    <h3>Droits, logs et lancement</h3>
+    <pre data-lang="aucun"><code>chown frr:frr /etc/frr/frr.conf &amp;&amp; chmod 640 /etc/frr/frr.conf
+mkdir -p /var/log/frr &amp;&amp; chown frr:frr /var/log/frr
+systemctl restart frr</code></pre>
+    <h3>Vérifier</h3>
+    <ul><li>Démons lancés : <code>ps aux | grep -E "zebra|ospfd"</code>.</li><li>Table de routage FRR : <code>vtysh -c "show ip route"</code>, puis <code>ip route</code> côté noyau.</li><li>Informations OSPF : <code>show ip ospf</code>, avec <code>neighbor</code> ou <code>route</code> en complément.</li><li>Chemin emprunté : <code>ping</code> de S1 vers S2, puis <code>traceroute -n</code> (éventuellement <code>-I</code>).</li><li>Panne d'un lien R1-R2 : <code>ip link set ethX down</code> sur un des routeurs, puis constater la perte du voisin et le recalcul des routes.</li></ul>
+    <div class="a-retenir"><p>Dans <code>[110/1]</code>, 110 est la distance administrative d'OSPF et 1 le coût du lien. Distances : connectée 0, statique 1, BGP 20, OSPF 110, RIP 120. La plus petite l'emporte.</p></div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-forwarding" class="def-bloc">
+      <h3>Forwarding (retransmission IP)</h3>
+      <p>Fonction du noyau qui retransmet un paquet reçu sur une interface vers une autre. Il est désactivé par défaut : sans lui, une machine Linux ne se comporte pas en routeur.</p>
+    </div>
+    <div id="def-frr" class="def-bloc">
+      <h3>FRR</h3>
+      <p>Suite logicielle qui transforme un système Linux en routeur (OSPF, RIP, BGP...). Le démon <code>zebra</code> coordonne les démons de protocole comme <code>ospfd</code> ; on l'administre avec <code>vtysh</code>.</p>
+    </div>
+    <div id="def-icmp" class="def-bloc">
+      <h3>ICMP (Internet Control Message Protocol)</h3>
+      <p>Protocole de contrôle associé à IP permettant de signaler des erreurs de routage (ex. <em>Network unreachable</em>) ou de tester la connectivité (<code>ping</code>).</p>
+    </div>
+    <div id="def-ospf" class="def-bloc">
+      <h3>OSPF</h3>
+      <p>Protocole de routage dynamique à état de liens : chaque routeur connaît la carte du réseau et calcule ses routes avec le coût des liens (lié à la bande passante). Distance administrative : 110.</p>
+    </div>
+    <div id="def-passerelle" class="def-bloc">
+      <h3>Passerelle par défaut (Default gateway)</h3>
+      <p>Routeur vers lequel une machine envoie tout paquet dont le réseau destination ne figure pas dans sa table de routage (route <code>0.0.0.0/0</code>).</p>
+    </div>
+    <div id="def-routage" class="def-bloc">
+      <h3>Routage</h3>
+      <p>Mécanisme d'acheminement d'un paquet IP d'un réseau à un autre à travers des routeurs.</p>
+    </div>
+    <div id="def-routeur" class="def-bloc">
+      <h3>Routeur</h3>
+      <p>Équipement de couche 3 reliant plusieurs réseaux IP et acheminant les paquets grâce à sa table de routage.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

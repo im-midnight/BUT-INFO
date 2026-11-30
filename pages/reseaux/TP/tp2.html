@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TP2 : Firewall, nmap et iptables (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Scanner un réseau avec nmap puis se protéger avec iptables : politique DROP, règles sans état, puis conntrack.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp2.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TP2 : Firewall, nmap et iptables (R306)">
+  <meta property="og:description" content="Scanner un réseau avec nmap puis se protéger avec iptables : politique DROP, règles sans état, puis conntrack.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp2.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-img { display: block; max-width: 100%; height: auto; margin: 1rem auto 0; background: #fff; border-radius: 8px; padding: 0.5rem; }
+    td code, th code { white-space: nowrap; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp.html"}, {"@type": "ListItem", "position": 4, "name": "TP2 : Firewall", "item": "https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp2.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>R306 - TP2 : Firewall</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="firewall" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+  <p class="subtitle"><mark>Les réponses viennent de mon travail en séance et ne valent pas une correction.</mark></p>
+
+  <section class="loi-card">
+    <h2>Préambule : les machines</h2>
+    <p>Deux VM debian, <code>fw</code> (avec firewall) et <code>nfw</code> (sans), plus les machines <code>ro-dns</code> et <code>ro-tpR306-fw</code> fournies pour le TP.</p>
+    <pre data-lang="aucun"><code>vm-tp-add ro-dns
+vm-run ro-dns
+vm-tp-add ro-tpR306-fw
+vm-run ro-tpR306-fw
+
+vm-add -d fw
+vm-add -d nfw
+
+# fw
+ip link set up eth0
+ip a a 192.168.1.0/24 dev eth0
+# nfw
+ip link set up eth0
+ip a a 192.168.2.0/24 dev eth0
+
+# sur les deux
+apt-get update
+apt install nmap
+ip route add 192.168.0.0/16 dev eth0
+
+# sur fw
+apt install iptables
+
+# /etc/resolv.conf
+nameserver 192.168.0.254</code></pre>
+    <div class="piege"><p>Ici l'adresse de chaque VM est l'adresse du <em>réseau</em> (<code>192.168.1.0</code>). Linux l'accepte, mais il vaut mieux prendre une adresse d'hôte, comme <code>192.168.1.10/24</code>.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>1. Découvrir la cible avec nmap</h2>
+    <p><span class='terme' data-def='nmap' tabindex='0'>nmap</span> repère les hôtes actifs, leurs services et leurs versions, et le système d'exploitation.</p>
+    <div class="table-wrapper"><table><thead><tr><th>Option</th><th>Rôle</th></tr></thead><tbody><tr><td><code>-n</code></td><td>pas de résolution DNS des adresses (plus rapide)</td></tr><tr><td><code>-A</code></td><td>détection « agressive » : système, versions de services, scripts, traceroute</td></tr><tr><td><code>-T4</code></td><td>modèle de timing rapide (de <code>-T0</code> à <code>-T5</code>)</td></tr><tr><td><code>-p1-1023</code></td><td>plage de ports à tester</td></tr><tr><td><code>-sV</code></td><td>service et version pour chaque port ouvert</td></tr><tr><td><code>-O</code></td><td>détection du système d'exploitation</td></tr><tr><td><code>-sU</code></td><td>scan UDP</td></tr><tr><td><code>-Pn</code></td><td>ne pas faire de ping préalable, considérer l'hôte comme actif</td></tr><tr><td><code>-g 80</code></td><td>port source des paquets du scan (ici 80)</td></tr></tbody></table></div>
+    <pre data-lang="aucun"><code>nmap -n 192.168.0.254
+nmap -n -A -T4 192.168.0.254</code></pre>
+    <div class="a-retenir"><p>Réponses d'un scan SYN : rien = port <strong>filtré</strong> ; <code>RST, ACK</code> = <strong>fermé</strong> ; <code>SYN, ACK</code> = <strong>ouvert</strong>. Le scan de base (<code>-sS</code>) envoie un SYN sans finir la connexion ; le scan en mode utilisateur (<code>-sT</code>) fait une connexion TCP complète.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>2. Résultats sur mon réseau</h2>
+    <h3>Hôtes présents</h3>
+    <pre data-lang="aucun"><code>root@fw[~]# nmap 192.168.1.1-254
+Nmap scan report for 192.168.1.52
+Host is up (0.000084s latency).
+Not shown: 999 filtered tcp ports (no-response)
+PORT   STATE SERVICE
+80/tcp open  http</code></pre>
+    <p>nmap affiche aussi des erreurs <code>sendto ... Operation not permitted</code> (omises ici). L'hôte <code>192.168.1.52</code> a un serveur web.</p>
+    <h3>Services, versions et système de ma propre machine fw (192.168.1.0)</h3>
+    <pre data-lang="aucun"><code>nmap -T4 -p1-1023 192.168.1.0
+Not shown: 1022 closed tcp ports (reset)
+22/tcp open ssh
+
+nmap -sV -T4 -p1-1023 192.168.1.0
+22/tcp open  ssh  OpenSSH 9.2p1 Debian 2+deb12u2 (protocol 2.0)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+nmap -O -T4 192.168.1.0
+No exact OS matches for host
+Network Distance: 0 hops</code></pre>
+    <p>Les 1022 autres ports répondent <code>RST</code> (fermés). Pas de correspondance exacte pour le système, et « 0 hops » car la cible est la machine elle-même.</p>
+    <h3>Le service UDP de 192.168.0.254</h3>
+    <pre data-lang="aucun"><code>root@fw[~]# nmap -sU -p 53 192.168.0.254
+PORT   STATE SERVICE
+53/udp open  domain
+MAC Address: DE:C9:7B:74:71:01 (Unknown)</code></pre>
+    <p>C'est le serveur DNS (port UDP 53).</p>
+    <h3>Techniques de scan et flags TCP</h3>
+    <pre data-lang="aucun"><code>vm-tcpdump fw eth0
+
+nmap -sS -p 22 192.168.1.0
+nmap -sT -p 22 192.168.1.0
+nmap -sA -p 22 192.168.1.0
+nmap -sN -p 22 192.168.1.0</code></pre>
+    <div class="table-wrapper"><table><thead><tr><th>Option</th><th>Scan</th><th>Flags envoyés</th></tr></thead><tbody><tr><td><code>-sS</code></td><td>SYN (demi-connexion)</td><td>SYN</td></tr><tr><td><code>-sT</code></td><td>connexion complète</td><td>SYN, puis ACK une fois le SYN/ACK reçu</td></tr><tr><td><code>-sA</code></td><td>ACK (repère les règles du firewall)</td><td>ACK</td></tr><tr><td><code>-sN</code></td><td>Null</td><td>aucun flag</td></tr><tr><td><code>-sF</code></td><td>FIN</td><td>FIN</td></tr><tr><td><code>-sX</code></td><td>Xmas</td><td>FIN, PSH, URG</td></tr><tr><td><code>-sM</code></td><td>Maimon</td><td>FIN, ACK</td></tr></tbody></table></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>3. Netfilter et iptables</h2>
+    <p>Netfilter est le pare-feu intégré au noyau Linux, piloté par <code>iptables</code>. Il a des <span class='terme' data-def='netfilter' tabindex='0'>tables</span> (<code>filter</code>, <code>nat</code>, <code>mangle</code>) qui contiennent des règles groupées en <strong>chaînes</strong> : <code>PREROUTING</code>, <code>INPUT</code>, <code>FORWARD</code>, <code>OUTPUT</code>, <code>POSTROUTING</code>.</p>
+    <img class='schema-img' src='img/iptablesPrincipe.svg' alt='Parcours d'un paquet dans les chaînes Netfilter'>
+    <p>Pour protéger un poste, on n'utilise que la table <code>filter</code> et les chaînes <code>INPUT</code> et <code>OUTPUT</code>. <code>FORWARD</code> sert à un routeur-pare-feu.</p>
+    <pre data-lang="aucun"><code>iptables [-t table] [commande] [condition(s)] [-j cible]</code></pre>
+    <div class="table-wrapper"><table><thead><tr><th>Élément</th><th>Exemples</th></tr></thead><tbody><tr><td>Cible</td><td><code>ACCEPT</code>, <code>DROP</code> (détruit), <code>REJECT</code> (détruit et prévient l'expéditeur)</td></tr><tr><td>Commande</td><td><code>-A</code> ajouter, <code>-D</code> supprimer par numéro, <code>-F</code> vider, <code>-X</code> supprimer les chaînes, <code>-L</code> lister, <code>-P</code> politique par défaut</td></tr><tr><td>Conditions</td><td><code>-i</code>/<code>-o</code> interface, <code>-s</code>/<code>-d</code> IP, <code>-p</code> protocole, <code>--sport</code>/<code>--dport</code> ports, <code>--state</code> ou <code>--ctstate</code> état</td></tr></tbody></table></div>
+    <pre data-lang="aucun"><code>iptables -L -n -v --line-numbers
+iptables -D INPUT 2</code></pre>
+  </section>
+
+  <section class="loi-card">
+    <h2>4. Construire le pare-feu de fw</h2>
+    <p>Politique classique : tout bloquer, puis rouvrir ce qui est utile.</p>
+    <pre data-lang="aucun"><code>iptables -F
+iptables -X
+iptables -P INPUT DROP
+iptables -P OUTPUT DROP
+iptables -P FORWARD DROP</code></pre>
+    <ul><li>Un ping sur localhost ne marche plus.</li><li>Le dialogue DNS vers <code>192.168.0.254</code> ne marche plus.</li></ul>
+    <h3>Autoriser la boucle locale (interface lo)</h3>
+    <pre data-lang="aucun"><code>iptables -A INPUT -i lo -j ACCEPT
+iptables -A OUTPUT -o lo -j ACCEPT</code></pre>
+    <h3>Autoriser le DNS (UDP, port 53)</h3>
+    <pre data-lang="aucun"><code>iptables -A INPUT -i eth0 -p udp -s 192.168.0.254 --sport 53 -j ACCEPT
+iptables -A OUTPUT -o eth0 -p udp -d 192.168.0.254 --dport 53 -j ACCEPT</code></pre>
+    <h3>Autoriser HTTP en sortie (version sans état)</h3>
+    <pre data-lang="aucun"><code>iptables -A INPUT -p tcp --sport 80 -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 80 -j ACCEPT
+
+root@fw[~]# wget --no-proxy http://192.168.1.52
+HTTP request sent, awaiting response... 200 OK
+Length: 10701 (10K) [text/html]</code></pre>
+    <p>Le web marche, mais la configuration n'est pas satisfaisante : elle accepte <strong>n'importe quel</strong> paquet TCP dont le port source est 80, même sans connexion préalable. Un scanneur peut donc se faire passer pour un serveur web avec <code>-g 80</code>.</p>
+    <pre data-lang="aucun"><code>root@nfw[~]# nmap -g 80 192.168.1.0
+Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn
+Nmap done: 1 IP address (0 hosts up) scanned in 3.05 seconds</code></pre>
+    <p>Sans <code>-Pn</code>, nmap conclut que l'hôte est éteint, car le ping est bloqué. Avec <code>-Pn</code> il passe directement au scan des ports.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>5. Un pare-feu à états avec conntrack</h2>
+    <p>Le <span class='terme' data-def='stateless' tabindex='0'>pare-feu sans état</span> ne regarde qu'un paquet à la fois. Avec <span class='terme' data-def='conntrack' tabindex='0'>conntrack</span>, on n'accepte en retour que les paquets d'une connexion que <strong>nous</strong> avons ouverte. Après avoir supprimé les deux règles HTTP précédentes (<code>iptables -D</code>) :</p>
+    <pre data-lang="aucun"><code>iptables -A OUTPUT -o eth0 -p tcp -d 192.168.1.52 --dport 80 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A INPUT -i eth0 -p tcp -s 192.168.1.52 --sport 80 -m conntrack --ctstate ESTABLISHED -j ACCEPT</code></pre>
+    <pre data-lang="aucun"><code>root@nfw[~]# nmap -g 80 -Pn 192.168.1.0
+Not shown: 999 filtered tcp ports (no-response)
+PORT    STATE  SERVICE
+113/tcp closed ident</code></pre>
+    <p>Presque tous les ports sont maintenant <strong>filtrés</strong> : se faire passer pour un serveur web ne suffit plus.</p>
+    <div class="a-retenir"><p>Sortie : on accepte <code>NEW</code> et <code>ESTABLISHED</code> vers le serveur. Entrée : on n'accepte que <code>ESTABLISHED</code> depuis le serveur. Une réponse sans demande préalable (état <code>NEW</code> ou <code>INVALID</code>) est refusée.</p></div>
+    <div class="astuce"><p>Pour aller plus loin : supprimer toutes les règles, installer <code>ufw</code>, l'activer avec <code>ufw enable</code>, puis regarder les règles <code>iptables</code> qu'il a créées.</p></div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-conntrack" class="def-bloc">
+      <h3>conntrack</h3>
+      <p>Module de suivi de connexion de Netfilter. Il donne un état à chaque paquet (<code>NEW</code>, <code>ESTABLISHED</code>, <code>RELATED</code>, <code>INVALID</code>) et permet de n'accepter en retour que les réponses à des connexions que l'on a ouvertes.</p>
+    </div>
+    <div id="def-firewall" class="def-bloc">
+      <h3>Firewall (Pare-feu)</h3>
+      <p>Dispositif logiciel ou matériel qui filtre les paquets transitant entre deux réseaux selon une politique de sécurité.</p>
+    </div>
+    <div id="def-netfilter" class="def-bloc">
+      <h3>Netfilter</h3>
+      <p>Sous-système de filtrage et de NAT intégré au noyau Linux, piloté depuis l'espace utilisateur par <code>iptables</code>.</p>
+    </div>
+    <div id="def-nmap" class="def-bloc">
+      <h3>nmap</h3>
+      <p>Outil d'exploration réseau et de scan de ports : repère les hôtes actifs, les services ouverts (nom et version) et le système d'exploitation.</p>
+    </div>
+    <div id="def-stateless" class="def-bloc">
+      <h3>Pare-feu sans état (Stateless)</h3>
+      <p>Examine chaque paquet isolément d'après ses en-têtes IP/TCP/UDP, sans mémoriser les connexions en cours.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>
