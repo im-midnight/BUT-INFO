@@ -71,8 +71,9 @@
     </form>
 
     <div class="filtres">
-      <fieldset class="filtre" id="filtre-semestre"><legend>Semestre</legend></fieldset>
-      <fieldset class="filtre" id="filtre-type"><legend>Type</legend></fieldset>
+      <!-- Puces écrites ici pour que la page ne saute pas au chargement ; script.js les recrée si les semestres changent. -->
+      <fieldset class="filtre" id="filtre-semestre"><legend>Semestre</legend><label class="puce"><input type="radio" name="semestre" value="" checked><span>Tous</span></label><label class="puce"><input type="radio" name="semestre" value="S3"><span>S3</span></label><label class="puce"><input type="radio" name="semestre" value="S4"><span>S4</span></label></fieldset>
+      <fieldset class="filtre" id="filtre-type"><legend>Type</legend><label class="puce"><input type="radio" name="type" value="" checked><span>Tous</span></label><label class="puce"><input type="radio" name="type" value="Cours"><span>Cours</span></label><label class="puce"><input type="radio" name="type" value="TD"><span>TD</span></label><label class="puce"><input type="radio" name="type" value="TP"><span>TP</span></label></fieldset>
     </div>
 
     <!-- Copie de la liste pour Google : assets/js/script.js la remplace au chargement
@@ -80,13 +81,13 @@
     <ul class="grille" id="liste-matieres">
       <li><a class="carte" id="matiere-dev-web" href="pages/web/indexWeb.html"><span class="carte__code">R301</span><h2 class="carte__titre">Développement web</h2><p class="carte__texte">Syntaxe Java, servlets, JSP, JPA, SpringBoot.</p><span class="carte__compte">8 pages</span></a></li>
       <li><a class="carte" id="matiere-dev-efficace" href="pages/algos_corrects_efficaces/cours.html"><span class="carte__code">R302</span><h2 class="carte__titre">Algos corrects et efficaces (Dev. efficace)</h2><p class="carte__texte">Complexité, triplets de Hoare, invariants de boucle.</p><span class="carte__compte">1 page</span></a></li>
-      <li><a class="carte" id="matiere-analyse" href="pages/analyse/indexAnalyse.html"><span class="carte__code">R303</span><h2 class="carte__titre">Analyse</h2><p class="carte__texte">Résumé du cours, TD3 corrigé et commenté </p><span class="carte__compte"></span></a></li>
+      <li><a class="carte" id="matiere-analyse" href="pages/analyse/indexAnalyse.html"><span class="carte__code">R303</span><h2 class="carte__titre">Analyse</h2><p class="carte__texte">Résumé du cours + TD 1 à 5 : énoncés et corrigés</p><span class="carte__compte">6 pages</span></a></li>
       <li><a class="carte" id="matiere-qualite-dev" href="pages/designPattern/DP.html"><span class="carte__code">R304</span><h2 class="carte__titre">Qualité de développement</h2><p class="carte__texte">Design patterns en Kotlin, avec leurs diagrammes UML.</p><span class="carte__compte">1 page</span></a></li>
-      <li><a class="carte" id="matiere-prog-systeme" href="pages/progSysteme/indexProgSysteme.html"><span class="carte__code">R305</span><h2 class="carte__titre">Programmation système</h2><p class="carte__texte">Processus et goroutines, ordonnancement, accès concurrents et verrous.</p><span class="carte__compte">3 pages</span></a></li>
-      <li><a class="carte" id="matiere-reseaux" href="pages/reseaux/indexReseaux.html"><span class="carte__code">R306</span><h2 class="carte__titre">Architecture des réseaux</h2><p class="carte__texte">Modèles OSI/TCP-IP, IPv4 et routage, TCP/UDP, Web, Firewall, NAT et DNS.</p><span class="carte__compte">8 pages</span></a></li>
+      <li><a class="carte" id="matiere-prog-systeme" href="pages/progSysteme/indexProgSysteme.html"><span class="carte__code">R305</span><h2 class="carte__titre">Programmation système</h2><p class="carte__texte">Processus et goroutines, ordonnancement, accès concurrents et verrous.</p><span class="carte__compte">5 pages</span></a></li>
+      <li><a class="carte" id="matiere-reseaux" href="pages/reseaux/indexReseaux.html"><span class="carte__code">R306</span><h2 class="carte__titre">Architecture des réseaux</h2><p class="carte__texte">Modèles OSI/TCP-IP, IPv4 et routage, TCP/UDP, Web, Firewall, NAT et DNS.</p><span class="carte__compte">12 pages</span></a></li>
       <li><a class="carte carte--vide" id="matiere-sql" href="pages/sql/indexSql.html"><span class="carte__code">R307</span><h2 class="carte__titre">SQL dans un langage de programmation</h2><p class="carte__texte">Rien n'a encore été ajouté.</p><span class="carte__compte"></span></a></li>
       <li><a class="carte" id="matiere-probabilites" href="pages/math/proba/indexProba.html"><span class="carte__code">R308</span><h2 class="carte__titre">Probabilités</h2><p class="carte__texte">Dénombrement, probabilités conditionnelles, lois usuelles.</p><span class="carte__compte">4 pages</span></a></li>
-      <li><a class="carte" id="matiere-crypto" href="pages/math/crypto/indexCrypto.html"><span class="carte__code">R309</span><h2 class="carte__titre">Cryptographie et sécurité</h2><p class="carte__texte">Arithmétique modulaire et TP de chiffrement.</p><span class="carte__compte">6 pages</span></a></li>
+      <li><a class="carte" id="matiere-crypto" href="pages/math/crypto/indexCrypto.html"><span class="carte__code">R309</span><h2 class="carte__titre">Cryptographie et sécurité</h2><p class="carte__texte">Arithmétique modulaire et TP de chiffrement.</p><span class="carte__compte">9 pages</span></a></li>
       <li><a class="carte" id="matiere-ia-generative" href="pages/iaGenerative/indexIaGenerative.html"><span class="carte__code">R310</span><h2 class="carte__titre">IA générative</h2><p class="carte__texte">LLM, enjeux et éthique, ingénierie du prompt, anthropomorphisme, et une page de révision de l'éval.</p><span class="carte__compte">7 pages</span></a></li>
     </ul>
     <section class="resultats" id="resultats" aria-label="Résultats de recherche" hidden></section>
@@ -95,6 +96,7 @@
   <footer class="pied">
     <div class="pied__contenu">
       <ul>
+        <li><a href="pages/site/plan.html">Plan du site</a></li>
         <li><a href="pages/site/politique.html">Politique de confidentialité</a></li>
         <li><a href="pages/site/mentions-legales.html">Crédits et mentions légales</a></li>
         <li><a href="pages/site/avis.html?page=index.html">Donner un avis</a></li>

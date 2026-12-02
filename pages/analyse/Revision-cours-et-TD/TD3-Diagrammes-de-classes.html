@@ -6,33 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TD 3 Diagrammes de classes (R303) | BUT Info Nantes</title>
   <meta name="description" content="Correction du TD 3 R303 : diagrammes de classes.">
-  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html">
-  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BUT INFO2">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="TD 3 Diagrammes de classes (R303) | BUT Info Nantes">
   <meta property="og:description" content="Correction du TD 3 R303 : diagrammes de classes.">
-  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html">
   <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="../../assets/site.webmanifest">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
 
-  <link rel="stylesheet" href="../../assets/css/themes.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
   <script>
     // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
     // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
     (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
   </script>
-  <script src="../../assets/js/site.js" defer></script>
-  <script src="../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/td3-diagrammes-de-classes.html"}]}
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html"}]}
   </script>
 </head>
 <body>
@@ -237,8 +236,8 @@
     <li>Un répertoire peut contenir d'autres répertoires : le lien revient sur la même classe.</li>
     <li>Avec les noms (qualifications), les multiplicités changent.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-01.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-02.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-01.webp" width="540" height="170" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-02.webp" width="750" height="220" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -248,7 +247,7 @@
     <li>Un mur peut être commun à deux pièces voisines. C'est une <span class="terme" data-def="agregation">agrégation</span> (losange blanc).</li>
     <li>Un mur est fait de briques, et une brique appartient à un seul mur. C'est une <span class="terme" data-def="composition">composition</span> (losange noir).</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-03.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-03.webp" width="750" height="120" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -258,7 +257,7 @@
     <li>On relie Hôtel et Personne par deux liens : <em>employé</em> et <em>clients</em>.</li>
     <li>La <span class="terme" data-def="contrainte">contrainte</span> <code>{xor}</code> dit : l'un ou l'autre, jamais les deux.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-04.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-04.webp" width="540" height="180" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -270,7 +269,7 @@
     <li><strong>c)</strong> Les pays à visiter sont dans un ordre : <code>{ordered}</code>.</li>
     <li>Un pays ne peut pas être à la fois visité et à visiter : <code>{xor}</code>.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-05.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-05.webp" width="570" height="350" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -280,7 +279,7 @@
     <li>L'identifiant unique est un <span class="terme" data-def="attribut">attribut</span> <code>-id</code> de la classe Personne.</li>
     <li>Une personne adhère à un club au maximum (<code>0..1</code>).</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-06.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-06.webp" width="770" height="140" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -291,12 +290,12 @@
     <li>Une banque centrale a plusieurs banques. Chaque banque a plusieurs comptes.</li>
     <li>Les numéros sont écrits dans les classes.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-07.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-07.webp" width="1000" height="97" loading="lazy" decoding="async"></figure>
   <h3>2e solution (plus précise)</h3>
   <ul>
     <li>Les numéros sont écrits sur le lien. On dit qu'ils sont des <span class="terme" data-def="qualifieur">qualifieurs</span>.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-08.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-08.webp" width="1000" height="81" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -308,7 +307,7 @@
     <li>Achat et vente sont des sortes de transaction : c'est une <span class="terme" data-def="specialisation">spécialisation</span>.</li>
     <li>Les classes du haut sont <span class="terme" data-def="abstraite">abstraites</span> : on ne crée pas d'objet directement avec elles.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-09.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-09.webp" width="1000" height="217" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -320,8 +319,8 @@
     <li>Il n'y a alors qu'un seul lien entre Compte bancaire et Personne.</li>
     <li>La contrainte <code>{xor}</code> dit : une personne physique OU morale, pas les deux.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-10.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-11.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-10.webp" width="920" height="250" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-11.webp" width="1000" height="333" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -332,8 +331,8 @@
     <li>Depuis la loi : une personne physique peut être mariée à une autre personne physique. Le lien revient sur la même classe. Il faut ajouter la contrainte : une personne ne peut pas être mariée à elle-même.</li>
     <li>Si on ajoute le PACS : c'est un second lien sur la même classe, avec <code>{xor}</code> (marié ou pacsé, pas les deux).</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-12.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-13.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-12.webp" width="1000" height="330" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-13.webp" width="900" height="530" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -347,18 +346,18 @@
     <li>Pas bon : un aéroport peut être le départ d'un vol et l'arrivée d'un autre. Une seule association ne suffit pas.</li>
     <li>Bonne solution : deux liens entre Vol et Aéroport, nommés <span class="terme" data-def="role">+départ</span> et <span class="terme" data-def="role">+arrivée</span>.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-14.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-15.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-16.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-17.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-14.webp" width="240" height="140" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-15.webp" width="500" height="80" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-16.webp" width="838" height="204" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-17.webp" width="580" height="164" loading="lazy" decoding="async"></figure>
 
   <h3>b) Aéroport et villes</h3>
   <ul>
     <li>Un aéroport dessert une ou plusieurs villes : <code>1..*</code> côté Ville.</li>
     <li>Une ville peut être desservie par zéro ou plusieurs aéroports : <code>0..*</code> côté Aéroport.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-18.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-19.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-18.webp" width="600" height="118" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-19.webp" width="600" height="114" loading="lazy" decoding="async"></figure>
 
   <h3>c) Escales</h3>
   <ul>
@@ -367,9 +366,9 @@
     <li>Les escales sont dans un ordre : <code>{ordonné}</code>.</li>
     <li>L'escale a une heure d'arrivée et une heure de départ. Ces informations sont portées par une <span class="terme" data-def="classe-association">classe d'association</span>.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-20.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-21.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-22.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-20.webp" width="600" height="388" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-21.webp" width="668" height="424" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-22.webp" width="640" height="360" loading="lazy" decoding="async"></figure>
 
   <h3>d) Compagnies et vols</h3>
   <ul>
@@ -377,9 +376,9 @@
     <li>Un vol a un pilote et un co-pilote. Ce sont deux liens, avec <code>{xor}</code>.</li>
     <li>La solution finale regroupe tout le schéma.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-23.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-24.jpg"></figure>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-25.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-23.webp" width="788" height="100" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-24.webp" width="802" height="122" loading="lazy" decoding="async"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-25.webp" width="1000" height="578" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
@@ -391,7 +390,7 @@
     <li>Une <span class="terme" data-def="feuille">feuille</span> ne contient rien.</li>
     <li>Nœud et feuille sont des sortes d'élément.</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-26.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du corrigé" src="captures/td3-26.webp" width="530" height="260" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">
