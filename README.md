@@ -28,6 +28,7 @@ BUT-INFO/
 │   └── site.webmanifest nom et icônes du site pour les téléphones
 └── pages/
     ├── site/            Thème, avis, politique de confidentialité, mentions légales
+    ├── iaGenerative/    R310 : cours, TD et page de révision de l'éval (eval.html)
     └── …                une page HTML par cours, TD ou TP, rangée par matière
 ```
 
@@ -128,6 +129,31 @@ Le style commun gère déjà les classes qu'on utilise partout (`loi-card`, `ter
 ```
 
 `a-retenir` ajoute lui-même le titre « À retenir ».
+
+Deux autres blocs communs, utilisés dans R310 :
+
+```html
+<!-- Schéma en étapes : cases numérotées côte à côte, qui passent à la ligne sur téléphone -->
+<ol class="etapes">
+  <li><strong>Pré-entraînement</strong><small>prédire le mot suivant</small></li>
+  <li><strong>Alignement</strong><small>préférences humaines</small></li>
+</ol>
+
+<!-- Réponse repliable : on cherche d'abord, puis on clique pour comparer -->
+<details class="reponse">
+  <summary>Pistes de réponse</summary>
+  <p>…</p>
+</details>
+```
+
+## Page de révision d'éval
+
+`pages/iaGenerative/eval.html` est une page de révision qu'on peut recopier pour une autre matière :
+
+- les notions sont des `<details class="notion" data-id="…">`, rangées dans trois sections `p1`, `p2`, `p3` (de la plus importante à la plus secondaire). Le `<summary>` porte la question, le contenu la réponse et un lien `notion__pied` vers la partie du cours (`cours.html#section-3` vise le 3e `<h2>` de la page) ;
+- le script de la page ajoute les boutons « Je sais » / « À revoir », la barre de progression et le filtre. Les choix sont gardés dans le `localStorage` sous la clé `butinfo-r310-eval` : changer la clé pour une autre matière, et le dire dans la section 6 de `politique.html` ;
+- le QCM est le tableau `Q` du script : `[priorité, question, [réponses], index de la bonne, explication]`. Les questions et l'ordre des réponses sont mélangés à chaque lancement ;
+- le `data-id` d'une notion ne doit plus changer une fois en ligne, sinon les étudiants perdent ce qu'ils avaient coché.
 
 ## Code
 

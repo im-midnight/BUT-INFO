@@ -68,6 +68,13 @@ const matieres = [
     lien: "pages/math/crypto/indexCrypto.html",
     semestre: "S3",
   },
+  {
+    id: "ia-generative",
+    titre: "R310 - IA générative",
+    description: "LLM, enjeux et éthique, ingénierie du prompt, anthropomorphisme, et une page de révision de l'éval.",
+    lien: "pages/iaGenerative/indexIaGenerative.html",
+    semestre: "S3",
+  },
 ];
 
 // ── Semestres affichés dans le filtre ───────────────────────────────
@@ -689,6 +696,94 @@ const pages = [
     "Démo : générer la matrice pour un message", "Synthèse",
   ],
 },
+
+  // R310
+  { titre: "Cours", lien: "pages/iaGenerative/cours.html", matiere: "ia-generative", type: "Cours", sommaire: true },
+  {
+    titre: "1. Fondamentaux de l'IA générative",
+    lien: "pages/iaGenerative/fondamentaux.html",
+    matiere: "ia-generative",
+    type: "Cours",
+    parent: "pages/iaGenerative/cours.html",
+    sections: [
+      "1. Qu'est-ce que l'intelligence artificielle ?", "2. Brève histoire de l'IA",
+      "3. Comment ça marche : du neurone au réseau", "4. Du modèle de langue à ChatGPT",
+      "5. Une aptitude des LLM : juger", "6. Une aptitude des LLM : raisonner",
+      "7. Vers un monde d'agents IA", "Synthèse",
+    ],
+  },
+  {
+    titre: "2. Enjeux et défis",
+    lien: "pages/iaGenerative/enjeux.html",
+    matiere: "ia-generative",
+    type: "Cours",
+    parent: "pages/iaGenerative/cours.html",
+    sections: [
+      "Les 7 défis à connaître", "1. Qualité et validité du contenu généré", "2. Équité et inclusion",
+      "3. Coût et développement durable", "4. Transparence et explicabilité",
+      "5. Agentivité de l'IA et des humains",
+      "6. Sécurité des personnes, données personnelles et droit d'auteur",
+      "7. Ouverture et souveraineté", "Comment se comporter : éthique et démarche CRISTAL", "Synthèse",
+    ],
+  },
+  {
+    titre: "3. Ingénierie du prompt",
+    lien: "pages/iaGenerative/prompt.html",
+    matiere: "ia-generative",
+    type: "Cours",
+    parent: "pages/iaGenerative/cours.html",
+    sections: [
+      "1. Le contenu et la structure", "2. L'anatomie d'un prompt", "3. Zero-shot, one-shot, few-shot",
+      "4. Du prompt design au prompt engineering", "5. Déboguer un prompt",
+      "6. Chaîner des prompts et passer au workflow", "Synthèse",
+    ],
+  },
+  {
+    titre: "4. Agents conversationnels et anthropomorphisme",
+    lien: "pages/iaGenerative/anthropomorphisme.html",
+    matiere: "ia-generative",
+    type: "Cours",
+    parent: "pages/iaGenerative/cours.html",
+    sections: [
+      "1. De quoi parle l'article ?", "2. Les 3 déterminants de l'anthropomorphisme",
+      "3. Les indices anthropomorphes", "4. Les hypothèses et les résultats", "5. Pourquoi c'est utile pour nous",
+    ],
+  },
+  { titre: "TD", lien: "pages/iaGenerative/TD/td.html", matiere: "ia-generative", type: "TD", sommaire: true },
+  {
+    titre: "Analyser les productions d'un agent conversationnel",
+    lien: "pages/iaGenerative/TD/td-analyser.html",
+    matiere: "ia-generative",
+    type: "TD",
+    parent: "pages/iaGenerative/TD/td.html",
+    sections: [
+      "Le principe", "Exercice 0 : définir les termes", "Exercice 1 : observer les biais des modèles de langue",
+      "Exercice 2 : de l'anthropomorphisme ?", "Exercice 3 : questionner l'intégrité d'une pratique",
+    ],
+  },
+  {
+    titre: "Produire du contenu avec une IA générative",
+    lien: "pages/iaGenerative/TD/td-produire.html",
+    matiere: "ia-generative",
+    type: "TD",
+    parent: "pages/iaGenerative/TD/td.html",
+    sections: [
+      "Le principe", "Exercice 1 : questionner l'intégrité d'une pratique",
+      "Exercice 2 : appliquer la démarche CRISTAL", "Exercice 3 : comparer des modèles avec compar:IA",
+      "Exercice 4 : le coût selon le type de requête", "Exercice 5 : exploiter un RAG avec NotebookLM",
+      "Exercice 6 : peut-on duper son monde avec une IA ?",
+    ],
+  },
+  {
+    titre: "Révision de l'éval",
+    lien: "pages/iaGenerative/eval.html",
+    matiere: "ia-generative",
+    type: "Cours",
+    sections: [
+      "Comment réviser avec cette page", "Priorité 1 : indispensable", "Priorité 2 : important",
+      "Priorité 3 : pour aller plus loin", "Mini-éval : QCM corrigé",
+    ],
+  },
 ];
 
 

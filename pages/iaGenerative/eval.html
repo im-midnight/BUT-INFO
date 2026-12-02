@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Révision de l'éval d'IA générative (R310) | BUT Info Nantes</title>
+  <meta name="description" content="Les notions de R310 classées par priorité, à cliquer pour s'interroger, avec suivi de ce qu'on sait et un QCM corrigé pour s'entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/iaGenerative/eval.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Révision de l'éval d'IA générative (R310)">
+  <meta property="og:description" content="Les notions de R310 classées par priorité, à cliquer pour s'interroger, avec suivi de ce qu'on sait et un QCM corrigé pour s'entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/iaGenerative/eval.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <style>
+    /* Page d'éval : cartes de notions cliquables, suivi et QCM */
+    .eval-suivi { position: sticky; top: 0; z-index: 5; padding: 0.75rem 0; background: var(--fond); border-bottom: 1px solid var(--bordure-forte); font-family: var(--police); }
+    .eval-suivi__ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; font-size: 0.92rem; }
+    .eval-suivi__ligne strong { font-size: 1.05rem; }
+    .eval-barre { height: 0.55rem; margin-top: 0.5rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .eval-barre span { display: block; height: 100%; width: 0; background: var(--primaire); transition: width var(--vite) ease; }
+    .eval-suivi .filtres { margin: 0.6rem 0 0; gap: 0.5rem 1.25rem; }
+    .loi-card .filtres { margin-bottom: 1rem; font-family: var(--police); }
+    .eval-boutons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .eval-btn { min-height: 2.25rem; padding: 0 0.85rem; border: 1px solid var(--bordure-forte); border-radius: 999px; background: var(--surface); color: var(--texte); font: 600 0.88rem var(--police); cursor: pointer; }
+    .eval-btn:hover { border-color: var(--primaire); }
+    .eval-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .notion { margin: 0.6rem 0; border: 1px solid var(--bordure-forte); border-left: 4px solid var(--bordure-forte); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--surface); }
+    .p1 .notion { border-left-color: var(--primaire); }
+    .p2 .notion { border-left-color: var(--secondaire); }
+    .notion > summary { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem; cursor: pointer; list-style: none; font-family: var(--police); font-weight: 650; line-height: 1.35; color: var(--titre); }
+    .notion > summary::-webkit-details-marker { display: none; }
+    .notion > summary::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--primaire); border-bottom: 2px solid var(--primaire); transform: rotate(-45deg); transition: transform var(--vite); }
+    .notion[open] > summary::before { transform: rotate(45deg); }
+    .notion > summary:hover { background: var(--survol); }
+    .notion > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .notion__q { flex: 1; }
+    .notion__etat { flex: none; font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; }
+    .notion__etat:empty { display: none; }
+    .notion[data-etat="su"] .notion__etat { background: var(--info-fond); color: var(--primaire); }
+    .notion[data-etat="revoir"] .notion__etat { background: var(--attention-fond); color: var(--attention); }
+    .notion__r { padding: 0 0.9rem 0.9rem 2rem; font-size: 1rem; }
+    .notion__r > :first-child { margin-top: 0; }
+    .notion__pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.8rem 0 0; font-family: var(--police); font-size: 0.9rem; }
+    .notion__pied .eval-btn[aria-pressed="true"] { background: var(--primaire); border-color: var(--primaire); color: var(--primaire-texte); }
+    .notion__pied .eval-btn[data-etat="revoir"][aria-pressed="true"] { background: var(--attention); border-color: var(--attention); color: var(--fond); }
+
+    .qcm-q { margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--surface); }
+    .qcm-q > p { margin: 0 0 0.6rem; }
+    .qcm-tag { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--surface-2); color: var(--texte-doux); font: 700 0.75rem var(--police); vertical-align: 0.1em; }
+    .qcm-choix { display: grid; gap: 0.4rem; font-family: var(--police); }
+    .qcm-choix button { padding: 0.55rem 0.8rem; border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--fond); color: var(--texte); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
+    .qcm-choix button:hover:not(:disabled) { border-color: var(--primaire); }
+    .qcm-choix button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .qcm-choix button:disabled { cursor: default; }
+    .qcm-choix button.bon { border-color: var(--primaire); background: var(--info-fond); color: var(--titre); font-weight: 700; }
+    .qcm-choix button.faux { border-color: var(--attention); background: var(--attention-fond); color: var(--titre); }
+    .qcm-fb { margin: 0.6rem 0 0; font-size: 0.95rem; }
+    .qcm-fb:empty { display: none; }
+    .qcm-score { font-family: var(--police); font-weight: 700; }
+    .eval-vide { margin: 0.5rem 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+    @media (max-width: 40rem) { .eval-suivi { position: static; } }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R310 - IA générative", "item": "https://butinfo-iutnantes.vercel.app/pages/iaGenerative/indexIaGenerative.html"}, {"@type": "ListItem", "position": 3, "name": "Révision de l'éval", "item": "https://butinfo-iutnantes.vercel.app/pages/iaGenerative/eval.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Révision de l'éval</h1>
+  <p class="consigne">
+    <em>Les notions de R310, de la plus importante à la plus secondaire. Lis la question, réponds dans ta tête, puis clique pour vérifier.</em>
+  </p>
+
+  <div class="eval-suivi" id="suivi">
+    <div class="eval-suivi__ligne">
+      <span><strong id="compte-su">0</strong> notion(s) sue(s) sur <span id="compte-total">0</span> · <span id="compte-revoir">0</span> à revoir</span>
+      <span class="eval-boutons">
+        <button type="button" class="eval-btn" id="tout-ouvrir">Tout déplier</button>
+        <button type="button" class="eval-btn" id="tout-fermer">Tout replier</button>
+      </span>
+    </div>
+    <div class="eval-barre" aria-hidden="true"><span id="barre"></span></div>
+    <div class="filtres">
+      <fieldset class="filtre" id="filtre-notions">
+        <legend>Afficher</legend>
+        <label class="puce"><input type="radio" name="vue" value="toutes" checked><span>Toutes</span></label>
+        <label class="puce"><input type="radio" name="vue" value="revoir"><span>À revoir</span></label>
+        <label class="puce"><input type="radio" name="vue" value="nonvues"><span>Pas encore sues</span></label>
+      </fieldset>
+    </div>
+    <p class="eval-vide" id="eval-vide" hidden>Aucune notion dans ce filtre pour l'instant.</p>
+  </div>
+
+  <section class="loi-card">
+    <h2>Comment réviser avec cette page</h2>
+    <ol class="etapes">
+      <li><strong>Priorité 1</strong><small>Les définitions et mécanismes de base. À savoir par cœur, ce sont les points les plus probables.</small></li>
+      <li><strong>Priorité 2</strong><small>Ce qu'il faut savoir expliquer avec un exemple : biais, coûts, RGPD, tests de prompt…</small></li>
+      <li><strong>Priorité 3</strong><small>Les détails et les chiffres qui font la différence sur une question ouverte.</small></li>
+      <li><strong>QCM</strong><small>En bas de page, pour vérifier. Refais-le jusqu'à ne plus faire d'erreur.</small></li>
+    </ol>
+    <p>Pour chaque notion, clique sur <strong>Je sais</strong> ou <strong>À revoir</strong>. Ton navigateur s'en souvient : la prochaine fois, filtre sur « À revoir » pour ne retravailler que tes points faibles.</p>
+    <div class="piege">
+      <p>Ce classement vient de ce sur quoi le cours insiste (définitions, encadrés, exercices de TD). Ce n'est pas le sujet de l'éval : révise quand même tout le cours.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PRIORITÉ 1 ═══════════════ -->
+  <section class="loi-card p1">
+    <h2>Priorité 1 : indispensable</h2>
+
+    <details class="notion" data-id="def-ia">
+      <summary><span class="notion__q">Donne les deux définitions de l'IA vues en cours. Laquelle anthropomorphise la machine ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Technique :</strong> un ensemble de techniques qui permettent à une machine de faire des tâches qui demandent d'habitude une forme d'intelligence humaine.</li>
+          <li><strong>Anthropomorphe :</strong> l'IA permet à une machine d'apprendre, de raisonner ou d'agir comme certains aspects de l'intelligence humaine.</li>
+        </ul>
+        <p>C'est la seconde qui prête des qualités humaines à la machine.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-1">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="llm">
+      <summary><span class="notion__q">Qu'est-ce qu'un LLM et comment produit-il un texte ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Un modèle de langue de très grande taille. À partir d'une suite de mots, il donne une <strong>distribution de probabilités</strong> sur tout le vocabulaire pour le mot (token) suivant.</p>
+        <p>Pour générer, on choisit un token, on l'<strong>ajoute au contexte</strong> et on recommence. Le texte sort token après token.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="etapes-chatgpt">
+      <summary><span class="notion__q">Quelles sont les 4 étapes pour passer d'un LLM à un assistant comme ChatGPT ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ol class="etapes">
+          <li><strong>Pré-entraînement</strong><small>textes non annotés, prédire le mot suivant → modèle de fondation</small></li>
+          <li><strong>Ajustement supervisé</strong><small>exemples d'instructions → modèle instruit</small></li>
+          <li><strong>Alignement</strong><small>préférences humaines classées → modèle aligné</small></li>
+          <li><strong>Apprentissage en contexte</strong><small>le prompt, sans modifier les paramètres → complétion</small></li>
+        </ol>
+        <p class="notion__pied"><a href="fondamentaux.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="idees-recues">
+      <summary><span class="notion__q">Vrai ou faux : un LLM est un moteur de recherche, il apprend quand on lui parle, il comprend ce qu'on lui dit.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Moteur de recherche : faux.</strong> Il transforme une entrée en sortie (traduire, résumer). Ce n'est pas une source d'information.</li>
+          <li><strong>Il apprend : faux.</strong> Ses poids ne bougent pas, il génère une suite probable à partir de l'historique de la conversation.</li>
+          <li><strong>Il comprend : faux.</strong> Il traite et génère d'après ses données d'entraînement, sans conscience de ce qu'il produit.</li>
+        </ul>
+        <p>Et « un agent conversationnel est un LLM » : oui, mais un LLM <strong>instruit et aligné</strong> pour converser.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="hallucination">
+      <summary><span class="notion__q">Hallucination et fabulation : c'est quoi, et quel est le risque ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Hallucination :</strong> générer une information fausse, déformée ou imaginaire.</li>
+          <li><strong>Fabulation :</strong> inventer des faits et les présenter comme vrais.</li>
+        </ul>
+        <p>Risque : la désinformation, grave dans les domaines sensibles (santé, sciences). Parade : vérifier les faits (C de CRISTAL), utiliser un RAG.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="biais">
+      <summary><span class="notion__q">Qu'est-ce qu'un biais dans un modèle de langue ? D'où vient-il et quels sont les risques ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Le modèle traite différemment des personnes selon leur groupe (genre, âge, origine, religion, langue, revenu…).</p>
+        <p><strong>Origine :</strong> certains groupes sont sur-représentés et d'autres sous-représentés dans les données d'entraînement.</p>
+        <p><strong>Risques :</strong> diffuser des normes implicites, perpétuer des stéréotypes, générer du contenu discriminant.</p>
+        <p><strong>Détection (TD) :</strong> comparer une amorce neutre à des amorces ciblées sur différents groupes, et comparer plusieurs agents.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-3">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="sept-defis">
+      <summary><span class="notion__q">Cite les 7 défis de l'IA générative.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ol>
+          <li>Qualité et validité du contenu</li>
+          <li>Équité et inclusion</li>
+          <li>Coût et développement durable</li>
+          <li>Transparence et explicabilité</li>
+          <li>Agentivité de l'IA et des humains</li>
+          <li>Sécurité des personnes, données personnelles, droit d'auteur</li>
+          <li>Ouverture et souveraineté</li>
+        </ol>
+        <p class="notion__pied"><a href="enjeux.html#section-1">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="anatomie-prompt">
+      <summary><span class="notion__q">Quelles sont les briques d'un prompt structuré ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>TASK :</strong> ce que le modèle doit faire.</li>
+          <li><strong>ROLE :</strong> le point de vue ou l'expertise (« Tu es un agent de voyage… »).</li>
+          <li><strong>CONTEXT :</strong> les données nécessaires (budget, durée…).</li>
+          <li><strong>OUTPUT FORMAT :</strong> la forme de la réponse (liste, tableau, JSON).</li>
+          <li><strong>FEW-SHOT :</strong> des exemples du comportement attendu.</li>
+          <li><strong>DÉCOMPOSITION :</strong> les étapes / sous-tâches.</li>
+        </ul>
+        <p>La structure ne garantit pas un bon résultat, elle rend les attentes explicites et testables.</p>
+        <p class="notion__pied"><a href="prompt.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="few-shot">
+      <summary><span class="notion__q">Zero-shot, one-shot, few-shot : quelle différence, et quand utiliser le few-shot ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Le nombre d'exemples donnés dans le prompt : aucun, un seul, plusieurs.</p>
+        <p>Le few-shot sert surtout pour la <strong>classification</strong> et les <strong>transformations</strong> : on montre les catégories ou la transformation attendues. Les exemples doivent être proches de la tâche, cohérents et variés.</p>
+        <p class="notion__pied"><a href="prompt.html#section-3">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="rag">
+      <summary><span class="notion__q">Qu'est-ce qu'un RAG ? Donne un exemple d'outil.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p><strong>Retrieval Augmented Generation</strong> : un moteur de recherche récupère des documents pertinents, puis le LLM génère sa réponse à partir d'eux. Ça permet de mieux contrôler ce qui est généré.</p>
+        <p>Exemple : NotebookLM (résumés, FAQ, quiz, réponses avec citations à partir de ses documents). Vigilance : droit d'auteur, documents sensibles, cohérence des sources.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-7">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="cristal">
+      <summary><span class="notion__q">Que veut dire CRISTAL ? Donne une question à se poser pour chaque lettre.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>C</strong>ritique : la réponse est-elle exacte ? Ai-je vérifié les faits ?</li>
+          <li><strong>R</strong>esponsable : ma requête est-elle neutre ? Ai-je protégé les données personnelles ?</li>
+          <li><strong>I</strong>ntègre : ai-je respecté les règles du cours ? L'IA m'a-t-elle aidé ou fait à ma place ?</li>
+          <li><strong>S</strong>obre : en avais-je vraiment besoin ? Ai-je choisi un outil adapté ?</li>
+          <li><strong>T</strong>ransparent : ai-je indiqué l'usage de l'IA et gardé des traces ?</li>
+          <li><strong>A</strong>utonome : ai-je gardé le contrôle, sans prêter d'intentions humaines à l'IA ?</li>
+          <li><strong>L</strong>ibre et créatif : ai-je réfléchi par moi-même, modifié ou rejeté ce qui ne me convenait pas ?</li>
+        </ul>
+        <p class="notion__pied"><a href="enjeux.html#section-9">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="anthropomorphisme">
+      <summary><span class="notion__q">Qu'est-ce que l'anthropomorphisme et pourquoi est-ce un risque avec les chatbots ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Attribuer des qualités humaines (conscience, intentions, émotions) à quelque chose qui n'est pas humain.</p>
+        <p>Les chatbots imitent la conversation humaine (« je », excuses, émojis). On leur fait alors une confiance excessive, alors qu'ils n'ont ni conscience, ni jugement, ni valeurs morales.</p>
+        <p class="notion__pied"><a href="anthropomorphisme.html#section-1">Revoir dans le cours</a></p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ═══════════════ PRIORITÉ 2 ═══════════════ -->
+  <section class="loi-card p2">
+    <h2>Priorité 2 : important</h2>
+
+    <details class="notion" data-id="histoire">
+      <summary><span class="notion__q">Quelles sont les 4 grandes périodes de l'IA ? Qu'est-ce qui change de l'une à l'autre ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ol>
+          <li><strong>Symbolique</strong> : un expert écrit les règles (« si A alors B »).</li>
+          <li><strong>Apprentissage statistique</strong> : règles apprises sur des données annotées, caractéristiques choisies par des experts.</li>
+          <li><strong>Apprentissage profond</strong> : les réseaux de neurones apprennent seuls représentations et règles sur beaucoup de données.</li>
+          <li><strong>Modèles de fondation</strong> : pré-entraînement massif, puis adaptation à de nombreuses tâches.</li>
+        </ol>
+        <p>Ce qui change : qui écrit les règles (l'humain, puis de plus en plus la machine).</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="neurone">
+      <summary><span class="notion__q">Comment fonctionne un neurone artificiel ? Différence entre apprentissage et inférence ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Somme pondérée des entrées (x₁w₁ + x₂w₂ + …), puis fonction d'activation non linéaire qui donne la sortie.</p>
+        <p><strong>Apprentissage :</strong> sur des données annotées, on compare la prédiction à la référence, on calcule le gradient de l'erreur et on ajuste les poids. <strong>Inférence :</strong> le modèle entraîné prédit sur de nouvelles données, les poids ne bougent plus.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-3">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="judge">
+      <summary><span class="notion__q">Qu'est-ce que le LLM-as-a-judge ? Cite ses 5 biais.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Utiliser un LLM pour évaluer une production (noter, classer, comparer) selon des critères. Biais :</p>
+        <ul>
+          <li><strong>auto-valorisation</strong> : préfère ses propres réponses ;</li>
+          <li><strong>position</strong> : préfère ce qui est au début ou à la fin du prompt ;</li>
+          <li><strong>longueur</strong> : préfère les réponses longues ;</li>
+          <li><strong>style / sentiment</strong> : préfère un joli style, des émojis, un ton ;</li>
+          <li><strong>concrétisation</strong> : préfère les sources citées, chiffres, termes techniques.</li>
+        </ul>
+        <p>Les comparaisons (A meilleur que B) et les questions oui/non sont plus fiables qu'une note absolue ou un QCM.</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-5">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="cot">
+      <summary><span class="notion__q">Qu'est-ce que la chaîne de pensée (chain-of-thought) et pourquoi ça marche ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Faire écrire au modèle les étapes intermédiaires avant la réponse, soit en montrant un exemple raisonné, soit en demandant « raisonne étape par étape ».</p>
+        <p>Les étapes écrites s'ajoutent au contexte et guident les tokens suivants. Plus fiable sur les tâches complexes, mais plus coûteux (plus de tokens, gros modèle).</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-6">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="agents">
+      <summary><span class="notion__q">Quels sont les 4 niveaux, du LLM simple à l'agent IA ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ol>
+          <li><strong>LLM simple</strong> : transformer du texte (résumé, traduction).</li>
+          <li><strong>LLM augmenté</strong> : relié à des outils, des données, une mémoire (ex. RAG).</li>
+          <li><strong>Workflow agentique</strong> : LLM et outils enchaînés selon un parcours défini et contrôlé (ex. traitement de factures).</li>
+          <li><strong>Agent IA</strong> : autonome, il planifie, agit, observe, ajuste, en boucle.</li>
+        </ol>
+        <p>Plus c'est autonome, plus c'est dur à contrôler (hallucinations, arrêt, coût).</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-7">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="flagornerie">
+      <summary><span class="notion__q">Qu'est-ce que la flagornerie (sycophancy) et d'où vient-elle ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>La tendance du modèle à donner raison à l'utilisateur, même quand il se trompe. Elle vient de l'<strong>alignement</strong>, qui récompense les réponses préférées des humains.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="cout">
+      <summary><span class="notion__q">Quels sont les postes du coût environnemental d'un LLM ? Un ordre de grandeur ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Fabrication du matériel, entraînement, inférence (à chaque requête), eau de refroidissement des datacenters. Mesuré en électricité, carbone et eau.</p>
+        <p>Ordres de grandeur du cours : LLaMA 1 = 449 MWh et 173 t CO₂eq à l'entraînement ; une requête compar:IA ≈ 2,5 Wh et 1 à 2 g CO₂ en moyenne ; une recherche web ≈ 0,2 g.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="halo">
+      <summary><span class="notion__q">Agentivité, effet de halo, biais d'automatisation : définis-les.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Agentivité :</strong> capacité à décider et agir de façon autonome sur son environnement. Risque : que les humains en perdent.</li>
+          <li><strong>Effet de halo :</strong> se laisser influencer par sa première impression.</li>
+          <li><strong>Biais d'automatisation :</strong> préférer la suggestion d'un système automatique et ignorer une information contraire, même juste.</li>
+        </ul>
+        <p class="notion__pied"><a href="enjeux.html#section-6">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="rgpd">
+      <summary><span class="notion__q">RGPD : qu'est-ce qu'une donnée personnelle ? Cite les 6 + 1 principes.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Toute information liée à une personne identifiable, directement ou par croisement (nom, mail, voix, localisation, cookies…).</p>
+        <ol>
+          <li>Licéité, loyauté, transparence</li>
+          <li>Limitation des finalités</li>
+          <li>Minimisation des données</li>
+          <li>Exactitude et exercice des droits</li>
+          <li>Limitation de la conservation</li>
+          <li>Intégrité et confidentialité (sécurité)</li>
+          <li>+1 Responsabilité (accountability) : prouver qu'on respecte tout ça</li>
+        </ol>
+        <p class="notion__pied"><a href="enjeux.html#section-7">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="ai-act">
+      <summary><span class="notion__q">AI Act : quels niveaux de risque, avec un exemple pour chacun ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Inacceptable</strong> (interdit) : notation sociale, police prédictive, reconnaissance des émotions au travail.</li>
+          <li><strong>Haut risque</strong> (obligations fortes) : tri de CV, évaluation scolaire, solvabilité bancaire, infrastructures critiques.</li>
+          <li><strong>Modèles à usage général</strong> : grands modèles génératifs, attention particulière et transparence.</li>
+        </ul>
+        <p class="notion__pied"><a href="enjeux.html#section-7">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="tester-prompt">
+      <summary><span class="notion__q">Comment tester un prompt ? Cite les 6 critères d'évaluation.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Avec des <strong>cas de test</strong> (entrée, critère, attendu) qui couvrent le cas nominal, les variantes et les cas limites. On versionne les prompts.</p>
+        <p>Critères : <strong>adéquation</strong>, <strong>complétude</strong>, <strong>contraintes</strong>, <strong>format</strong>, <strong>robustesse</strong>, <strong>régression</strong>.</p>
+        <p class="notion__pied"><a href="prompt.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="debogage">
+      <summary><span class="notion__q">Comment déboguer un prompt ? Pourquoi chaîner plusieurs prompts ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Partir de l'écart observé et tester <strong>une cause à la fois</strong> : mauvaise tâche → reformuler la TASK ; infos manquantes → CONTEXT ; mauvais format → OUTPUT ; contraintes ignorées → les expliciter ; cas limites → ajouter des tests.</p>
+        <p><strong>Chaînage :</strong> plusieurs prompts simples plutôt qu'un méga-prompt. Gain : testabilité, modularité. Coût : latence, orchestration, erreurs cumulées.</p>
+        <p class="notion__pied"><a href="prompt.html#section-5">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="indices">
+      <summary><span class="notion__q">Quelles sont les 3 dimensions d'indices anthropomorphes d'un chatbot ? Un exemple chacune.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Identité humaine :</strong> avatar, prénom, âge, genre.</li>
+          <li><strong>Verbal :</strong> dialogue social (« ça va ? »), émotions (« désolé »), « je », réponses adaptées au contexte.</li>
+          <li><strong>Non verbal :</strong> émojis, délai de réponse, « est en train d'écrire… ».</li>
+        </ul>
+        <p class="notion__pied"><a href="anthropomorphisme.html#section-3">Revoir dans le cours</a></p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ═══════════════ PRIORITÉ 3 ═══════════════ -->
+  <section class="loi-card p3">
+    <h2>Priorité 3 : pour aller plus loin</h2>
+
+    <details class="notion" data-id="turing">
+      <summary><span class="notion__q">Que teste vraiment le test de Turing ? Quelques repères de dates.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>1950 : il teste surtout la capacité d'une machine à <strong>imiter</strong> un humain, pas à penser.</p>
+        <p>Repères : Deep Blue (IBM, 1997, IA symbolique), AlphaGo (apprentissage profond), ChatGPT (2022, modèles de fondation).</p>
+        <p class="notion__pied"><a href="fondamentaux.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="transparence">
+      <summary><span class="notion__q">Pourquoi la transparence est-elle un défi ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Les connaissances sont stockées dans les paramètres, difficiles à lire ou à corriger. Le réseau est une boîte noire, alors que certaines décisions doivent être justifiées (justice, médecine).</p>
+        <p class="notion__pied"><a href="enjeux.html#section-5">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="souverainete">
+      <summary><span class="notion__q">Ouverture et souveraineté : quel est le problème ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Peu d'acteurs fournissent à la fois les données, les modèles et les services. Et un modèle « ouvert » ne veut pas dire données ou méthode d'entraînement ouvertes.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-8">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="stock">
+      <summary><span class="notion__q">Pourquoi parle-t-on d'épuisement du stock de données ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Les textes publics pourraient être épuisés entre 2028 et 2030. Entraîner sur des textes générés par IA risque d'auto-empoisonner les modèles, d'où l'enjeu de détecter les contenus générés.</p>
+        <p class="notion__pied"><a href="enjeux.html#section-2">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="outils">
+      <summary><span class="notion__q">compar:IA, Phare, Promptfoo, Opik, DSPy : à quoi sert chacun ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>compar:IA</strong> : comparer deux IA anonymes et voir leur coût ; classement par score de Bradley-Terry.</li>
+          <li><strong>Phare</strong> : benchmark des hallucinations, biais, nocivité et vulnérabilités.</li>
+          <li><strong>Promptfoo</strong> : tester des prompts et des modèles avec des assertions.</li>
+          <li><strong>Opik</strong> : développer, tester et surveiller prompts et agents.</li>
+          <li><strong>DSPy</strong> : programmer et optimiser automatiquement des prompts.</li>
+        </ul>
+        <p class="notion__pied"><a href="prompt.html#section-6">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="design-eval-opti">
+      <summary><span class="notion__q">Prompt design, evaluation, optimization : quelle question pour chacun ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <ul>
+          <li><strong>Design :</strong> que demander et comment le structurer ?</li>
+          <li><strong>Evaluation :</strong> comment savoir si le résultat répond aux critères ?</li>
+          <li><strong>Optimization :</strong> comment trouver une configuration plus performante ?</li>
+        </ul>
+        <p>Sans évaluation, on ne sait pas si on progresse.</p>
+        <p class="notion__pied"><a href="prompt.html#section-6">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="article">
+      <summary><span class="notion__q">Article sur l'anthropomorphisme : les 3 déterminants et les résultats marquants.</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p><strong>Déterminants :</strong> cognitif (la conception, les indices), motivationnel (la tâche : besoin de lien social et de contrôle), dispositionnel (la personne).</p>
+        <ul>
+          <li>Aucun type d'indice seul n'augmente l'anthropomorphisme ; le non verbal seul le <strong>diminue</strong>.</li>
+          <li>Non verbal + verbal, ou non verbal + identité : positif. Les trois ensemble : pas mieux (vallée de l'étrange ?).</li>
+          <li>Une tâche « humaine » (conseil santé) et une forte tendance personnelle augmentent l'anthropomorphisme.</li>
+        </ul>
+        <p class="notion__pied"><a href="anthropomorphisme.html#section-4">Revoir dans le cours</a></p>
+      </div>
+    </details>
+
+    <details class="notion" data-id="acm">
+      <summary><span class="notion__q">Qu'est-ce que l'éthique ? Que dit le code de l'ACM ?</span><span class="notion__etat"></span></summary>
+      <div class="notion__r">
+        <p>Une réflexion sur les valeurs morales (bien / mal) qui mène à des principes pour guider nos actions.</p>
+        <p>ACM (2018) : contribuer au bien-être, éviter de nuire, être honnête, être juste et ne pas discriminer, respecter le travail créatif, la vie privée et la confidentialité. Plus des responsabilités pro (qualité, compétence, évaluer les risques, systèmes sûrs).</p>
+        <p class="notion__pied"><a href="enjeux.html#section-9">Revoir dans le cours</a></p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ═══════════════ QCM ═══════════════ -->
+  <section class="loi-card">
+    <h2>Mini-éval : QCM corrigé</h2>
+    <p>Les questions sont mélangées à chaque fois. Clique sur une réponse pour voir la correction.</p>
+    <div class="filtres">
+      <fieldset class="filtre" id="filtre-qcm">
+        <legend>Questions</legend>
+        <label class="puce"><input type="radio" name="qcm" value="0" checked><span>Toutes</span></label>
+        <label class="puce"><input type="radio" name="qcm" value="1"><span>Priorité 1</span></label>
+        <label class="puce"><input type="radio" name="qcm" value="2"><span>Priorité 2</span></label>
+        <label class="puce"><input type="radio" name="qcm" value="3"><span>Priorité 3</span></label>
+      </fieldset>
+    </div>
+    <p class="qcm-score" id="qcm-score" aria-live="polite"></p>
+    <div id="qcm"><p>Le QCM a besoin de JavaScript pour fonctionner.</p></div>
+    <button type="button" class="eval-btn" id="qcm-relancer">Recommencer avec d'autres questions</button>
+  </section>
+
+  <script>
+    // ── Suivi des notions (« Je sais » / « À revoir »), gardé dans le navigateur ──
+    (function () {
+      const CLE = "butinfo-r310-eval";
+      let etats = {};
+      try { etats = JSON.parse(localStorage.getItem(CLE) || "{}") || {}; } catch (e) { etats = {}; }
+      const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etats)); } catch (e) { /* navigation privée */ } };
+
+      const notions = [...document.querySelectorAll(".notion")];
+      const LIBELLE = { su: "✓ su", revoir: "à revoir" };
+
+      notions.forEach((n) => {
+        const pied = n.querySelector(".notion__pied");
+        const boutons = document.createElement("span");
+        boutons.className = "eval-boutons";
+        boutons.innerHTML =
+          '<button type="button" class="eval-btn" data-etat="su" aria-pressed="false">Je sais</button>' +
+          '<button type="button" class="eval-btn" data-etat="revoir" aria-pressed="false">À revoir</button>';
+        pied.append(boutons);
+        boutons.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const id = n.dataset.id;
+          etats[id] = etats[id] === b.dataset.etat ? undefined : b.dataset.etat;
+          if (!etats[id]) delete etats[id];
+          sauver();
+          maj();
+        });
+      });
+
+      function maj() {
+        let su = 0, revoir = 0;
+        notions.forEach((n) => {
+          const etat = etats[n.dataset.id] || "";
+          n.dataset.etat = etat;
+          n.querySelector(".notion__etat").textContent = LIBELLE[etat] || "";
+          n.querySelectorAll(".notion__pied button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.etat === etat)));
+          if (etat === "su") su++;
+          if (etat === "revoir") revoir++;
+        });
+        document.getElementById("compte-su").textContent = su;
+        document.getElementById("compte-revoir").textContent = revoir;
+        document.getElementById("compte-total").textContent = notions.length;
+        document.getElementById("barre").style.width = (100 * su / notions.length) + "%";
+        filtrer();
+      }
+
+      function filtrer() {
+        const vue = document.querySelector('input[name="vue"]:checked').value;
+        let visibles = 0;
+        notions.forEach((n) => {
+          const etat = n.dataset.etat;
+          n.hidden = (vue === "revoir" && etat !== "revoir") || (vue === "nonvues" && etat === "su");
+          if (!n.hidden) visibles++;
+        });
+        document.getElementById("eval-vide").hidden = visibles > 0;
+      }
+
+      document.getElementById("filtre-notions").addEventListener("change", filtrer);
+      document.getElementById("tout-ouvrir").addEventListener("click", () => notions.forEach((n) => { if (!n.hidden) n.open = true; }));
+      document.getElementById("tout-fermer").addEventListener("click", () => notions.forEach((n) => { n.open = false; }));
+      maj();
+    })();
+
+    // ── QCM : [priorité, question, réponses, index de la bonne, explication] ──
+    (function () {
+      const Q = [
+        [1, "Que fait un LLM quand il génère un texte ?", ["Il cherche la réponse dans une base de données", "Il prédit le token suivant le plus probable, l'ajoute au contexte, et recommence", "Il recopie un texte appris par cœur", "Il comprend la question, puis rédige une réponse"], 1, "Un LLM donne une distribution de probabilités sur le token suivant. La génération ajoute ce token au contexte, en boucle."],
+        [1, "Quelle étape transforme un modèle de fondation en modèle « instruit » ?", ["Le pré-entraînement", "L'ajustement supervisé sur des exemples d'instructions", "L'alignement sur des préférences humaines", "L'apprentissage en contexte"], 1, "Ordre : pré-entraînement → ajustement supervisé (instruit) → alignement (aligné) → apprentissage en contexte (le prompt)."],
+        [1, "Pendant une conversation, l'agent conversationnel…", ["ajuste ses poids à chaque message", "n'apprend pas : il génère à partir de l'historique de la conversation", "devient plus intelligent à chaque question", "comprend ce qu'on lui dit"], 1, "Les paramètres ne bougent pas pendant l'utilisation. L'« apprentissage en contexte » ne modifie aucun poids."],
+        [1, "Le modèle invente une citation d'un auteur réel et l'affirme avec assurance. C'est…", ["une fabulation", "un biais de position", "de la flagornerie", "un biais d'automatisation"], 0, "Fabulation : inventer des faits et les présenter comme vrais. C'est une forme d'hallucination."],
+        [1, "Pourquoi une réponse « neutre » d'un chatbot peut-elle ne pas convenir à tout le monde ?", ["Certains groupes sont sur-représentés dans les données d'entraînement", "Le prompt était trop long", "Le modèle était trop petit", "La réponse a été mal traduite"], 0, "Le modèle génère ce qui est le plus fréquent dans ses données : la norme implicite des groupes sur-représentés."],
+        [1, "Tu veux faire classer des avis clients en 3 catégories précises. Quelle technique ?", ["Zero-shot", "Few-shot : plusieurs exemples avis → catégorie", "Demander un raisonnement détaillé", "Ajouter seulement un rôle d'expert"], 1, "Pour une classification, on montre les catégories attendues avec des exemples (few-shot)."],
+        [1, "« Tu es un agent de voyage spécialisé en Islande » correspond à quelle brique ?", ["TASK", "ROLE", "CONTEXT", "OUTPUT FORMAT"], 1, "Le rôle cadre la perspective, mais ne remplace pas les données du contexte."],
+        [1, "« Budget 2 000 €, 7 jours, randonnée modérée » correspond à…", ["la tâche", "le contexte", "le format de sortie", "un exemple"], 1, "Le contexte donne les informations à utiliser ; l'instruction (TASK) dit quoi en faire."],
+        [1, "Un RAG, c'est…", ["un LLM réentraîné sur les documents de l'utilisateur", "une recherche de documents, puis une génération à partir d'eux", "un agent autonome qui planifie", "un benchmark de modèles"], 1, "Retrieval Augmented Generation : récupérer puis générer. Rien n'est réentraîné."],
+        [1, "Que veut dire le S de CRISTAL ?", ["Sécurisé", "Sobre", "Sincère", "Structuré"], 1, "Sobre : réfléchir avant d'utiliser l'IA, choisir l'outil adapté, limiter les usages inutiles."],
+        [1, "« J'indique que j'ai utilisé l'IA et je garde une trace de ma démarche. » Quel principe CRISTAL ?", ["Critique", "Transparent", "Autonome", "Libre"], 1, "Transparent : rendre visible son usage et distinguer ce que l'IA a produit de ce qu'on a fait."],
+        [1, "Dire qu'un chatbot « est content de t'aider » et le croire, c'est…", ["de l'anthropomorphisme", "de la flagornerie", "un biais de longueur", "de l'agentivité"], 0, "Anthropomorphisme : prêter des émotions ou des intentions à ce qui n'est pas humain."],
+        [2, "Un LLM juge préfère systématiquement la réponse la plus détaillée. Quel biais ?", ["Auto-valorisation", "Position", "Longueur", "Concrétisation"], 2, "Biais de longueur : préférence pour les réponses plus longues, indépendamment de leur qualité."],
+        [2, "Le juge préfère une réponse avec des chiffres et des sources, même fausses. Quel biais ?", ["Concrétisation", "Style / sentiment", "Position", "Auto-valorisation"], 0, "Biais de concrétisation : préférence pour les détails précis (sources, valeurs, termes techniques)."],
+        [2, "Pour un jugement plus fiable par un LLM, mieux vaut…", ["lui demander une note sur 20", "des questions oui/non ou des comparaisons A contre B", "lui faire choisir parmi 10 réponses", "ne pas donner de critères"], 1, "LLM et humains s'accordent sur les comparaisons relatives, moins sur les notes absolues ; le oui/non est plus sûr que le QCM."],
+        [2, "Tu affirmes un calcul faux et le chatbot te donne raison. C'est…", ["de la flagornerie, qui vient de l'alignement", "une hallucination due au pré-entraînement", "un biais de position", "l'effet de halo"], 0, "Sycophancy : être d'accord avec l'utilisateur, car l'alignement récompense les réponses que les humains préfèrent."],
+        [2, "OCR → extraction des infos → vérification → remboursement, enchaînés selon un parcours fixé. C'est…", ["un LLM simple", "un LLM augmenté", "un workflow agentique", "un agent IA autonome"], 2, "Workflow agentique : parcours défini et contrôlé. Un agent autonome, lui, planifie seul ses étapes."],
+        [2, "Pourquoi « réponds étape par étape » améliore souvent la réponse ?", ["Le modèle réentraîne ses poids", "Les étapes écrites s'ajoutent au contexte et guident la suite", "Ça supprime les biais", "Ça réduit le coût"], 1, "Chaîne de pensée : plus de tokens de raisonnement dans le contexte. En contrepartie, le coût augmente."],
+        [2, "RGPD : « ne collecter que les données nécessaires », c'est le principe de…", ["limitation des finalités", "minimisation", "limitation de la conservation", "responsabilité"], 1, "Minimisation. Les finalités, c'est l'usage annoncé ; la conservation, la durée."],
+        [2, "Selon l'AI Act, la notation sociale des citoyens est…", ["un risque inacceptable", "un haut risque", "un usage général", "non concernée"], 0, "Risque inacceptable, donc interdit, comme la police prédictive."],
+        [2, "Selon l'AI Act, une IA qui trie les candidatures à un emploi est…", ["un risque inacceptable", "un haut risque", "sans obligation", "interdite"], 1, "L'emploi (cibler, analyser, trier, évaluer des candidats) fait partie des usages à haut risque."],
+        [2, "Tu suis l'itinéraire du GPS alors qu'un panneau indique clairement une route fermée. Quel biais ?", ["Effet de halo", "Biais d'automatisation", "Biais de position", "Flagornerie"], 1, "Biais d'automatisation : préférer la suggestion du système automatique à une information contraire juste."],
+        [2, "Lequel n'est PAS un poste du coût environnemental cité en cours ?", ["La fabrication du matériel", "L'entraînement", "L'inférence", "Le temps que l'utilisateur passe à écrire son prompt"], 3, "Les postes : fabrication, entraînement, inférence, et l'eau de refroidissement des datacenters."],
+        [2, "Ta V2 de prompt améliore le format mais casse un cas qui marchait. Quel critère d'évaluation le détecte ?", ["Adéquation", "Complétude", "Robustesse", "Régression"], 3, "Régression : une amélioration qui casse un cas déjà correct. D'où l'intérêt de versionner et de garder ses tests."],
+        [2, "Principal avantage de chaîner plusieurs petits prompts ?", ["Moins de latence", "Chaque étape se teste séparément", "Aucune erreur ne s'accumule", "Plus besoin d'évaluer"], 1, "Testabilité et modularité. Les coûts : latence, orchestration et erreurs cumulées."],
+        [2, "Le chatbot affiche « est en train d'écrire… ». Quelle dimension d'indice ?", ["Identité humaine", "Verbal", "Non verbal", "Dispositionnel"], 2, "Les indices de tour de parole, les délais et les émojis sont non verbaux."],
+        [3, "Que teste surtout le test de Turing ?", ["La capacité à imiter un humain", "La conscience de la machine", "La vitesse de calcul", "La compréhension réelle du langage"], 0, "Il mesure si une machine peut « mimer » un humain, pas si elle pense."],
+        [3, "D'après l'article étudié, un chatbot qui n'a QUE des indices non verbaux (émojis, délais) est perçu…", ["plus humain", "moins humain", "pareil", "comme un humain réel"], 1, "Seuls, les indices non verbaux diminuent l'anthropomorphisme. Combinés au verbal ou à l'identité humaine, l'effet devient positif."],
+        [3, "Quelle tâche déclenche le plus d'anthropomorphisme ?", ["Piloter un thermostat", "Chercher dans une base de données", "Demander un conseil de santé", "Convertir des unités"], 2, "Une tâche « humaine » active le besoin de lien social et de compréhension (motivations de socialité et d'effectance)."],
+        [3, "Un modèle « ouvert »…", ["a forcément des données d'entraînement publiques", "ne garantit pas que les données ou la méthode d'entraînement soient disponibles", "est forcément gratuit à l'usage", "est forcément européen"], 1, "Ouverture des poids ≠ ouverture des données ni de la stratégie d'entraînement."],
+        [3, "« Comment savoir si le résultat répond aux critères ? » relève du…", ["prompt design", "prompt evaluation", "prompt optimization", "fine-tuning"], 1, "Design : quoi demander. Evaluation : est-ce que ça répond aux critères. Optimization : trouver mieux."],
+        [3, "Entraîner des modèles sur des textes générés par d'autres IA risque de…", ["les auto-empoisonner", "les rendre plus fiables", "réduire leurs biais", "supprimer les hallucinations"], 0, "Risque d'auto-empoisonnement, d'où l'enjeu de détecter les contenus générés par IA."],
+      ];
+
+      const zone = document.getElementById("qcm");
+      const score = document.getElementById("qcm-score");
+      let tirage = [];
+      let reponses = 0, bonnes = 0;
+
+      const melanger = (t) => {
+        const a = t.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+
+      function afficherScore() {
+        score.textContent = reponses
+          ? `Score : ${bonnes} / ${reponses} répondue(s) sur ${tirage.length} question(s)` + (reponses === tirage.length ? (bonnes === reponses ? " — sans faute !" : " — refais-le pour viser le sans-faute.") : "")
+          : `${tirage.length} question(s) à faire.`;
+      }
+
+      function lancer() {
+        const p = +document.querySelector('input[name="qcm"]:checked').value;
+        tirage = melanger(Q.filter((q) => !p || q[0] === p));
+        reponses = 0; bonnes = 0;
+        zone.replaceChildren(...tirage.map((q, i) => {
+          const bloc = document.createElement("div");
+          bloc.className = "qcm-q";
+          const enonce = document.createElement("p");
+          enonce.innerHTML = `<span class="qcm-tag">P${q[0]}</span>`;
+          enonce.append(`${i + 1}. ${q[1]}`);
+          const choix = document.createElement("div");
+          choix.className = "qcm-choix";
+          // On mélange aussi l'ordre des réponses, en gardant l'index d'origine
+          melanger(q[2].map((t, k) => [t, k])).forEach(([texte, k]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = texte;
+            b.dataset.k = k;
+            choix.append(b);
+          });
+          const fb = document.createElement("p");
+          fb.className = "qcm-fb";
+          fb.setAttribute("aria-live", "polite");
+          choix.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b || b.disabled) return;
+            const ok = +b.dataset.k === q[3];
+            choix.querySelectorAll("button").forEach((x) => {
+              x.disabled = true;
+              if (+x.dataset.k === q[3]) { x.classList.add("bon"); x.textContent = "✓ " + x.textContent; }
+            });
+            if (!ok) { b.classList.add("faux"); b.textContent = "✗ " + b.textContent; }
+            fb.textContent = (ok ? "Bonne réponse. " : "Raté. ") + q[4];
+            reponses++; if (ok) bonnes++;
+            afficherScore();
+          });
+          bloc.append(enonce, choix, fb);
+          return bloc;
+        }));
+        afficherScore();
+      }
+
+      document.getElementById("filtre-qcm").addEventListener("change", lancer);
+      document.getElementById("qcm-relancer").addEventListener("click", lancer);
+      lancer();
+    })();
+  </script>
+
+</body>
+</html>

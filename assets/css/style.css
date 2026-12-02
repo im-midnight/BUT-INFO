@@ -1011,6 +1011,17 @@ mark {
   background: var(--attention-fond);
 }
 
+.a-retenir > :first-child,
+.astuce > :first-child,
+.note-box > :first-child,
+.intro-note > :first-child,
+.demo-box > :first-child,
+.piege > :first-child,
+.warning-box > :first-child,
+.alerte-box > :first-child {
+  margin-top: 0;
+}
+
 .a-retenir > :last-child,
 .astuce > :last-child,
 .note-box > :last-child,
@@ -1020,6 +1031,118 @@ mark {
 .warning-box > :last-child,
 .alerte-box > :last-child {
   margin-bottom: 0;
+}
+
+/* ── Schéma en étapes ──────────────────────────────────────────────── */
+/* <ol class="etapes"><li><strong>Titre</strong><small>détail</small></li>…</ol>
+   Des cases numérotées côte à côte, qui passent à la ligne sur téléphone. */
+
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 1.2rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+  font-family: var(--police);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.etapes > li {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--bordure-forte);
+  border-top: 3px solid var(--primaire);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  counter-increment: etape;
+}
+
+.etapes > li::before {
+  content: counter(etape);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.4rem;
+  border-radius: 50%;
+  background: var(--primaire);
+  color: var(--primaire-texte);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.etapes strong,
+.etapes small {
+  display: block;
+}
+
+.etapes small {
+  margin-top: 0.2rem;
+  color: var(--texte-doux);
+  font-size: 0.88em;
+}
+
+/* ── Réponse repliable ─────────────────────────────────────────────── */
+/* <details class="reponse"><summary>Pistes de réponse</summary> … </details>
+   On cherche d'abord, puis on clique pour comparer. */
+
+details.reponse {
+  margin: 1.1rem 0;
+  border: 1px solid var(--bordure-forte);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+details.reponse > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--primaire);
+  font-family: var(--police);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+details.reponse > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.reponse > summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--vite);
+}
+
+details.reponse[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+details.reponse > summary:hover {
+  background: var(--survol);
+}
+
+details.reponse > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+details.reponse > :not(summary) {
+  width: auto;
+  margin-inline: 0.9rem;
+}
+
+details.reponse > :last-child {
+  margin-bottom: 0.9rem;
 }
 
 

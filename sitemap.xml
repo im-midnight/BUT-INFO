@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://butinfo-iutnantes.vercel.app/</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/mentions-legales.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/mentions-legales.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/algos_corrects_efficaces/cours.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/designPattern/DP.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/indexProgSysteme.html</loc><lastmod>2026-11-24</lastmod></url>
@@ -44,5 +44,15 @@
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/jpa.html</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/springboot.html</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/syntaxe_java.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/politique.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/politique.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/indexIaGenerative.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/cours.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/fondamentaux.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/enjeux.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/prompt.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/anthropomorphisme.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/TD/td.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/TD/td-analyser.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/TD/td-produire.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/eval.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

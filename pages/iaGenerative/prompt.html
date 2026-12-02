@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingénierie du prompt (R310) | BUT Info Nantes</title>
+  <meta name="description" content="Anatomie d'un prompt (rôle, contexte, tâche, format), zero-shot et few-shot, tests, critères d'évaluation, débogage et chaînage de prompts.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/iaGenerative/prompt.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Ingénierie du prompt (R310)">
+  <meta property="og:description" content="Anatomie d'un prompt (rôle, contexte, tâche, format), zero-shot et few-shot, tests, critères d'évaluation, débogage et chaînage de prompts.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/iaGenerative/prompt.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R310 - IA générative", "item": "https://butinfo-iutnantes.vercel.app/pages/iaGenerative/indexIaGenerative.html"}, {"@type": "ListItem", "position": 3, "name": "Cours", "item": "https://butinfo-iutnantes.vercel.app/pages/iaGenerative/cours.html"}, {"@type": "ListItem", "position": 4, "name": "3. Ingénierie du prompt", "item": "https://butinfo-iutnantes.vercel.app/pages/iaGenerative/prompt.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>3. Ingénierie du prompt</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="prompt" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. INTRO -->
+  <section class="loi-card">
+    <h2>1. Le contenu et la structure</h2>
+    <p>Avec un modèle de langue, la question n'est plus seulement <strong>quoi</strong> demander, mais <strong>comment</strong> le demander. La qualité d'un <span class="terme" data-def="prompt" tabindex="0">prompt</span> dépend de ce qu'on demande et de la façon dont la demande est organisée.</p>
+    <p>Le fil rouge du cours : organiser un voyage insolite en Islande. La même intention, écrite de trois façons :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Vague</th><th>Précis</th><th>Structuré et opérationnel</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Organise un voyage insolite en Islande.</td>
+            <td>Organise-moi un voyage insolite en Islande pour 7 jours. Budget : 2 000 €. Je veux quelque chose d'original.</td>
+            <td><code># TASK</code> Proposer un voyage insolite de 7 jours en Islande.<br><code># CONTEXT</code> Budget max 2 000 € ; voyageur qui cherche l'insolite.<br><code># OUTPUT</code> 1 destination + 3 expériences + budget estimé.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="a-retenir">
+      <p>La structure ne garantit pas un bon résultat. Elle rend les attentes <strong>explicites</strong> et donc <strong>testables</strong>.</p>
+    </div>
+  </section>
+
+  <!-- 2. ANATOMIE -->
+  <section class="loi-card">
+    <h2>2. L'anatomie d'un prompt</h2>
+    <p>OpenAI, Anthropic, Google et Microsoft proposent chacun leurs conseils, avec des noms qui se recouvrent. Il n'y a pas de standard. Le cours retient six briques :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Brique</th><th>Autres noms</th><th>La question à se poser</th></tr></thead>
+        <tbody>
+          <tr><td><strong>TASK</strong> (tâche)</td><td>action, instruction</td><td>Qu'est-ce que le modèle doit faire ?</td></tr>
+          <tr><td><strong>ROLE</strong> (rôle)</td><td>persona</td><td>Quel point de vue, quelle expertise ?</td></tr>
+          <tr><td><strong>CONTEXT</strong> (contexte)</td><td>background, input</td><td>De quelles informations a-t-il besoin ?</td></tr>
+          <tr><td><strong>OUTPUT FORMAT</strong></td><td>response format</td><td>Quelle forme doit avoir la réponse ?</td></tr>
+          <tr><td><strong>FEW-SHOT</strong> (exemples)</td><td>examples, demonstrations</td><td>Quel comportement montrer par des cas ?</td></tr>
+          <tr><td><strong>DÉCOMPOSITION</strong></td><td>steps, workflow</td><td>Comment découper le problème en sous-tâches ?</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ROLE : cadrer une perspective</h3>
+    <p>« Tu es un agent de voyage spécialisé dans les séjours insolites en Islande. » Le rôle cadre la réponse. Une <span class="terme" data-def="system" tabindex="0">règle système</span> cadre le comportement général (« Privilégie des propositions réalisables et explicite tes hypothèses »).</p>
+    <div class="piege">
+      <p>Le rôle ne remplace pas les données. Dire « tu es expert » ne donne pas au modèle le budget ni les dates : les contraintes du cas restent à écrire dans la demande.</p>
+    </div>
+
+    <h3>CONTEXT : séparer instruction et données</h3>
+    <p>Une <strong>instruction</strong> dit quoi faire (« Propose un voyage insolite de 7 jours »). Le <strong>contexte</strong> donne ce qu'il faut utiliser pour le faire (budget 2 000 €, randonnée de niveau modéré, octobre, priorité à la nature). Bon réflexe : repérer quelles informations sont stables, lesquelles varient et lesquelles viennent de l'utilisateur.</p>
+
+    <h3>OUTPUT FORMAT : réduire l'ambiguïté</h3>
+    <p>Du moins au plus contraint : texte libre → texte avec rubriques → liste → tableau → Markdown/JSON. Plus la sortie doit être lue par un programme ou comparée, plus il faut la structurer. Le bon format dépend de qui (ou quoi) va exploiter la réponse.</p>
+  </section>
+
+  <!-- 3. ZERO / FEW SHOT -->
+  <section class="loi-card">
+    <h2>3. Zero-shot, one-shot, few-shot</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th></th><th>Zero-shot</th><th>One-shot</th><th>Few-shot</th></tr></thead>
+        <tbody>
+          <tr><td>Exemples</td><td>Aucun</td><td>Un seul</td><td>Plusieurs</td></tr>
+          <tr><td>Prompt</td><td>« Propose 3 expériences insolites en Islande. »</td><td>On montre une fois <code>ENTRÉE : 2 jours</code> → <code>SORTIE : lieu + activité + coût</code></td><td>Plusieurs couples entrée → sortie : un cas court, un cas long, un cas limite</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les exemples montrent le comportement attendu. Ils doivent être <strong>proches</strong> de la vraie tâche, <strong>cohérents</strong> entre eux et assez <strong>variés</strong>.</p>
+
+    <h3>Le raisonnement : structurer plutôt que demander</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>À utiliser avec prudence</th><th>Plutôt</th></tr></thead>
+        <tbody>
+          <tr><td>« Décris ton raisonnement détaillé étape par étape. »</td><td>« 1. Extrais les contraintes. 2. Vérifie le budget. 3. Génère puis contrôle 3 itinéraires. »</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On organise des étapes <strong>vérifiables</strong>, avec une justification courte si besoin, au lieu de demander au modèle d'exposer tout son raisonnement.</p>
+
+    <h3>Quelle technique pour quelle tâche ?</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Type de tâche</th><th>Technique</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          <tr><td>Question simple</td><td>Zero-shot</td><td>formuler directement</td></tr>
+          <tr><td>Format précis</td><td>OUTPUT FORMAT</td><td>contraindre la structure</td></tr>
+          <tr><td>Classification</td><td>Few-shot</td><td>montrer les catégories attendues</td></tr>
+          <tr><td>Transformation</td><td>Exemples</td><td>montrer la transformation</td></tr>
+          <tr><td>Tâche complexe</td><td>Décomposition</td><td>diviser le problème</td></tr>
+          <tr><td>Données fournies</td><td>CONTEXT</td><td>apporter les informations nécessaires</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ce sont des repères pour orienter les essais, pas des règles absolues.</p>
+  </section>
+
+  <!-- 4. INGÉNIERIE -->
+  <section class="loi-card">
+    <h2>4. Du prompt design au prompt engineering</h2>
+    <p>On passe de « écrire un bon prompt » à une vraie démarche d'ingénieur : on <strong>teste</strong>, on <strong>diagnostique</strong>, on <strong>itère</strong>, comme pour du code.</p>
+    <h3>Une première version (V1)</h3>
+<pre data-lang="aucun"><code>ROLE : agent de voyage spécialisé dans les séjours insolites en Islande.
+CONTEXT : 7 jours · budget maximal 2 000 € · randonnée modérée.
+TASK : propose 3 itinéraires insolites.
+CONSTRAINTS : aucun itinéraire ne dépasse 2 000 € ; durée totale = 7 jours.
+OUTPUT : tableau Markdown + total par itinéraire.</code></pre>
+    <p>Une V1 n'est pas un produit fini : elle doit être testée.</p>
+
+    <h3>Les cas de test</h3>
+    <p>Un <span class="terme" data-def="cas-test" tabindex="0">cas de test</span> est une hypothèse vérifiable : une entrée, un critère, un résultat attendu.</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>ID</th><th>Entrée</th><th>Critère</th><th>Attendu</th></tr></thead>
+        <tbody>
+          <tr><td>T1</td><td>7 jours · 2 000 €</td><td>format + budget</td><td>tableau + total</td></tr>
+          <tr><td>T2</td><td>7 jours · 1 200 €</td><td>budget respecté</td><td>aucune option &gt; 1 200 €</td></tr>
+          <tr><td>T3</td><td>2 jours · 400 €</td><td>durée respectée</td><td>ne pas extrapoler à 7 jours</td></tr>
+          <tr><td>T4</td><td>profil non-randonneur</td><td>adaptation au public</td><td>pas d'activité trop exigeante</td></tr>
+          <tr><td>T5</td><td>budget très faible</td><td>gestion de contrainte</td><td>expliquer les compromis</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Un bon jeu de tests couvre le <strong>cas nominal</strong>, les <strong>variantes</strong> d'entrée et les <strong>cas limites</strong>.</p>
+
+    <h3>Les 6 critères d'évaluation</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Critère</th><th>Question</th></tr></thead>
+        <tbody>
+          <tr><td>Adéquation</td><td>La tâche demandée est-elle vraiment faite ?</td></tr>
+          <tr><td>Complétude</td><td>Toutes les informations attendues sont-elles là ?</td></tr>
+          <tr><td>Contraintes</td><td>Les limites explicites sont-elles respectées ?</td></tr>
+          <tr><td>Format</td><td>La structure demandée est-elle respectée ?</td></tr>
+          <tr><td>Robustesse</td><td>Le comportement tient-il sur plusieurs variantes ?</td></tr>
+          <tr><td>Régression</td><td>Une amélioration casse-t-elle un cas qui marchait ?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="a-retenir">
+      <p>Évaluer, c'est transformer une intuition (« c'est mieux ») en observation comparable. On <strong>versionne</strong> les prompts pour pouvoir refaire le cycle.</p>
+    </div>
+  </section>
+
+  <!-- 5. DÉBOGUER -->
+  <section class="loi-card">
+    <h2>5. Déboguer un prompt</h2>
+    <p>On part de l'écart observé et on teste <strong>une cause à la fois</strong> :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Ce qu'on observe</th><th>Correction</th></tr></thead>
+        <tbody>
+          <tr><td>Il ne fait pas la bonne tâche</td><td>Reformuler la TASK</td></tr>
+          <tr><td>Il manque des informations</td><td>Ajouter du CONTEXT</td></tr>
+          <tr><td>Le format est faux</td><td>Préciser l'OUTPUT</td></tr>
+          <tr><td>Les contraintes sont ignorées</td><td>Les expliciter et les tester</td></tr>
+          <tr><td>Ça casse sur les cas limites</td><td>Ajouter des tests</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Autres causes possibles : exemples incohérents, contexte trop long, instructions contradictoires, dépendance à une formulation précise.</p>
+
+    <h3>Les anti-patterns : écrire plus ne règle pas tout</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Problème</th><th>Conséquence</th><th>Correction</th></tr></thead>
+        <tbody>
+          <tr><td>Instruction vague</td><td>sortie imprévisible</td><td>rendre le résultat observable</td></tr>
+          <tr><td>Prompt très long sans structure</td><td>le signal est noyé</td><td>découper en blocs</td></tr>
+          <tr><td>Instructions contradictoires</td><td>priorités floues</td><td>supprimer ou hiérarchiser</td></tr>
+          <tr><td>Contexte insuffisant</td><td>réponse générique</td><td>fournir les données utiles</td></tr>
+          <tr><td>Contexte trop volumineux</td><td>bruit et coût</td><td>garder le pertinent</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="astuce">
+      <p>La question à se poser avant chaque modification : « quel défaut précis de la sortie ce changement doit-il corriger ? »</p>
+    </div>
+  </section>
+
+  <!-- 6. CHAÎNAGE -->
+  <section class="loi-card">
+    <h2>6. Chaîner des prompts et passer au workflow</h2>
+    <p>Pour une tâche complexe, mieux vaut <strong>enchaîner plusieurs prompts simples et spécialisés</strong> qu'écrire un « méga-prompt » fragile :</p>
+    <ol class="etapes">
+      <li><strong>Extraire</strong><small>les contraintes</small></li>
+      <li><strong>Générer</strong><small>3 itinéraires</small></li>
+      <li><strong>Évaluer</strong><small>les itinéraires</small></li>
+      <li><strong>Choisir</strong><small>selon les critères</small></li>
+      <li><strong>Présenter</strong><small>la réponse finale</small></li>
+    </ol>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Gains</th><th>Coûts</th></tr></thead>
+        <tbody>
+          <tr><td>testabilité (chaque étape se teste seule), modularité</td><td>latence, orchestration, erreurs qui s'accumulent d'une étape à l'autre</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Quand on orchestre plusieurs étapes, outils, modèles ou agents, on obtient un <strong>workflow agentique</strong> (voir le cours 1). Il ajoute des dépendances : données, outils, modèles, erreurs et besoin d'observer ce qui se passe.</p>
+
+    <h3>Les outils</h3>
+    <ul>
+      <li><strong>Promptfoo</strong> : tester des prompts, des modèles et des cas avec des assertions, et comparer.</li>
+      <li><strong>Opik</strong> : développer, tester (évaluation avec LLM-as-a-judge) et surveiller en production des prompts et des agents.</li>
+      <li><strong>DSPy</strong> : « programmer » le comportement d'un LLM et optimiser les prompts automatiquement.</li>
+    </ul>
+
+    <h3>Trois activités à ne pas confondre</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Prompt design</th><th>Prompt evaluation</th><th>Prompt optimization</th></tr></thead>
+        <tbody>
+          <tr><td>Que dois-je demander ? Comment le structurer ?</td><td>Comment savoir si le résultat répond aux critères ?</td><td>Comment trouver une configuration plus performante ?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="piege">
+      <p>Améliorer la formulation n'est pas prouver que la version est meilleure. Sans évaluation, on ne sait pas si on progresse.</p>
+    </div>
+  </section>
+
+  <!-- SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <p>Le langage naturel devient une nouvelle couche de programmation. Un prompt qui pilote un système d'IA se conçoit avec la même rigueur que du code source : <strong>explicite, testable, versionnable</strong>.</p>
+    <ol class="etapes">
+      <li><strong>Écrire</strong><small>requête naïve</small></li>
+      <li><strong>Structurer</strong><small>rôle, contexte, tâche, format</small></li>
+      <li><strong>Essayer</strong><small>sur des cas de test</small></li>
+      <li><strong>Observer</strong><small>les écarts</small></li>
+      <li><strong>Corriger</strong><small>une cause à la fois</small></li>
+      <li><strong>Mesurer</strong><small>avec des critères</small></li>
+      <li><strong>Intégrer</strong><small>dans un workflow</small></li>
+    </ol>
+  </section>
+
+  <!-- INFOBULLE CONTENANT LES DÉFINITIONS -->
+  <div id="tooltip">
+    <div id="def-prompt" class="def-bloc">
+      <h3>Prompt</h3>
+      <p>Le texte qu'on envoie au modèle : la demande, plus tout ce qui l'accompagne (rôle, contexte, exemples, format attendu).</p>
+    </div>
+    <div id="def-system" class="def-bloc">
+      <h3>Règle système (prompt système)</h3>
+      <p>Une consigne donnée au modèle avant la conversation, qui fixe son comportement général pour toutes les réponses.</p>
+    </div>
+    <div id="def-cas-test" class="def-bloc">
+      <h3>Cas de test</h3>
+      <p>Une entrée, un critère à vérifier et le résultat attendu. On fait tourner le prompt dessus pour voir s'il passe.</p>
+    </div>
+  </div>
+
+  <script>
+    // Infobulles : survol à la souris, toucher sur téléphone, focus au clavier
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>
