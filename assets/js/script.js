@@ -8,7 +8,7 @@ const matieres = [
   {
     id: "dev-web",
     titre: "R301 - Développement web",
-    description: "Syntaxe Java, servlets, JSP, JPA, SpringBoot.",
+    description: "JDK, Servlet, JSP, JPA, Spring Boot.",
     lien: "pages/web/indexWeb.html",
     semestre: "S3",
   },
@@ -92,7 +92,7 @@ const pages = [
   // R301
   { titre: "Cours", lien: "pages/web/cours.html", matiere: "dev-web", type: "Cours", sommaire: true },
   {
-    titre: "Syntaxe Java",
+    titre: "1. JDK",
     lien: "pages/web/syntaxe_java.html",
     matiere: "dev-web",
     type: "Cours",
@@ -106,7 +106,7 @@ const pages = [
     ],
   },
   {
-    titre: "Introduction aux servlets",
+    titre: "2. Servlet",
     lien: "pages/web/servlet.html",
     matiere: "dev-web",
     type: "Cours",
@@ -117,7 +117,7 @@ const pages = [
     ],
   },
   {
-    titre: "JSP",
+    titre: "3. JSP",
     lien: "pages/web/jsp.html",
     matiere: "dev-web",
     type: "Cours",
@@ -127,11 +127,11 @@ const pages = [
       "Les balises JSP essentielles", "Objets implicites et portées (scopes)",
       "Relier Servlet et JSP en MVC (Forward vs Redirect)",
       "Écrire des vues propres : EL, JSTL et JavaBeans",
-      "Synthèse (Loi de Pareto 80/20)",
+      "Synthèse",
     ],
   },
   {
-    titre: "JPA",
+    titre: "4. JPA",
     lien: "pages/web/jpa.html",
     matiere: "dev-web",
     type: "Cours",
@@ -140,11 +140,11 @@ const pages = [
       "Persistance, JDBC et approche ORM", "Architecture et configuration (persistence.xml)",
       "Définir une Entité JPA", "Les relations (cardinalités) et Lazy vs Eager",
       "Manipuler les données : EntityManager et JPQL",
-      "Synthèse (Loi de Pareto 80/20)",
+      "Synthèse",
     ],
   },
   {
-    titre: "SpringBoot",
+    titre: "5. Spring Boot",
     lien: "pages/web/springboot.html",
     matiere: "dev-web",
     type: "Cours",
@@ -153,7 +153,7 @@ const pages = [
       "Pourquoi Spring Boot ?", "Injection de dépendances et architecture en couches",
       "Créer une API web avec @RestController", "Persistance sans effort : Spring Data JPA",
       "Configuration, DTO et bonnes pratiques",
-      "Synthèse (Loi de Pareto 80/20)",
+      "Synthèse",
     ],
   },
   { titre: "TD", lien: "pages/web/TD/td.html", matiere: "dev-web", type: "TD", sommaire: true },
@@ -165,7 +165,7 @@ const pages = [
     parent: "pages/web/TD/td.html",
     sections: [
       "Gestion des étudiants", "Pattern DAO : approche classique",
-      "Pattern DAO : approche Optional", "Synthèse des notions clés",
+      "Pattern DAO : approche Optional", "Synthèse",
     ],
   },
   {
@@ -189,6 +189,17 @@ const pages = [
     parent: "pages/web/TD/td.html",
     sections: [
       "Toutes les balises d'une page JSP", "Les objets implicites utilisables dans les scriptlets",
+    ],
+  },
+  {
+    titre: "Java Persistence API",
+    lien: "pages/web/TD/Jpa/td-jpa.html",
+    matiere: "dev-web",
+    type: "TD",
+    parent: "pages/web/TD/td.html",
+    sections: [
+      "La structure du projet", "Une première découverte", "Un dépôt simple",
+      "Associations OneToMany", "Associations ManyToMany", "ManyToMany avec des paramètres",
     ],
   },
 
