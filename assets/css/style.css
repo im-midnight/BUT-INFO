@@ -105,6 +105,16 @@ html.fondu-theme *::after {
    Fil d'Ariane sur PC, simple lien retour sur téléphone.
    █████████████████████████████████████████████████████████████████████ */
 
+/* La barre est ajoutée par site.js après l'affichage de la page.
+   Pour que le contenu ne saute pas à ce moment-là, on réserve sa hauteur
+   (padding 2 × 0.75rem + bouton thème 2.75rem + bordure 2px) jusqu'à ce que
+   site.js ajoute la classe barre-prete sur <body>. */
+body:not(.accueil):not(.barre-prete)::before {
+  content: "";
+  display: block;
+  height: calc(4.25rem + 2px);
+}
+
 .barre-site {
   width: min(100% - 2 * var(--marge), var(--largeur-cours));
   margin: 0 auto;
@@ -477,6 +487,7 @@ html.fondu-theme *::after {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.35rem;
+  min-height: 2.25rem; /* hauteur des puces, ajoutées en JS : évite un saut au chargement */
   margin: 0;
   padding: 0;
   border: 0;
@@ -1681,6 +1692,19 @@ body:not(.accueil) .pied__contenu {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.25rem), 1fr));
   gap: 0.75rem;
+}
+
+/* Les pastilles sont ajoutées par theme.js : on réserve leur place
+   (6 pastilles de 6.675rem de haut, sur 2 lignes, ou 3 sur téléphone étroit)
+   pour que la page ne saute pas au chargement. */
+.nuancier:empty {
+  min-height: calc(2 * 6.675rem + 0.75rem);
+}
+
+@media (max-width: 25.25rem) {
+  .nuancier:empty {
+    min-height: calc(3 * 6.675rem + 2 * 0.75rem);
+  }
 }
 
 .nuance {

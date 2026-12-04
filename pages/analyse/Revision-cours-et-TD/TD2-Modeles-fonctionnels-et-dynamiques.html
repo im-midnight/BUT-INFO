@@ -6,33 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TD 2 Modèles fonctionnels et dynamiques (R303) | BUT Info Nantes</title>
   <meta name="description" content="Énoncé et correction du TD 2 R303 : séquences, cas d'utilisation et diagramme d'activité.">
-  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/td2-modeles-fonctionnels-et-dynamiques.html">
-  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BUT INFO2">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="TD 2 Modèles fonctionnels et dynamiques (R303) | BUT Info Nantes">
   <meta property="og:description" content="Énoncé et correction du TD 2 R303 : séquences, cas d'utilisation et diagramme d'activité.">
-  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/td2-modeles-fonctionnels-et-dynamiques.html">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html">
   <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="../../assets/site.webmanifest">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
 
-  <link rel="stylesheet" href="../../assets/css/themes.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
   <script>
     // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
     // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
     (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
   </script>
-  <script src="../../assets/js/site.js" defer></script>
-  <script src="../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/td2-modeles-fonctionnels-et-dynamiques.html"}]}
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html"}]}
   </script>
 </head>
 <body>
@@ -225,25 +224,25 @@
 <section class='carte'>
   <h2>Ex. 1 : passage en caisse</h2>
   <p class='enonce'>Voici le cas d'utilisation « traiter passage en caisse » et son diagramme de séquences système (cash seulement), puis une version plus élaborée avec le système nommé TPV.</p>
-  <figure class='schema'><img alt='Énoncé : cas d'utilisation' src='captures/td2-01.jpg'><figcaption>Énoncé : cas d'utilisation</figcaption></figure>
-  <figure class='schema'><img alt='Énoncé : séquences, paiement cash' src='captures/td2-02.jpg'><figcaption>Énoncé : séquences, paiement cash</figcaption></figure>
-  <figure class='schema'><img alt='Énoncé : version élaborée avec le TPV' src='captures/td2-03.jpg'><figcaption>Énoncé : version élaborée avec le TPV</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : cas d'utilisation' src='captures/td2-01.webp' width='606' height='400' loading='lazy' decoding='async'><figcaption>Énoncé : cas d'utilisation</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : séquences, paiement cash' src='captures/td2-02.webp' width='435' height='525' loading='lazy' decoding='async'><figcaption>Énoncé : séquences, paiement cash</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : version élaborée avec le TPV' src='captures/td2-03.webp' width='724' height='562' loading='lazy' decoding='async'><figcaption>Énoncé : version élaborée avec le TPV</figcaption></figure>
   <h3>1. Que représente le fragment « ref » ?</h3>
   <ul><li>Le déroulement continue sur un autre cas d'utilisation : « Traiter le paiement ».</li><li>Le fragment <span class='terme' data-def='fragment-ref'>ref</span> traduit le <code>&lt;&lt;include&gt;&gt;</code> du diagramme de cas d'utilisation (<span class='terme' data-def='include'>include</span>).</li></ul>
   <h3>2. Scénarios alternatifs et d'erreurs</h3>
   <ul><li>On les place sous forme de notes uniquement sur le diagramme nominal.</li><li><strong>Annulation dernier article</strong> et <strong>Référence inconnue</strong> : dans la boucle de saisie des articles.</li><li><strong>Annulation vente</strong> : sur toute la durée, de la saisie des articles jusqu'au paiement.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-05.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-05.webp' width='798' height='580' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
   <h3>3. Séquences de « Traiter le paiement »</h3>
   <ul><li>Un fragment <span class='terme' data-def='alt'>alt</span> avec un compartiment par mode de paiement.</li><li><code>[cash]</code> : <code>saisiePaiementCash(montant)</code>, puis le TPV renvoie « à rendre ».</li><li><code>[chèque]</code> : <code>saisieIdentité(ident)</code>, puis <code>demandeAutorisation</code> à SysAutoChèques, qui répond OK.</li><li><code>[carteBancaire]</code> : <code>saisieMontant(montant)</code>, le client donne la carte et le code, puis <code>demandeAutorisation</code> à SysAutoCartes, qui répond OK.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-06.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-06.webp' width='782' height='565' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>Ex. 2 : processus de formation, diagramme d'activité</h2>
   <p class='enonce'>On reprend l'énoncé de l'exercice 2 du TD 1. Décrire la dynamique du processus avec un <span class='terme' data-def='activite'>diagramme d'activité</span> et des <span class='terme' data-def='partition'>partitions</span> verticales pour affecter les responsabilités.</p>
-  <figure class='schema'><img alt='Énoncé : cas d'utilisation' src='captures/td2-04.jpg'><figcaption>Énoncé : cas d'utilisation</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : cas d'utilisation' src='captures/td2-04.webp' width='475' height='445' loading='lazy' decoding='async'><figcaption>Énoncé : cas d'utilisation</figcaption></figure>
   <h3>Corrigé</h3>
   <ul><li>Quatre partitions : Employé, Responsable formation, Organisme de formation, Comptable.</li><li>Départ (<span class='terme' data-def='noeud-initial'>nœud initial</span>) dans la partition Employé : <em>Rédiger demande</em>.</li><li>Le responsable fait <em>Instruire demande</em>, puis un <span class='terme' data-def='noeud-decision'>nœud de décision</span> : <code>[demande refusée]</code> mène à la fin, <code>[demande acceptée]</code> continue.</li><li>Ensuite : <em>Chercher stage</em> (responsable), <em>Sélectionner session</em> (employé), <em>Commander stage</em> (responsable), <em>Inscrire stagiaire</em> (organisme), <em>Suivre formation</em> (employé).</li><li>Pour finir : <em>Émettre facture</em> (organisme), <em>Contrôler facture</em> (responsable), <em>Payer facture</em> (comptable), puis le <span class='terme' data-def='noeud-fin'>nœud final</span>.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-07.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td2-07.webp' width='649' height='502' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 
 <!-- INFOBULLE : DÉFINITIONS DES TERMES -->

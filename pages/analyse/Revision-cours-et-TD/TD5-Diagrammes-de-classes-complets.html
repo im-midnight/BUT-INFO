@@ -6,33 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TD 5 Diagrammes de classes complets (R303) | BUT Info Nantes</title>
   <meta name="description" content="Énoncé et correction du TD 5 R303 : classes, relations, héritage, composition et cas d'utilisation.">
-  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/td5-diagrammes-de-classes-complets.html">
-  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BUT INFO2">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="TD 5 Diagrammes de classes complets (R303) | BUT Info Nantes">
   <meta property="og:description" content="Énoncé et correction du TD 5 R303 : classes, relations, héritage, composition et cas d'utilisation.">
-  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/td5-diagrammes-de-classes-complets.html">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html">
   <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="../../assets/site.webmanifest">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
 
-  <link rel="stylesheet" href="../../assets/css/themes.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
   <script>
     // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
     // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
     (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
   </script>
-  <script src="../../assets/js/site.js" defer></script>
-  <script src="../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/td5-diagrammes-de-classes-complets.html"}]}
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html"}]}
   </script>
 </head>
 <body>
@@ -227,50 +226,50 @@
   <p class='enonce'>Une personne a un nom, un prénom, un sexe et un âge. Les attributs sont privés, avec des accesseurs publics pour le nom, le prénom et l'âge. Elle calcule ses revenus (salaire et autres revenus, en float) et ses charges (20 % sur les salaires, 15 % sur les autres revenus). Elle se crée avec son nom et sa date de naissance, son prénom peut changer, et le calcul des charges change si elle décède.</p>
   <h3>Corrigé</h3>
   <ul><li>Attributs privés (<code>-</code>), méthodes publiques (<code>+</code>). Les deux coefficients sont fixes : attributs de classe, soulignés.</li><li>Le corrigé relève deux oublis dans la version manuscrite : il manque <code>age</code> et <code>getAge()</code>, et il manque <code>setPrenom()</code> alors qu'il faut enlever <code>setNom()</code> (seul le prénom peut changer).</li><li>Le décès demande un attribut booléen (<code>decede</code>, faux au départ) utilisé par <code>calculCharges()</code>.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-03.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-03.webp' width='295' height='435' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>2. Relations entre classes</h2>
   <p class='enonce'>Écrivain et œuvre ; personnes, universités, étudiants et professeurs ; rectangle et points ; cinémas, salles et films ; facteur, zones et recommandés.</p>
   <h3>Corrigé</h3>
   <ul><li><strong>Écrivain et œuvre</strong> : il manque les <span class='terme' data-def='multiplicite'>multiplicités</span> (un écrivain a écrit au moins une œuvre) et un nom pour la première association.</li><li><strong>Personne et université</strong> : deux <span class='terme' data-def='role'>rôles</span>, étudiant et professeur.</li><li><strong>Rectangle</strong> : le corrigé déconseille de mettre Point en attribut, et demande des associations entre Rectangle et Point. Point a deux attributs : ses coordonnées (x, y).</li><li><strong>Cinéma</strong> : le cinéma est composé de salles, et la projection (avec son heure) est une <span class='terme' data-def='classe-association'>classe-association</span> entre Salle et Film.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-04.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-04.webp' width='820' height='492' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
   <h3>Facteur, zones et recommandés</h3>
   <ul><li>Valable si tous les recommandés sont livrés : le facteur et l'habitant sont liés à une zone, et Recommandé (Lettre ou Colis) est lié aux deux.</li><li>Cela ne couvre pas les recommandés non livrés. Il faudrait alors passer à deux associations avec un <code>0..1</code> du côté habitant. Le corrigé conseille de discuter ces deux options.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-05.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-05.webp' width='430' height='230' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>3. Diagramme de classes d'analyse du SGU</h2>
   <p class='enonce'>Portail web du Système de Gestion de l'Université : connexion par nom d'utilisateur et mot de passe ; l'administrateur gère les profils et les cours, et assigne les professeurs ; le professeur note les étudiants ; les étudiants s'inscrivent et se désinscrivent (15 crédits maximum, capacité maximale du cours) ; chaque utilisateur a un nom, un courriel et un identifiant unique ; un cours a un nom, une capacité maximale et un sigle unique ; le relevé de notes donne la note de chaque cours complété, les crédits cumulés et la moyenne.</p>
   <h3>Corrigé</h3>
   <ul><li>Une classe Utilisateur <span class='terme' data-def='abstraite'>abstraite</span> (identifiant, mot de passe, nom, courriel, actif) factorise ce que partagent Étudiant, Professeur et Administrateur.</li><li>L'inscription est une classe entre Étudiant et Cours, avec la note et le trimestre. Le relevé est lié à l'étudiant (crédits, moyenne).</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-06.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-06.webp' width='693' height='540' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>4. Héritage multiple</h2>
   <p class='enonce'>Étudiants et enseignants sont des personnes. Un doctorant est un étudiant qui assure des enseignements. Doctorants et étudiants s'inscrivent et peuvent modifier leur inscription. Nom et prénom sont connus pour toutes les personnes, et on calcule le salaire des doctorants comme celui des enseignants.</p>
   <h3>Corrigé</h3>
   <ul><li>Étudiant et Enseignant héritent de Personne. Deux façons de dessiner : une flèche par sous-classe, ou une flèche partagée (même sémantique de spécialisation).</li><li>Doctorant hérite des deux : c'est un <span class='terme' data-def='heritage-multiple'>héritage multiple</span>.</li><li>Nom et prénom vont dans Personne, <code>inscrire()</code> et <code>modifier()</code> dans Étudiant, <code>salaire()</code> dans Enseignant. Doctorant récupère le tout.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-07.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-08.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-09.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-10.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-07.webp' width='240' height='130' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-08.webp' width='397' height='135' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-09.webp' width='281' height='192' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-10.webp' width='359' height='291' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>5. Organisation de classes (banque)</h2>
   <p class='enonce'>Une banque a plusieurs agences. Elle a un nom, une adresse de siège, un capital et un directeur général. Les agences emploient des employés, qui gèrent des clients de leur agence. Chaque client a un conseiller. Les comptes sont rémunérés (taux d'intérêt, intérêts versés chaque année) ou non. Une première lecture donne les classes suivantes.</p>
-  <figure class='schema'><img alt='Énoncé : classes de départ' src='captures/td5-01.jpg'><figcaption>Énoncé : classes de départ</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : classes de départ' src='captures/td5-01.webp' width='639' height='395' loading='lazy' decoding='async'><figcaption>Énoncé : classes de départ</figcaption></figure>
   <h3>Corrigé</h3>
   <ul><li>Directeur, Employé et Client ont tous un nom et un prénom : on les factorise dans une classe Personne (<span class='terme' data-def='generalisation'>généralisation</span>).</li><li>CompteRémunéré et CompteNonRémunéré ont solde et numéro : on les factorise dans Compte. Le taux et <code>verserIntérêt()</code> restent dans CompteRémunéré.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-11.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-11.webp' width='494' height='180' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>6. Composition et agrégation (expressions)</h2>
   <p class='enonce'>Ce diagramme modélise les expressions arithmétiques à opérateurs binaires (1+x, 2-4, 2-(y*4)). Le modifier pour accepter aussi des opérateurs unaires (-x, 5 !), qui n'ont qu'un seul opérande.</p>
-  <figure class='schema'><img alt='Énoncé' src='captures/td5-02.jpg'><figcaption>Énoncé</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé' src='captures/td5-02.webp' width='532' height='282' loading='lazy' decoding='async'><figcaption>Énoncé</figcaption></figure>
   <h3>Corrigé</h3>
   <ul><li>Expression est spécialisée en Unaire et Binaire.</li><li>Toute expression a un premier opérande (un Terme). Seul Binaire a en plus un deuxième opérande.</li></ul>
-  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-12.jpg'><figcaption>Schéma du corrigé</figcaption></figure>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td5-12.webp' width='586' height='361' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
 </section>
 <section class='carte'>
   <h2>7. Station de carburants (cas d'utilisation)</h2>

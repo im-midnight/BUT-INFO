@@ -11,9 +11,11 @@ BUT-INFO/
 ├── index.html           l'accueil : recherche, filtres, liste des matières
 ├── 404.html             page affichée quand une adresse n'existe pas
 ├── robots.txt           règles pour les robots de Google
-├── sitemap.xml          liste des pages pour Google (sans les matières vides)
+├── sitemap.xml          liste des pages pour Google (générée par outils/plan-du-site.mjs)
 ├── google…html          fichier de vérification de Search Console (ne pas toucher)
-├── vercel.json          redirections des anciennes adresses
+├── vercel.json          redirections des anciennes adresses et durée de cache
+├── outils/
+│   └── plan-du-site.mjs régénère sitemap.xml, le plan du site et la liste de l'accueil
 ├── assets/
 │   ├── css/
 │   │   ├── themes.css   toutes les couleurs : 12 thèmes, mode sombre, high contrast
@@ -27,7 +29,7 @@ BUT-INFO/
 │   ├── img/             icônes du site (favicon…) et image de partage
 │   └── site.webmanifest nom et icônes du site pour les téléphones
 └── pages/
-    ├── site/            Thème, avis, politique de confidentialité, mentions légales
+    ├── site/            Thème, avis, plan du site, politique de confidentialité, mentions légales
     ├── iaGenerative/    R310 : cours, TD et page de révision de l'éval (eval.html)
     └── …                une page HTML par cours, TD ou TP, rangée par matière
 ```
@@ -104,7 +106,7 @@ Une page avec des formules ajoute MathJax (copier le bloc d'une page de maths, v
 
 On n'écrit pas la barre du haut, le fil d'Ariane, les liens précédent / suivant ni le pied de page dans la page : `assets/js/site.js` les ajoute au chargement.
 
-3. Pour Google, compléter le `<head>` juste après `<title>`, puis ajouter l'adresse de la page dans `sitemap.xml` avec la date du jour :
+3. Pour Google, compléter le `<head>` juste après `<title>` (le `canonical` doit être l'adresse exacte de la page, dossier et majuscules compris) :
 
 ```html
 <title>Les registres (R305) | BUT Info Nantes</title>
@@ -116,7 +118,15 @@ On n'écrit pas la barre du haut, le fil d'Ariane, les liens précédent / suiva
 <link rel="manifest" href="../../assets/site.webmanifest">
 ```
 
-Les pages existantes ont aussi des balises `og:` (aperçu quand on partage le lien) et un fil d'Ariane en JSON-LD : on peut les recopier d'une page voisine en changeant le titre, la description et les adresses. Une page sans contenu (matière vide) prend `<meta name="robots" content="noindex">` et ne va pas dans le sitemap ; on retire ces deux choses le jour où le premier cours arrive.
+Les pages existantes ont aussi des balises `og:` (aperçu quand on partage le lien) et un fil d'Ariane en JSON-LD : on peut les recopier d'une page voisine en changeant le titre, la description et les adresses. Une page sans contenu (matière vide) prend `<meta name="robots" content="noindex">` ; on le retire le jour où le premier cours arrive.
+
+4. Lancer le script du plan du site (Node 18 ou plus, rien à installer) :
+
+```bash
+node outils/plan-du-site.mjs
+```
+
+Il relit les tableaux de `script.js` et réécrit `sitemap.xml`, `pages/site/plan.html` et la liste des matières de `index.html`. Il prévient si une page de `script.js` n'existe pas, ou si une page existe sans être dans `script.js`. Le plan du site est lié depuis le pied de chaque page : toutes les pages sont ainsi à deux clics de l'accueil, ce qui aide Google à les trouver. Ne pas modifier `plan.html` à la main.
 
 Le style commun gère déjà les classes qu'on utilise partout (`loi-card`, `terme`, `def-bloc`, `#tooltip`, `menu-card`, `btn-lien`, `consigne` pour la phrase d'aide sous le titre), ainsi que les tableaux et le code. Le texte des parties de cours est en serif, comme les formules MathJax ; les titres et l'interface restent en sans-serif. Si une page a besoin d'un style à elle, on le met dans un petit `<style>` après les liens. Les couleurs passent par les variables, sinon elles ne suivent pas le thème.
 
@@ -191,7 +201,9 @@ Le site doit rester lisible du téléphone (320 px) au grand écran (2560 px), s
 
 ## Règles du projet
 
-- Les matières et les pages viennent des tableaux de `assets/js/script.js`. La liste écrite dans `index.html` n'est qu'une copie pour Google, que le JavaScript remplace au chargement : quand on ajoute une matière, on y recopie une ligne `<li>` existante en changeant le texte et le lien.
+- Les matières et les pages viennent des tableaux de `assets/js/script.js`. La liste écrite dans `index.html` n'est qu'une copie pour Google, que le JavaScript remplace au chargement : `node outils/plan-du-site.mjs` la remet à jour.
+- La barre du haut est ajoutée par `site.js` après l'affichage. Sa hauteur est réservée en CSS (`body:not(.barre-prete)::before`, partie 2 de `style.css`) pour que la page ne saute pas : si on change la taille de la barre, changer aussi cette hauteur.
+- Les puces de filtre de l'accueil sont écrites dans `index.html` pour la même raison ; si on ajoute un semestre, les recopier.
 - Aucune couleur en dehors de `assets/css/themes.css` : on utilise les variables (`var(--primaire)`, `var(--texte)`...).
 - Aucune dépendance externe en plus de MathJax et Umami.
 - Chaque nouvelle page se vérifie sur téléphone et en mode sombre.

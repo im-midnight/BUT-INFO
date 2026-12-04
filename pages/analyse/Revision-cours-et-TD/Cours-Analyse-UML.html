@@ -6,33 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cours Analyse UML (R303) | BUT Info Nantes</title>
   <meta name="description" content="Révision du cours d'analyse R303 : cas d'utilisation, séquences, activités, classes.">
-  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/cours-analyse-uml.html">
-  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BUT INFO2">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="Cours Analyse UML (R303) | BUT Info Nantes">
   <meta property="og:description" content="Révision du cours d'analyse R303 : cas d'utilisation, séquences, activités, classes.">
-  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/cours-analyse-uml.html">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html">
   <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2563eb">
-  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
-  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-  <link rel="manifest" href="../../assets/site.webmanifest">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
 
-  <link rel="stylesheet" href="../../assets/css/themes.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
   <script>
     // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
     // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
     (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
   </script>
-  <script src="../../assets/js/site.js" defer></script>
-  <script src="../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/cours-analyse-uml.html"}]}
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html"}]}
   </script>
 </head>
 <body>
@@ -228,7 +227,7 @@
 
 <section class="carte">
   <h2>1. Diagramme de cas d'utilisation</h2>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-01.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-01.webp" width="1000" height="579" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Un <span class="terme" data-def="acteur">acteur</span> est une personne ou un système qui parle au système. On le dessine comme un bonhomme.</li>
     <li>Un <span class="terme" data-def="cas-utilisation">cas d'utilisation</span> est une action du système. On le dessine comme un ovale.</li>
@@ -243,7 +242,7 @@
 
 <section class="carte">
   <h2>2. Diagramme de séquences</h2>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-02.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-02.webp" width="1000" height="809" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Les acteurs sont en haut, de gauche à droite.</li>
     <li>Les flèches sont de plus en plus basses : elles arrivent plus tard dans le temps.</li>
@@ -251,7 +250,7 @@
     <li>Un objet A ne peut envoyer un message à B que s'il connaît B. Il faut une association entre leurs classes.</li>
   </ul>
 
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-03.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-03.webp" width="1000" height="402" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Une flèche qui vient d'une porte est un <span class="terme" data-def="message-trouve">message trouvé</span>. Elle vient de l'extérieur, par exemple d'un utilisateur.</li>
     <li>Un nom souligné désigne une <span class="terme" data-def="instance">instance</span> précise.</li>
@@ -260,7 +259,7 @@
     <li><span class="terme" data-def="create">&lt;&lt;create&gt;&gt;</span> : l'objet est créé pendant le scénario. C'est l'équivalent de <code>new</code> en Java.</li>
   </ul>
 
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-04.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-04.webp" width="1000" height="785" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Le texte entre accolades, comme <code>{Caissier authentifié}</code>, est un <span class="terme" data-def="invariant">invariant</span> : ce qui doit être vrai à ce moment.</li>
     <li><span class="terme" data-def="loop">loop</span> : une partie répétée. Ici, pour chaque article.</li>
@@ -271,7 +270,7 @@
 
 <section class="carte">
   <h2>3. Diagramme d'activités</h2>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-05.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-05.webp" width="1000" height="706" loading="lazy" decoding="async"></figure>
   <ul>
     <li><span class="terme" data-def="noeud-initial">Nœud initial</span> : le point de départ (le rond plein).</li>
     <li><span class="terme" data-def="noeud-fin">Nœud de fin d'activité</span> : le rond entouré. Il arrête toute l'activité.</li>
@@ -283,7 +282,7 @@
   </ul>
 
   <h3>Les types d'événements</h3>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-06.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-06.webp" width="760" height="510" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Événement <span class="terme" data-def="evenement">externe</span> : il vient de l'extérieur, par un acteur. Exemple : un client passe une commande.</li>
     <li>Événement <span class="terme" data-def="evenement">temporel</span> : il arrive à une heure ou après un délai. Exemple : chaque semaine.</li>
@@ -291,13 +290,13 @@
   </ul>
 
   <h3>Exemple : la mousse au chocolat</h3>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-07.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-07.webp" width="490" height="696" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Les barres noires montrent ce qui se fait en même temps.</li>
   </ul>
 
   <h3>Les partitions</h3>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-08.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-08.webp" width="690" height="720" loading="lazy" decoding="async"></figure>
   <ul>
     <li>Chaque colonne est un <span class="terme" data-def="partition">acteur ou un service</span>. Le schéma montre qui fait quoi.</li>
   </ul>
@@ -313,7 +312,7 @@
     <li>Un Restaurant a plusieurs Staff : c'est une agrégation (losange vide).</li>
     <li>Cooking Staff utilise Food Supplier : c'est une dépendance (flèche en pointillés).</li>
   </ul>
-  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-09.jpg"></figure>
+  <figure class="schema"><img alt="Schéma du cours" src="captures/analyse-09.webp" width="1000" height="749" loading="lazy" decoding="async"></figure>
 </section>
 
 <section class="carte">

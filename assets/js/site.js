@@ -227,6 +227,7 @@ const ButInfo = (() => {
     pied.className = "pied";
     pied.innerHTML = `<div class="pied__contenu">
       <ul>
+        <li><a href="${racine}pages/site/plan.html">Plan du site</a></li>
         <li><a href="${racine}pages/site/politique.html">Politique de confidentialité</a></li>
         <li><a href="${racine}pages/site/mentions-legales.html">Crédits et mentions légales</a></li>
         <li><a href="${racine}pages/site/avis.html?page=${encodeURIComponent(chemin)}">Donner un avis</a></li>
@@ -467,6 +468,7 @@ const ButInfo = (() => {
       if (slot) slot.replaceWith(boutonTheme());
     } else {
       body.prepend(barreDuHaut(chemin));
+      body.classList.add("barre-prete"); // retire la place réservée en CSS (voir style.css, partie 2)
       const nav = navigationCours(chemin);
       if (nav) body.append(nav);
       if (!body.querySelector(".pied, body > footer")) body.append(piedDePage(chemin));

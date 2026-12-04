@@ -1,13 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://butinfo-iutnantes.vercel.app/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/mentions-legales.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/plan.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/indexWeb.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/cours.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/syntaxe_java.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/servlet.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/jsp.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/jpa.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/springboot.html</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/td.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/Java/td-java.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/servelet/td-servelet.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/Jsp/td-jsp.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/algos_corrects_efficaces/cours.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/indexAnalyse.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD4-Evolution-bibliotheque.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/designPattern/DP.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/indexProgSysteme.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/cours.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/processus.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/ordonnancement.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/concurrence.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/TD/td.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/TD/td1.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/progSysteme/TD/td3.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/indexReseaux.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/cours.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/modeles.html</loc><lastmod>2026-11-29</lastmod></url>
@@ -19,32 +41,27 @@
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/firewall.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/nat.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/CM/services-reseaux/dns.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/cours.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp0.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp1.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp2.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/reseaux/TP/tp3.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/indexProba.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/cours.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/application.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/D%C3%A9nombrement.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/PobaCondi.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/indexCrypto.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/cours.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex1.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex1.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex2.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex3.html</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex4.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex5.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex6.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/D%C3%A9nombrement.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/PobaCondi.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/application.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/cours.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/proba/indexProba.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/Java/td-java.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/Jsp/td-jsp.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/servelet/td-servelet.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/TD/td.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/indexWeb.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/cours.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/servlet.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/jsp.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/jpa.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/springboot.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/web/syntaxe_java.html</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/politique.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex5.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex6.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex7.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/math/crypto/tp/ex8.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/indexIaGenerative.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/cours.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/fondamentaux.html</loc><lastmod>2026-12-02</lastmod></url>
@@ -55,4 +72,6 @@
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/TD/td-analyser.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/TD/td-produire.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://butinfo-iutnantes.vercel.app/pages/iaGenerative/eval.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/mentions-legales.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://butinfo-iutnantes.vercel.app/pages/site/politique.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

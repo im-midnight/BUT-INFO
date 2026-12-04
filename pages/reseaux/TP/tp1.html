@@ -74,7 +74,7 @@ www1.fai.com has address 192.168.1.1</code></pre>
 
   <section class="loi-card">
     <h2>Organisation de la configuration d'Apache</h2>
-    <img class='schema-img' src='img/site.png' alt='Organisation de /etc/apache2 : sites-available, sites-enabled, mods-available, mods-enabled'>
+    <img class='schema-img' src='img/site.webp' width='2156' height='1921' loading='lazy' decoding='async' alt='Organisation de /etc/apache2 : sites-available, sites-enabled, mods-available, mods-enabled'>
     <div class="table-wrapper"><table><thead><tr><th>Besoin</th><th>Commande ou fichier</th></tr></thead><tbody><tr><td>Configuration principale</td><td><code>/etc/apache2/apache2.conf</code>, qui inclut les autres répertoires</td></tr><tr><td>Activer / désactiver un site</td><td><code>a2ensite</code> / <code>a2dissite</code> (fichiers dans <code>sites-available</code>)</td></tr><tr><td>Activer / désactiver un module</td><td><code>a2enmod</code> / <code>a2dismod</code> (fichiers dans <code>mods-available</code>)</td></tr><tr><td>Vérifier la syntaxe</td><td><code>apachectl configtest</code> (doit répondre <code>Syntax OK</code>)</td></tr><tr><td>Appliquer un changement</td><td><code>systemctl reload apache2</code> (ou <code>restart</code>)</td></tr><tr><td>En cas de problème</td><td><code>/var/log/apache2/error.log</code> et <code>access.log</code>, <code>systemctl status apache2</code></td></tr></tbody></table></div>
     <p>Une directive vaut pour un <em>contexte</em> : <code>server config</code> (global), <span class='terme' data-def='virtualhost' tabindex='0'>VirtualHost</span> (un site), <code>directory</code> (une partie du site) ou <code>.htaccess</code> (un répertoire, si <code>AllowOverride</code> l'autorise).</p>
   </section>
