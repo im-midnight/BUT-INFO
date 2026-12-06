@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 5 : JDBC et Métadonnées (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Corrigé complet du TD5 de R307 : DAOStatement et DAOPreparedStatement génériques pour toutes les tables (ResultSetMetaData, clés primaires simples et composites, réflexion Kotlin).">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td5.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 5 : JDBC et Métadonnées (R307)">
+  <meta property="og:description" content="Corrigé complet du TD5 de R307 : DAOStatement et DAOPreparedStatement génériques pour toutes les tables (ResultSetMetaData, clés primaires simples et composites, réflexion Kotlin).">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td5.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "TD", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td.html"}, {"@type": "ListItem", "position": 4, "name": "TD 5 : JDBC et Métadonnées", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td5.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>TD 5 : JDBC et Métadonnées (DAO générique)</h1>
+  <p class="consigne">
+    Écrire un seul <code>DAOStatement</code> et un seul <code>DAOPreparedStatement</code> capables d'effectuer <code>read</code>, <code>create</code>, <code>update</code> et <code>delete</code> sur les 5 tables (<code>Employe</code>, <code>Service</code>, <code>Projet</code>, <code>Travail</code>, <code>Concerne</code>). Voir aussi le <a href="../CM/metadonnees.html">CM 4</a>.
+  </p>
+
+  <!-- 1. BEANS ET RAPPEL MÉTADONNÉES -->
+  <section class="loi-card">
+    <h2>1. Les 5 Beans et les règles de correspondance</h2>
+    <p>Chaque classe du package <code>Bean</code> porte le nom de la table correspondante et déclare exactement les mêmes attributs que ses colonnes Oracle :</p>
+
+<pre data-lang="java"><code>package Bean
+
+data class Employe(val nuempl: Int, var nomempl: String, var hebdo: Int, var affect: Int, var salaire: Int)
+data class Service(val nuserv: Int, var nomserv: String, var chef: Int)
+data class Projet(val nuproj: Int, var nomproj: String, var resp: Int)
+data class Travail(val nuempl: Int, val nuproj: Int, var duree: Int)
+data class Concerne(val nuserv: Int, val nuproj: Int)</code></pre>
+
+    <div class="astuce">
+      <p><strong>Précaution clé pour <code>Service</code> :</strong> si en TD1 la table a été créée en minuscules entre guillemets (<code>CREATE TABLE "service"</code>), il faut adapter le nom dans le dictionnaire Oracle. En revanche, si elle a été créée normalement (<code>CREATE TABLE service</code>), son nom dans le dictionnaire est <code>SERVICE</code> (= <code>tableName.uppercase()</code>), ce qui rend le code uniforme pour les 5 classes !</p>
+    </div>
+  </section>
+
+  <!-- 2. DAOSTATEMENT COMPLET -->
+  <section class="loi-card">
+    <h2>2. <code>DAOStatement</code> complet (avec <code>update</code> et PK composites)</h2>
+    <p>Par rapport au squelette du TD, cette version corrige l'oubli de la dernière colonne dans <code>read</code> (<code>1..columnCount</code> au lieu de <code>1..&lt;columnCount</code>), affiche les noms et types des colonnes, gère les clés primaires <strong>composites</strong> (<code>Travail</code>, <code>Concerne</code>) via <code>while (primaryKeys.next())</code> et implémente <code>update(obj)</code>.</p>
+
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import java.sql.Connection
+import java.sql.SQLException
+import java.sql.Types
+
+class DAOStatement(private val ss: SessionOracle) {
+
+    private fun formatSqlValue(value: Any?): String = when (value) {
+        null -&gt; "NULL"
+        is String -&gt; "'${value.replace("'", "''")}'"
+        else -&gt; value.toString()
+    }
+
+    private fun getPrimaryKeyNames(conn: Connection, tableName: String): List&lt;String&gt; {
+        val pks = mutableListOf&lt;String&gt;()
+        val schema = conn.metaData.userName?.uppercase()
+        conn.metaData.getPrimaryKeys(null, schema, tableName.uppercase()).use { rsPk -&gt;
+            while (rsPk.next()) {
+                pks.add(rsPk.getString("COLUMN_NAME").lowercase())
+            }
+        }
+        return pks
+    }
+
+    fun read(tableName: String) {
+        val conn = ss.getConnectionOracle() ?: return
+        val requete = "SELECT * FROM $tableName"
+        try {
+            conn.createStatement().use { stmt -&gt;
+                stmt.executeQuery(requete).use { rs -&gt;
+                    val rsmd = rs.metaData
+                    val nbCols = rsmd.columnCount
+
+                    println("=== Table $tableName ($nbCols colonnes) ===")
+                    val entete = (1..nbCols).joinToString(" | ") { i -&gt;
+                        "${rsmd.getColumnName(i)}:${rsmd.getColumnTypeName(i)}"
+                    }
+                    println(entete)
+
+                    while (rs.next()) {
+                        val ligne = (1..nbCols).joinToString(" | ") { i -&gt;
+                            when (rsmd.getColumnType(i)) {
+                                Types.INTEGER, Types.NUMERIC, Types.DECIMAL -&gt; {
+                                    val v = rs.getInt(i)
+                                    if (rs.wasNull()) "NULL" else v.toString()
+                                }
+                                Types.VARCHAR, Types.CHAR -&gt; rs.getString(i) ?: "NULL"
+                                else -&gt; rs.getObject(i)?.toString() ?: "NULL"
+                            }
+                        }
+                        println(ligne)
+                    }
+                }
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun create(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+
+        val cols = fields.map { it.name.uppercase() }
+        val vals = fields.map { f -&gt;
+            f.isAccessible = true
+            formatSqlValue(f.get(obj))
+        }
+        val requete = "INSERT INTO $tableName (${cols.joinToString(", ")}) VALUES (${vals.joinToString(", ")})"
+        try {
+            conn.createStatement().use { it.executeUpdate(requete) }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun update(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+        val pks = getPrimaryKeyNames(conn, tableName)
+
+        val setClauses = mutableListOf&lt;String&gt;()
+        val whereClauses = mutableListOf&lt;String&gt;()
+
+        for (f in fields) {
+            f.isAccessible = true
+            val col = f.name.lowercase()
+            val v = formatSqlValue(f.get(obj))
+            if (col in pks) whereClauses.add("${col.uppercase()} = $v")
+            else setClauses.add("${col.uppercase()} = $v")
+        }
+
+        if (setClauses.isEmpty() || whereClauses.isEmpty()) {
+            println("Aucune colonne modifiable ou aucune clé primaire détectée pour $tableName")
+            return
+        }
+
+        val requete = "UPDATE $tableName SET ${setClauses.joinToString(", ")} WHERE ${whereClauses.joinToString(" AND ")}"
+        try {
+            conn.createStatement().use { it.executeUpdate(requete) }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun delete(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+        val pks = getPrimaryKeyNames(conn, tableName)
+
+        val whereClauses = fields.mapNotNull { f -&gt;
+            f.isAccessible = true
+            val col = f.name.lowercase()
+            if (col in pks) "${col.uppercase()} = ${formatSqlValue(f.get(obj))}" else null
+        }
+
+        if (whereClauses.isEmpty()) return
+        val requete = "DELETE FROM $tableName WHERE ${whereClauses.joinToString(" AND ")}"
+        try {
+            conn.createStatement().use { it.executeUpdate(requete) }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+}</code></pre>
+  </section>
+
+  <!-- 3. DAOPREPAREDSTATEMENT COMPLET -->
+  <section class="loi-card">
+    <h2>3. <code>DAOPreparedStatement</code> complet</h2>
+    <p>Contrairement à <code>DAOStatement</code>, on génère uniquement la structure SQL avec des <code>?</code>, puis on lie chaque paramètre via une fonction utilitaire <code>bindParam</code> selon son type Kotlin (<code>Int</code>, <code>String</code>, <code>null</code>…).</p>
+
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import java.sql.Connection
+import java.sql.PreparedStatement
+import java.sql.SQLException
+import java.sql.Types
+
+class DAOPreparedStatement(private val ss: SessionOracle) {
+
+    private fun bindParam(ps: PreparedStatement, index: Int, value: Any?) {
+        when (value) {
+            null -&gt; ps.setNull(index, Types.VARCHAR)
+            is Int -&gt; ps.setInt(index, value)
+            is Double -&gt; ps.setDouble(index, value)
+            is String -&gt; ps.setString(index, value)
+            else -&gt; ps.setObject(index, value)
+        }
+    }
+
+    private fun getPrimaryKeyNames(conn: Connection, tableName: String): List&lt;String&gt; {
+        val pks = mutableListOf&lt;String&gt;()
+        val schema = conn.metaData.userName?.uppercase()
+        conn.metaData.getPrimaryKeys(null, schema, tableName.uppercase()).use { rsPk -&gt;
+            while (rsPk.next()) {
+                pks.add(rsPk.getString("COLUMN_NAME").lowercase())
+            }
+        }
+        return pks
+    }
+
+    fun read(tableName: String) = DAOStatement(ss).read(tableName)
+
+    fun create(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+
+        val cols = fields.map { it.name.uppercase() }
+        val placeholders = fields.joinToString(", ") { "?" }
+        val requete = "INSERT INTO $tableName (${cols.joinToString(", ")}) VALUES ($placeholders)"
+
+        try {
+            conn.prepareStatement(requete).use { ps -&gt;
+                fields.forEachIndexed { i, f -&gt;
+                    f.isAccessible = true
+                    bindParam(ps, i + 1, f.get(obj))
+                }
+                ps.executeUpdate()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun update(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+        val pks = getPrimaryKeyNames(conn, tableName)
+
+        val setFields = mutableListOf&lt;Pair&lt;String, Any?&gt;&gt;()
+        val pkFields = mutableListOf&lt;Pair&lt;String, Any?&gt;&gt;()
+
+        for (f in fields) {
+            f.isAccessible = true
+            val col = f.name.lowercase()
+            val entry = col.uppercase() to f.get(obj)
+            if (col in pks) pkFields.add(entry) else setFields.add(entry)
+        }
+
+        if (setFields.isEmpty() || pkFields.isEmpty()) return
+        val setSql = setFields.joinToString(", ") { "${it.first} = ?" }
+        val whereSql = pkFields.joinToString(" AND ") { "${it.first} = ?" }
+        val requete = "UPDATE $tableName SET $setSql WHERE $whereSql"
+
+        try {
+            conn.prepareStatement(requete).use { ps -&gt;
+                var idx = 1
+                setFields.forEach { bindParam(ps, idx++, it.second) }
+                pkFields.forEach { bindParam(ps, idx++, it.second) }
+                ps.executeUpdate()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun delete(obj: Any) {
+        val conn = ss.getConnectionOracle() ?: return
+        val tableName = obj::class.simpleName ?: return
+        val fields = obj::class.java.declaredFields
+        val pks = getPrimaryKeyNames(conn, tableName)
+
+        val pkFields = fields.mapNotNull { f -&gt;
+            f.isAccessible = true
+            val col = f.name.lowercase()
+            if (col in pks) col.uppercase() to f.get(obj) else null
+        }
+
+        if (pkFields.isEmpty()) return
+        val whereSql = pkFields.joinToString(" AND ") { "${it.first} = ?" }
+        val requete = "DELETE FROM $tableName WHERE $whereSql"
+
+        try {
+            conn.prepareStatement(requete).use { ps -&gt;
+                pkFields.forEachIndexed { i, entry -&gt;
+                    bindParam(ps, i + 1, entry.second)
+                }
+                ps.executeUpdate()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+}</code></pre>
+  </section>
+
+  <!-- 4. MAIN DE TEST -->
+  <section class="loi-card">
+    <h2>4. Tests dans <code>Main.kt</code> (PK simple et PK composite)</h2>
+<pre data-lang="java"><code>import BD.SessionOracle
+import Bean.Employe
+import Bean.Travail
+import DAO.DAOPreparedStatement
+
+fun main() {
+    val session = SessionOracle("&lt;votre_login&gt;", "&lt;votre_mot_de_passe&gt;")
+    val dao = DAOPreparedStatement(session)
+
+    // 1. Test sur une table à PK simple (EMPLOYE)
+    dao.read("employe")
+    val emp = Employe(999, "TestTD5", 25, 1, 1700)
+    dao.create(emp)
+    emp.salaire = 1900
+    dao.update(emp)
+    dao.read("employe")
+    dao.delete(emp)
+
+    // 2. Test sur une table à PK composite (TRAVAIL)
+    val tr = Travail(20, 100, 2)
+    dao.create(tr)
+    tr.duree = 4
+    dao.update(tr)
+    dao.read("travail")
+    dao.delete(tr)
+
+    session.conn?.close()
+}</code></pre>
+  </section>
+
+  <!-- 5. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><code>ResultSetMetaData</code> permet d'afficher dynamiquement colonnes, types et valeurs sans connaître la table à l'avance.</li>
+        <li><code>DatabaseMetaData.getPrimaryKeys(...)</code> itéré avec <code>while (rs.next())</code> gère aussi bien les clés simples que les clés composites (<code>TRAVAIL</code>, <code>CONCERNE</code>).</li>
+        <li><code>DAOPreparedStatement</code> combine généricité par réflexion et sécurité contre l'injection SQL.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

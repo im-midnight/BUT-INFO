@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 1 : Rappels SQL et Contraintes d'intégrité (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Corrigé complet du TD1 de R307 : copie du schéma basetd, clés primaires et étrangères, contraintes différées, jeux d'erreurs Oracle et nettoyage des données.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 1 : Rappels SQL et Contraintes d'intégrité (R307)">
+  <meta property="og:description" content="Corrigé complet du TD1 de R307 : copie du schéma basetd, clés primaires et étrangères, contraintes différées, jeux d'erreurs Oracle et nettoyage des données.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td1.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "TD", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td.html"}, {"@type": "ListItem", "position": 4, "name": "TD 1 : Contraintes d'intégrité", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td1.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>TD 1 : Rappels SQL et Contraintes d'intégrité</h1>
+  <p class="consigne">
+    Connexion Oracle sur <code>172.26.82.31</code>, port <code>1521</code>, SID <code>xe</code>.
+  </p>
+
+  <!-- 1. COPIE DE BASETD -->
+  <section class="loi-card">
+    <h2>1. Principe et copie du schéma <code>basetd</code></h2>
+    <p>L'objectif est de dupliquer les 5 tables du schéma partagé <code>basetd</code> dans ton propre schéma utilisateur pour pouvoir y ajouter des contraintes et tester des modifications :</p>
+    <ul>
+      <li><code>EMPLOYE(nuempl, nomempl, hebdo, affect)</code></li>
+      <li><code>SERVICE(nuserv, nomserv, chef)</code></li>
+      <li><code>PROJET(nuproj, nomproj, resp)</code></li>
+      <li><code>TRAVAIL(nuempl, nuproj, duree)</code></li>
+      <li><code>CONCERNE(nuserv, nuproj)</code></li>
+    </ul>
+
+<pre data-lang="sql"><code>CREATE TABLE employe  AS SELECT * FROM basetd.employe;
+CREATE TABLE service  AS SELECT * FROM basetd.service;
+CREATE TABLE projet   AS SELECT * FROM basetd.projet;
+CREATE TABLE travail  AS SELECT * FROM basetd.travail;
+CREATE TABLE concerne AS SELECT * FROM basetd.concerne;</code></pre>
+
+    <div class="astuce">
+      <p><strong>Ce qui est copié (et ce qui ne l'est pas) :</strong> <code>CREATE TABLE ... AS SELECT *</code> copie les noms de colonnes, leurs types et les contraintes <code>NOT NULL</code> explicites, ainsi que toutes les lignes. En revanche, les clés primaires, clés étrangères, contraintes <code>UNIQUE</code> et <code>CHECK</code> ne sont <strong>pas</strong> copiées : il faut les recréer avec <code>ALTER TABLE</code>.</p>
+      <p><em>Note :</em> évite de créer la table avec des guillemets minuscules (<code>"service"</code>), sinon Oracle devient sensible à la casse et t'obligera à écrire <code>"service"</code> partout (y compris en JDBC au TD5).</p>
+    </div>
+  </section>
+
+  <!-- 2. EXERCICE 1 : CONTRAINTES -->
+  <section class="loi-card">
+    <h2>2. Exercice 1 : Contraintes d'intégrité et contraintes différées</h2>
+    <p>On déclare d'abord les clés primaires, les clés étrangères simples, la contrainte <code>CHECK</code> sur <code>hebdo</code>, puis les deux contraintes différées croisées (<code>fkid_chef_nuserv</code> et <code>fkid_resp_nuproj</code>). Enfin, on passe en différé les FK de <code>TRAVAIL</code> et <code>CONCERNE</code> en préparation des triggers de suppression du TD2.</p>
+
+<pre data-lang="sql"><code>-- 1. Clés primaires
+ALTER TABLE employe  ADD CONSTRAINT pk_employe  PRIMARY KEY (nuempl);
+ALTER TABLE service  ADD CONSTRAINT pk_service  PRIMARY KEY (nuserv);
+ALTER TABLE projet   ADD CONSTRAINT pk_projet   PRIMARY KEY (nuproj);
+ALTER TABLE travail  ADD CONSTRAINT pk_travail  PRIMARY KEY (nuempl, nuproj);
+ALTER TABLE concerne ADD CONSTRAINT pk_concerne PRIMARY KEY (nuserv, nuproj);
+
+-- 2. Clés étrangères simples
+ALTER TABLE employe  ADD CONSTRAINT fk_affect  FOREIGN KEY (affect) REFERENCES service (nuserv);
+ALTER TABLE projet   ADD CONSTRAINT fk_resp    FOREIGN KEY (resp)   REFERENCES employe (nuempl);
+ALTER TABLE travail  ADD CONSTRAINT fk_nuproj  FOREIGN KEY (nuproj) REFERENCES projet (nuproj);
+ALTER TABLE travail  ADD CONSTRAINT fk_nuempl  FOREIGN KEY (nuempl) REFERENCES employe (nuempl);
+ALTER TABLE concerne ADD CONSTRAINT fk_nuproj2 FOREIGN KEY (nuproj) REFERENCES projet (nuproj);
+ALTER TABLE concerne ADD CONSTRAINT fk_nuserv  FOREIGN KEY (nuserv) REFERENCES service (nuserv);
+
+-- 3. Contraintes métier et clés étrangères différées
+-- Un chef de service doit être affecté à ce service
+ALTER TABLE employe ADD CONSTRAINT unique_nuempl_affect UNIQUE (nuempl, affect);
+ALTER TABLE service ADD CONSTRAINT fkid_chef_nuserv
+  FOREIGN KEY (chef, nuserv) REFERENCES employe (nuempl, affect) INITIALLY DEFERRED;
+
+-- Un responsable de projet doit travailler sur ce projet (référence la PK de travail)
+ALTER TABLE projet ADD CONSTRAINT fkid_resp_nuproj
+  FOREIGN KEY (resp, nuproj) REFERENCES travail (nuempl, nuproj) INITIALLY DEFERRED;
+
+-- Durée hebdomadaire &lt;= 35h
+ALTER TABLE employe ADD CONSTRAINT ck_hebdo CHECK (hebdo &lt;= 35);
+
+-- 4. Passage en différé des FK pour les triggers de suppression du TD2
+ALTER TABLE travail  DROP CONSTRAINT fk_nuempl;
+ALTER TABLE travail  ADD CONSTRAINT fkid_nuempl  FOREIGN KEY (nuempl) REFERENCES employe (nuempl) INITIALLY DEFERRED;
+
+ALTER TABLE travail  DROP CONSTRAINT fk_nuproj;
+ALTER TABLE travail  ADD CONSTRAINT fkid_nuproj  FOREIGN KEY (nuproj) REFERENCES projet (nuproj)  INITIALLY DEFERRED;
+
+ALTER TABLE concerne DROP CONSTRAINT fk_nuproj2;
+ALTER TABLE concerne ADD CONSTRAINT fkid_nuproj2 FOREIGN KEY (nuproj) REFERENCES projet (nuproj)  INITIALLY DEFERRED;
+
+COMMIT;</code></pre>
+
+    <h3>Tableau récapitulatif des contraintes</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Nom contrainte</th><th>Type</th><th>Différée ?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>employe</code></td><td><code>pk_employe</code></td><td>Clé primaire (<code>nuempl</code>)</td><td>Non</td></tr>
+          <tr><td><code>service</code></td><td><code>pk_service</code></td><td>Clé primaire (<code>nuserv</code>)</td><td>Non</td></tr>
+          <tr><td><code>projet</code></td><td><code>pk_projet</code></td><td>Clé primaire (<code>nuproj</code>)</td><td>Non</td></tr>
+          <tr><td><code>travail</code></td><td><code>pk_travail</code></td><td>Clé primaire (<code>nuempl, nuproj</code>)</td><td>Non</td></tr>
+          <tr><td><code>concerne</code></td><td><code>pk_concerne</code></td><td>Clé primaire (<code>nuserv, nuproj</code>)</td><td>Non</td></tr>
+          <tr><td><code>employe</code></td><td><code>fk_affect</code></td><td>Clé étrangère → <code>service(nuserv)</code></td><td>Non</td></tr>
+          <tr><td><code>projet</code></td><td><code>fk_resp</code></td><td>Clé étrangère → <code>employe(nuempl)</code></td><td>Non</td></tr>
+          <tr><td><code>concerne</code></td><td><code>fk_nuserv</code></td><td>Clé étrangère → <code>service(nuserv)</code></td><td>Non</td></tr>
+          <tr><td><code>employe</code></td><td><code>unique_nuempl_affect</code></td><td>Unicité (<code>nuempl, affect</code>)</td><td>Non</td></tr>
+          <tr><td><code>employe</code></td><td><code>ck_hebdo</code></td><td><code>CHECK (hebdo &lt;= 35)</code></td><td>Non</td></tr>
+          <tr><td><code>service</code></td><td><code>fkid_chef_nuserv</code></td><td>Clé étrangère → <code>employe(nuempl, affect)</code></td><td><strong>Oui</strong></td></tr>
+          <tr><td><code>projet</code></td><td><code>fkid_resp_nuproj</code></td><td>Clé étrangère → <code>travail(nuempl, nuproj)</code></td><td><strong>Oui</strong></td></tr>
+          <tr><td><code>travail</code></td><td><code>fkid_nuempl</code></td><td>Clé étrangère → <code>employe(nuempl)</code></td><td><strong>Oui</strong></td></tr>
+          <tr><td><code>travail</code></td><td><code>fkid_nuproj</code></td><td>Clé étrangère → <code>projet(nuproj)</code></td><td><strong>Oui</strong></td></tr>
+          <tr><td><code>concerne</code></td><td><code>fkid_nuproj2</code></td><td>Clé étrangère → <code>projet(nuproj)</code></td><td><strong>Oui</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Jeux d'essais et erreurs provoquées</h3>
+    <div class="piege">
+      <p><strong>Attention :</strong> toute instruction DDL (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>) provoque un <code>COMMIT</code> implicite dans Oracle. Pense à faire <code>ROLLBACK;</code> après tes tests DML pour restaurer l'état initial.</p>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Contrainte / Règle</th><th>Requête de test</th><th>Code erreur</th><th>Diagnostic Oracle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>pk_employe</code></td><td><code>INSERT INTO employe VALUES (20, 'test', 30, 1);</code></td><td><code>-00001</code></td><td>Violation de contrainte unique</td></tr>
+          <tr><td><code>pk_service</code></td><td><code>INSERT INTO service VALUES (1, 'doublon', 41);</code></td><td><code>-00001</code></td><td>Violation de contrainte unique</td></tr>
+          <tr><td><code>pk_projet</code></td><td><code>INSERT INTO projet VALUES (100, 'doublon', 20);</code></td><td><code>-00001</code></td><td>Violation de contrainte unique</td></tr>
+          <tr><td><code>pk_travail</code></td><td><code>INSERT INTO travail VALUES (41, 492, 5);</code></td><td><code>-00001</code></td><td>Violation de contrainte unique</td></tr>
+          <tr><td><code>pk_concerne</code></td><td><code>INSERT INTO concerne VALUES (1, 492);</code></td><td><code>-00001</code></td><td>Violation de contrainte unique</td></tr>
+          <tr><td><code>fk_affect</code> (insert)</td><td><code>INSERT INTO employe VALUES (99, 'test', 30, 99);</code></td><td><code>-02291</code></td><td>Clé parent introuvable</td></tr>
+          <tr><td><code>fk_resp</code> (insert)</td><td><code>INSERT INTO projet VALUES (998, 'p_test', 9999);</code></td><td><code>-02291</code></td><td>Clé parent introuvable</td></tr>
+          <tr><td><code>fk_nuserv</code> (insert)</td><td><code>INSERT INTO concerne VALUES (99, 100);</code></td><td><code>-02291</code></td><td>Clé parent introuvable</td></tr>
+          <tr><td><code>fk_affect</code> (delete)</td><td><code>DELETE FROM service WHERE nuserv = 1;</code></td><td><code>-02292</code></td><td>Enregistrement fils existant</td></tr>
+          <tr><td><code>fk_resp</code> (delete)</td><td><code>DELETE FROM employe WHERE nuempl = 41;</code></td><td><code>-02292</code></td><td>Enregistrement fils existant</td></tr>
+          <tr><td><code>ck_hebdo</code></td><td><code>INSERT INTO employe VALUES (99, 'test', 45, 1);</code></td><td><code>-02290</code></td><td>Violation de contrainte <code>CHECK</code></td></tr>
+          <tr><td>Précision nombre</td><td><code>INSERT INTO employe VALUES (9999, 'test', 30, 1);</code></td><td><code>-01438</code></td><td>Valeur &gt; précision autorisée</td></tr>
+          <tr><td>Taille chaîne</td><td><code>INSERT INTO employe VALUES (99, 'chaine_beaucoup_trop_longue...', 30, 1);</code></td><td><code>-12899</code></td><td>Chaîne trop longue pour la colonne</td></tr>
+          <tr><td><code>fkid_chef_nuserv</code></td><td><code>INSERT INTO service VALUES (10,'achat',99); ... COMMIT;</code></td><td><code>-02091</code></td><td>Transaction annulée au <code>COMMIT</code></td></tr>
+          <tr><td><code>fkid_resp_nuproj</code></td><td><code>INSERT INTO projet VALUES (999,'p_test',41); COMMIT;</code></td><td><code>-02091</code></td><td>Transaction annulée au <code>COMMIT</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. EXERCICE 2 : SALAIRES ET NETTOYAGE -->
+  <section class="loi-card">
+    <h2>3. Exercice 2 : Mise à jour des salaires et nettoyage des données</h2>
+
+    <h3>a) Ajout et initialisation de la colonne <code>salaire</code></h3>
+    <p>L'énoncé demande : responsables de projet &ge; 2500 €, chefs de service &ge; 3500 €, et autres employés &lt; 2000 €. Comme un chef de service peut aussi être responsable de projet, on applique d'abord <code>2500</code>, puis <code>3500</code> (qui prime pour les chefs), puis <code>1990</code> (strictement inférieur à <code>2000</code>) pour ceux dont le salaire est encore <code>NULL</code>.</p>
+
+<pre data-lang="sql"><code>ALTER TABLE employe ADD salaire NUMBER;
+
+UPDATE employe SET salaire = 2500 WHERE nuempl IN (SELECT resp FROM projet);
+UPDATE employe SET salaire = 3500 WHERE nuempl IN (SELECT chef FROM service);
+UPDATE employe SET salaire = 1990 WHERE salaire IS NULL;
+
+COMMIT;</code></pre>
+
+    <h3>b) Détection et nettoyage des 4 règles de cohérence</h3>
+    <p>Ces requêtes de détection serviront directement de base aux triggers du TD2 :</p>
+
+    <p><strong>1. La somme des durées d'un employé doit être &le; <code>hebdo</code> :</strong></p>
+<pre data-lang="sql"><code>-- Détection des employés en infraction
+SELECT * FROM employe e
+WHERE e.hebdo &lt; (SELECT SUM(t.duree) FROM travail t WHERE t.nuempl = e.nuempl);
+
+-- Nettoyage (monter hebdo jusqu'à 35h puis ajuster les durées excessives)
+UPDATE employe e
+SET e.hebdo = 35
+WHERE e.hebdo &lt; (SELECT SUM(t.duree) FROM travail t WHERE t.nuempl = e.nuempl);
+
+UPDATE travail SET duree = 10 WHERE nuempl = 41 AND nuproj = 492;
+UPDATE travail SET duree = 10 WHERE nuempl = 71 AND nuproj = 492;</code></pre>
+
+    <p><strong>2. Un employé est responsable d'au plus 3 projets :</strong></p>
+<pre data-lang="sql"><code>-- Détection
+SELECT * FROM employe e
+WHERE (SELECT COUNT(*) FROM projet p WHERE p.resp = e.nuempl) &gt; 3;
+
+-- Nettoyage (si un employé dépasse 3 projets, réaffecter l'excédent à un autre employé)
+-- Exemple : UPDATE projet SET resp = &lt;autre_nuempl&gt; WHERE nuproj = &lt;nuproj&gt;;</code></pre>
+
+    <p><strong>3. Le chef d'un service gagne strictement plus que les autres employés de son service :</strong></p>
+<pre data-lang="sql"><code>-- Détection
+SELECT * FROM service s
+WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+   &lt;= (SELECT MAX(salaire) FROM employe WHERE affect = s.nuserv AND nuempl != s.chef);
+
+-- Nettoyage (si nécessaire, augmenter le chef au-dessus du maximum de son service)
+UPDATE employe e
+SET e.salaire = (
+  SELECT MAX(e2.salaire) + 500
+  FROM employe e2
+  WHERE e2.affect = e.affect AND e2.nuempl != e.nuempl
+)
+WHERE e.nuempl IN (
+  SELECT s.chef FROM service s
+  WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+     &lt;= (SELECT MAX(salaire) FROM employe WHERE affect = s.nuserv AND nuempl != s.chef)
+);</code></pre>
+
+    <p><strong>4. Un service ne peut être concerné par plus de 2 projets :</strong></p>
+<pre data-lang="sql"><code>-- Détection
+SELECT * FROM service s
+WHERE (SELECT COUNT(*) FROM concerne c WHERE c.nuserv = s.nuserv) &gt; 2;
+
+-- Nettoyage (si un service dépasse 2 projets, retirer l'association excédentaire)
+-- DELETE FROM concerne WHERE nuserv = &lt;nuserv&gt; AND nuproj = &lt;nuproj&gt;;
+
+COMMIT;</code></pre>
+
+    <div class="astuce">
+      <p><strong>À noter entre TD1 et TD2 :</strong> en TD1 on vérifie au plus <strong>2</strong> projets par service dans <code>CONCERNE</code>, tandis que l'énoncé du TD2 (exercice 3C) demandera un trigger limitant à <strong>3</strong> projets par service (<code>&gt; 3</code>).</p>
+    </div>
+  </section>
+
+  <!-- 4. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li>Les contraintes croisées et celles liées aux futures suppressions en cascade doivent être déclarées <code>INITIALLY DEFERRED</code>.</li>
+        <li>Une contrainte différée violée ne bloque pas l'<code>INSERT</code>/<code>DELETE</code> immédiat, mais fait échouer le <code>COMMIT</code> avec le code <code>ORA-02091</code>.</li>
+        <li>Toujours nettoyer les données existantes avant de poser des triggers de contrôle en TD2.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

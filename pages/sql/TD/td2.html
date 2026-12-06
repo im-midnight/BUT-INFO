@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 2 : Triggers PL/SQL (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Corrigé complet du TD2 de R307 : tableau des 13 triggers Oracle, FOR EACH ROW (:NEW/:OLD), opérations induites, SELECT INTO et table EMPLOYE_ALERTE.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td2.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 2 : Triggers PL/SQL (R307)">
+  <meta property="og:description" content="Corrigé complet du TD2 de R307 : tableau des 13 triggers Oracle, FOR EACH ROW (:NEW/:OLD), opérations induites, SELECT INTO et table EMPLOYE_ALERTE.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td2.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "TD", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td.html"}, {"@type": "ListItem", "position": 4, "name": "TD 2 : Triggers PL/SQL", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td2.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>TD 2 : Triggers PL/SQL</h1>
+  <p class="consigne">
+    Prérequis : avoir exécuté les contraintes différées du <a href="td1.html">TD 1</a> (<code>fkid_nuempl</code>, <code>fkid_nuproj</code>, <code>fkid_nuproj2</code>) et nettoyé les données initiales.
+  </p>
+
+  <!-- 1. TABLEAU RÉCAPITULATIF -->
+  <section class="loi-card">
+    <h2>1. Tableau récapitulatif des triggers</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Nom du trigger</th><th>Moment</th><th>Événement(s)</th><th>Table</th><th>For each row</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>diminuer_salaire</code></td><td><code>AFTER</code></td><td><code>UPDATE OF salaire</code></td><td><code>employe</code></td><td>Oui</td></tr>
+          <tr><td><code>augmenter_heures</code></td><td><code>AFTER</code></td><td><code>UPDATE OF hebdo</code></td><td><code>employe</code></td><td>Oui</td></tr>
+          <tr><td><code>supprimer_employe</code></td><td><code>AFTER</code></td><td><code>DELETE</code></td><td><code>employe</code></td><td>Non</td></tr>
+          <tr><td><code>supprimer_projet</code></td><td><code>AFTER</code></td><td><code>DELETE</code></td><td><code>projet</code></td><td>Non</td></tr>
+          <tr><td><code>ajout_modif_duree_travail</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF duree</code></td><td><code>travail</code></td><td>Non</td></tr>
+          <tr><td><code>baisse_hebdo_employe</code></td><td><code>AFTER</code></td><td><code>UPDATE OF hebdo</code></td><td><code>employe</code></td><td>Non</td></tr>
+          <tr><td><code>trop_responsable_employe</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF resp</code></td><td><code>projet</code></td><td>Non</td></tr>
+          <tr><td><code>trop_projets_service</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF nuproj</code></td><td><code>concerne</code></td><td>Non</td></tr>
+          <tr><td><code>chef_gagne_plus_empl_service</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF chef</code></td><td><code>service</code></td><td>Non</td></tr>
+          <tr><td><code>chef_gagne_plus_empl_employe</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF affect, salaire</code></td><td><code>employe</code></td><td>Non</td></tr>
+          <tr><td><code>chef_gagne_plus_resp_projet</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF resp</code></td><td><code>projet</code></td><td>Non</td></tr>
+          <tr><td><code>chef_gagne_plus_resp_employe</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF salaire, affect</code></td><td><code>employe</code></td><td>Non</td></tr>
+          <tr><td><code>alerte_grand_salaire</code></td><td><code>AFTER</code></td><td><code>INSERT OR UPDATE OF salaire</code></td><td><code>employe</code></td><td>Oui</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. EXERCICE 1 : FOR EACH ROW -->
+  <section class="loi-card">
+    <h2>2. Exercice 1 : Triggers ligne (<code>:NEW</code> et <code>:OLD</code>)</h2>
+    <p><strong>A — Interdire la diminution du salaire ; B — Interdire l'augmentation de <code>hebdo</code> :</strong></p>
+
+<pre data-lang="sql"><code>-- A : Interdire la diminution du salaire
+CREATE OR REPLACE TRIGGER diminuer_salaire
+  AFTER UPDATE OF salaire ON employe
+  FOR EACH ROW
+BEGIN
+  IF :NEW.salaire &lt; :OLD.salaire THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Vous ne pouvez pas baisser les salaires');
+  END IF;
+END;
+/
+
+-- B : Interdire l'augmentation de la durée hebdomadaire
+CREATE OR REPLACE TRIGGER augmenter_heures
+  AFTER UPDATE OF hebdo ON employe
+  FOR EACH ROW
+BEGIN
+  IF :NEW.hebdo &gt; :OLD.hebdo THEN
+    RAISE_APPLICATION_ERROR(-20002, 'Vous ne pouvez pas augmenter le nombre d''heures');
+  END IF;
+END;
+/
+
+-- Jeux d'essais
+UPDATE employe SET salaire = 1500; -- Erreur -20001
+ROLLBACK;
+UPDATE employe SET hebdo = 35 WHERE nuempl = 20; -- Erreur -20002 si hebdo &lt; 35
+ROLLBACK;</code></pre>
+  </section>
+
+  <!-- 3. EXERCICE 2 : OPÉRATION INDUITE -->
+  <section class="loi-card">
+    <h2>3. Exercice 2 : Triggers d'opération induite (<code>NOT IN</code>)</h2>
+    <p>Ces triggers niveau table suppriment les lignes filles orphelines grâce aux contraintes <code>INITIALLY DEFERRED</code> posées en TD1 (aucun autre patron n'est accepté).</p>
+
+    <h3>A — <code>supprimer_employe</code></h3>
+    <p>La suppression des lignes de <code>TRAVAIL</code> n'a lieu que si l'employé supprimé n'est ni chef de service, ni responsable de projet :</p>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER supprimer_employe
+  AFTER DELETE ON employe
+DECLARE
+  nuempl_a_pas_supp travail%ROWTYPE;
+BEGIN
+  SELECT * INTO nuempl_a_pas_supp
+  FROM travail t
+  WHERE t.nuempl NOT IN (SELECT e.nuempl FROM employe e)
+    AND (t.nuempl IN (SELECT s.chef FROM service s)
+      OR t.nuempl IN (SELECT p.resp FROM projet p));
+  RAISE_APPLICATION_ERROR(-20003, 'Impossible de supprimer un employé chef ou responsable');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DELETE FROM travail t WHERE t.nuempl NOT IN (SELECT e.nuempl FROM employe e);
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20003, 'Impossible de supprimer un employé chef ou responsable');
+END;
+/
+
+-- Jeux d'essais
+DELETE FROM employe WHERE nuempl = 73; -- Succès (73 n'est ni chef ni responsable)
+ROLLBACK;
+DELETE FROM employe WHERE nuempl = 41; -- Erreur (-20003 ou -02292 selon les FK)
+ROLLBACK;</code></pre>
+
+    <h3>B — <code>supprimer_projet</code></h3>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER supprimer_projet
+  AFTER DELETE ON projet
+BEGIN
+  DELETE FROM travail  WHERE nuproj NOT IN (SELECT nuproj FROM projet);
+  DELETE FROM concerne WHERE nuproj NOT IN (SELECT nuproj FROM projet);
+END;
+/
+
+-- Jeu d'essai
+SELECT * FROM projet   WHERE nuproj = 370;
+SELECT * FROM travail  WHERE nuproj = 370;
+SELECT * FROM concerne WHERE nuproj = 370;
+
+DELETE FROM projet WHERE nuproj = 370;
+
+-- Vérification que les 3 tables ont bien été nettoyées
+SELECT * FROM projet   WHERE nuproj = 370;
+SELECT * FROM travail  WHERE nuproj = 370;
+SELECT * FROM concerne WHERE nuproj = 370;
+ROLLBACK;</code></pre>
+  </section>
+
+  <!-- 4. EXERCICE 3 : CONTRAINTES DYNAMIQUES -->
+  <section class="loi-card">
+    <h2>4. Exercice 3 : Contraintes dynamiques (<code>SELECT ... INTO</code>)</h2>
+    <p>Tous ces triggers utilisent exclusivement le modèle <code>AFTER</code> niveau table + <code>SELECT * INTO</code> recherchant les lignes en infraction.</p>
+
+    <h3>A — <code>SUM(duree) &le; hebdo</code> (2 triggers)</h3>
+    <p>Trois opérations peuvent violer cette règle : un <code>INSERT</code> dans <code>travail</code>, un <code>UPDATE OF duree</code> dans <code>travail</code>, ou un <code>UPDATE OF hebdo</code> (à la baisse) dans <code>employe</code>. Il faut donc <strong>2 triggers</strong> (un sur <code>travail</code>, un sur <code>employe</code>).</p>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER ajout_modif_duree_travail
+  AFTER INSERT OR UPDATE OF duree ON travail
+DECLARE
+  v_emp employe%ROWTYPE;
+BEGIN
+  SELECT * INTO v_emp FROM employe e
+  WHERE (SELECT SUM(t.duree) FROM travail t WHERE t.nuempl = e.nuempl) &gt; e.hebdo;
+  RAISE_APPLICATION_ERROR(-20004, 'Somme des durées supérieure à hebdo');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20004, 'Somme des durées supérieure à hebdo');
+END;
+/
+
+CREATE OR REPLACE TRIGGER baisse_hebdo_employe
+  AFTER UPDATE OF hebdo ON employe
+DECLARE
+  v_emp employe%ROWTYPE;
+BEGIN
+  SELECT * INTO v_emp FROM employe e
+  WHERE (SELECT SUM(t.duree) FROM travail t WHERE t.nuempl = e.nuempl) &gt; e.hebdo;
+  RAISE_APPLICATION_ERROR(-20005, 'Hebdo inférieur à la somme des durées travaillées');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20005, 'Hebdo inférieur à la somme des durées travaillées');
+END;
+/
+
+-- Jeux d'essais
+INSERT INTO travail (nuempl, nuproj, duree) VALUES (20, 100, 50); -- Erreur -20004
+UPDATE employe SET hebdo = 5 WHERE nuempl = 20;                    -- Erreur -20005
+INSERT INTO travail (nuempl, nuproj, duree) VALUES (20, 100, 1);  -- Succès (si &lt;= hebdo)
+ROLLBACK;</code></pre>
+
+    <h3>B — Un employé est responsable d'au plus 3 projets</h3>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER trop_responsable_employe
+  AFTER INSERT OR UPDATE OF resp ON projet
+DECLARE
+  v_emp employe%ROWTYPE;
+BEGIN
+  SELECT * INTO v_emp FROM employe e
+  WHERE (SELECT COUNT(*) FROM projet p WHERE p.resp = e.nuempl) &gt; 3;
+  RAISE_APPLICATION_ERROR(-20006, 'Un employé ne peut être responsable de plus de 3 projets');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20006, 'Un employé ne peut être responsable de plus de 3 projets');
+END;
+/
+
+-- Jeux d'essais
+UPDATE projet SET resp = 30 WHERE nuproj = 135; -- Erreur -20006 (4e projet)
+UPDATE projet SET resp = 20 WHERE nuproj = 160; -- Succès
+ROLLBACK;</code></pre>
+
+    <h3>C — Un service ne peut être concerné par plus de 3 projets</h3>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER trop_projets_service
+  AFTER INSERT OR UPDATE OF nuproj, nuserv ON concerne
+DECLARE
+  v_serv service%ROWTYPE;
+BEGIN
+  SELECT * INTO v_serv FROM service s
+  WHERE (SELECT COUNT(*) FROM concerne c WHERE c.nuserv = s.nuserv) &gt; 3;
+  RAISE_APPLICATION_ERROR(-20007, 'Pas plus de 3 projets par service');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20007, 'Pas plus de 3 projets par service');
+END;
+/
+
+-- Jeux d'essais
+INSERT INTO concerne (nuserv, nuproj) VALUES (3, 160); -- Erreur -20007 (4e projet)
+INSERT INTO concerne (nuserv, nuproj) VALUES (5, 492); -- Succès
+ROLLBACK;</code></pre>
+
+    <h3>D &amp; E — Le chef gagne plus que ses employés / les responsables de projet</h3>
+<pre data-lang="sql"><code>-- D1 &amp; D2 : Chef &gt; tous les employés de son service
+CREATE OR REPLACE TRIGGER chef_gagne_plus_empl_service
+  AFTER INSERT OR UPDATE OF chef ON service
+DECLARE
+  v_serv service%ROWTYPE;
+BEGIN
+  SELECT * INTO v_serv FROM service s
+  WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+     &lt;= (SELECT MAX(salaire) FROM employe WHERE affect = s.nuserv AND nuempl != s.chef);
+  RAISE_APPLICATION_ERROR(-20008, 'Le chef doit avoir le plus haut salaire du service');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20008, 'Le chef doit avoir le plus haut salaire du service');
+END;
+/
+
+CREATE OR REPLACE TRIGGER chef_gagne_plus_empl_employe
+  AFTER INSERT OR UPDATE OF affect, salaire ON employe
+DECLARE
+  v_serv service%ROWTYPE;
+BEGIN
+  SELECT * INTO v_serv FROM service s
+  WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+     &lt;= (SELECT MAX(salaire) FROM employe WHERE affect = s.nuserv AND nuempl != s.chef);
+  RAISE_APPLICATION_ERROR(-20008, 'Le chef doit avoir le plus haut salaire du service');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20008, 'Le chef doit avoir le plus haut salaire du service');
+END;
+/
+
+-- E1 &amp; E2 : Chef &gt; responsables de projets de son service
+CREATE OR REPLACE TRIGGER chef_gagne_plus_resp_projet
+  AFTER INSERT OR UPDATE OF resp ON projet
+DECLARE
+  v_serv service%ROWTYPE;
+BEGIN
+  SELECT * INTO v_serv FROM service s
+  WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+     &lt;= (SELECT MAX(salaire) FROM employe
+         WHERE affect = s.nuserv AND nuempl IN (SELECT resp FROM projet) AND nuempl != s.chef);
+  RAISE_APPLICATION_ERROR(-20009, 'Le chef doit gagner plus que les responsables de son service');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20009, 'Le chef doit gagner plus que les responsables de son service');
+END;
+/
+
+CREATE OR REPLACE TRIGGER chef_gagne_plus_resp_employe
+  AFTER INSERT OR UPDATE OF salaire, affect ON employe
+DECLARE
+  v_serv service%ROWTYPE;
+BEGIN
+  SELECT * INTO v_serv FROM service s
+  WHERE (SELECT salaire FROM employe WHERE nuempl = s.chef)
+     &lt;= (SELECT MAX(salaire) FROM employe
+         WHERE affect = s.nuserv AND nuempl IN (SELECT resp FROM projet) AND nuempl != s.chef);
+  RAISE_APPLICATION_ERROR(-20009, 'Le chef doit gagner plus que les responsables de son service');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN NULL;
+  WHEN TOO_MANY_ROWS THEN
+    RAISE_APPLICATION_ERROR(-20009, 'Le chef doit gagner plus que les responsables de son service');
+END;
+/
+
+-- Jeux d'essais D &amp; E
+UPDATE service SET chef = 73 WHERE nuserv = 1;       -- Erreur -20008
+UPDATE employe SET salaire = 4000 WHERE nuempl = 37; -- Erreur -20008
+UPDATE employe SET salaire = 2600 WHERE nuempl = 37; -- Succès
+ROLLBACK;
+
+-- Pour tester E isolément, on désactive temporairement D sur employe :
+ALTER TRIGGER chef_gagne_plus_empl_employe DISABLE;
+UPDATE employe SET salaire = 3500 WHERE nuempl = 52;
+UPDATE projet SET resp = 52 WHERE nuproj = 370;      -- Erreur -20009
+ROLLBACK;
+ALTER TRIGGER chef_gagne_plus_empl_employe ENABLE;</code></pre>
+
+    <h3>F — Peut-on regrouper les deux derniers triggers (D et E) ?</h3>
+    <div class="a-retenir">
+      <p><strong>Oui :</strong> la règle <strong>D</strong> porte sur <em>tous</em> les employés du service, ce qui inclut de fait les responsables de projets affectés à ce service (<strong>E &sub; D</strong>). Les triggers de la question <strong>D</strong> suffisent donc à eux seuls et l'on peut supprimer ceux de la question <strong>E</strong> (sauf si l'on souhaite comparer avec des responsables appartenant à d'autres services).</p>
+    </div>
+  </section>
+
+  <!-- 5. EXERCICE 4 : ALERTE -->
+  <section class="loi-card">
+    <h2>5. Exercice 4 : Trigger d'alerte (<code>EMPLOYE_ALERTE</code>)</h2>
+    <p>On crée d'abord la table vide <code>employe_alerte</code> avec la même structure que <code>employe</code>, puis un trigger ligne filtré avec <code>WHEN (NEW.salaire &gt; 5000)</code> :</p>
+
+<pre data-lang="sql"><code>CREATE TABLE employe_alerte AS SELECT * FROM employe WHERE 1 = 0;
+
+CREATE OR REPLACE TRIGGER alerte_grand_salaire
+  AFTER INSERT OR UPDATE OF salaire ON employe
+  FOR EACH ROW
+  WHEN (NEW.salaire &gt; 5000)
+BEGIN
+  INSERT INTO employe_alerte (nuempl, nomempl, hebdo, affect, salaire)
+  VALUES (:NEW.nuempl, :NEW.nomempl, :NEW.hebdo, :NEW.affect, :NEW.salaire);
+END;
+/
+
+-- Jeu d'essai (en créant un service dont 999 est le chef pour respecter la règle D)
+INSERT INTO service (nuserv, nomserv, chef) VALUES (99, 'service_test', 999);
+INSERT INTO employe (nuempl, nomempl, hebdo, affect, salaire) VALUES (999, 'test', 35, 99, 6000);
+UPDATE employe SET salaire = 10000 WHERE nuempl = 999;
+
+SELECT * FROM employe_alerte; -- Contient 6000 puis 10000
+ROLLBACK;</code></pre>
+  </section>
+
+  <!-- 6. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li>Utiliser <code>FOR EACH ROW</code> uniquement pour comparer <code>:OLD</code>/<code>:NEW</code> ou insérer une ligne d'alerte (<code>WHEN (NEW....)</code> sans <code>:</code>).</li>
+        <li>Utiliser des triggers <code>AFTER</code> niveau table avec <code>SELECT * INTO</code> pour toute contrainte portant sur un agrégat ou plusieurs tables.</li>
+        <li>Penser à poser un trigger sur <strong>chaque</strong> table dont la modification peut violer la règle.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

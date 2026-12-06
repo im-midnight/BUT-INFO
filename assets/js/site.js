@@ -287,6 +287,21 @@ const ButInfo = (() => {
       "package range return select struct switch type var true false nil iota").split(" ")
   );
 
+  const MOTS_SQL = new Set(
+    ("select from where join inner left right outer on group by order having as distinct all any exists in " +
+      "not and or is null between like union intersect minus insert into values update set delete create or " +
+      "replace alter drop table view constraint primary foreign key references check unique deferrable " +
+      "initially deferred immediate cascade trigger before after each row of for when declare begin " +
+      "exception end if elsif else then loop exit while reverse procedure package body function return " +
+      "returning out inout open fetch close commit rollback transaction read write only call execute print " +
+      "variable raise sqlcode sqlerrm no_data_found too_many_rows others forall enable disable").split(" ")
+  );
+
+  const TYPES_SQL = new Set(
+    ("number varchar2 varchar char integer int float date timestamp boolean clob blob record varray " +
+      "cursor ref refcursor rowtype type").split(" ")
+  );
+
   const REGLES = {
     go: [
       ["sx-commentaire", /\/\/[^\n]*|\/\*[\s\S]*?\*\//y],
@@ -308,6 +323,13 @@ const ButInfo = (() => {
       ["sx-nombre", /\b\d+(?:\.\d+)?\b/y],
       ["mot", /[A-Za-z_]\w*/y],
     ],
+    sql: [
+      ["sx-commentaire", /--[^\n]*|\/\*[\s\S]*?\*\//y],
+      ["sx-chaine", /'(?:''|[^'\n])*'/y],
+      ["sx-annotation", /:(?:new|old)\b|%[A-Za-z_]+|:[A-Za-z_]\w*/iy],
+      ["sx-nombre", /\b\d+(?:\.\d+)?\b/y],
+      ["mot", /[A-Za-z_]\w*/y],
+    ],
     balises: [
       ["sx-commentaire", /<!--[\s\S]*?-->|<%--[\s\S]*?--%>/y],
       ["sx-balise", /<%[=!@]?|%>|<\/?[\w:.-]+|\/?>/y],
@@ -321,6 +343,7 @@ const ButInfo = (() => {
     if (force) {
       if (/py/.test(force)) return "python";
       if (/\bgo(lang)?\b|language-go/.test(force)) return "go";
+      if (/sql/i.test(force)) return "sql";
       if (/html|jsp|xml/.test(force)) return "balises";
       if (/aucun|none|text/.test(force)) return null;
       return "java";
@@ -328,6 +351,10 @@ const ButInfo = (() => {
     if (/[├└│]/.test(texte)) return null;
     if (/^\s*</.test(texte) || /<%/.test(texte)) return "balises";
     if (/^\s*package \w+\s*$/m.test(texte) || /^\s*func \w*\(/m.test(texte) || /\bgo \w+\(/.test(texte)) return "go";
+    if (
+      !/^\s*(?:package|import|fun|class|public|private)\b/m.test(texte) &&
+      /^\s*(?:SELECT|INSERT\s+INTO|UPDATE\s+\S+|DELETE\s+FROM|CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|TRIGGER|PROCEDURE|PACKAGE)|ALTER\s+(?:TABLE|TRIGGER)|DROP\s+(?:TABLE|TRIGGER|PROCEDURE|PACKAGE)|DECLARE|COMMIT|ROLLBACK|SET\s+TRANSACTION|VARIABLE\s+\w+\s+REFCURSOR|CALL\s+\w+)/im.test(texte)
+    ) return "sql";
     if (/^\s*(def|class) \w+.*:\s*$/m.test(texte) || /^\s*(import|from) \w+/m.test(texte) && !/;\s*$/m.test(texte)) return "python";
     if (/^\s*#/m.test(texte) && !/[{};]/.test(texte)) return "python";
     if (/^\s*(for|while|if) .*:\s*$/m.test(texte) && !/[{}]/.test(texte)) return "python";
@@ -337,7 +364,7 @@ const ButInfo = (() => {
   // Découpe le texte en morceaux colorés : [[début, fin, classe], …]
   function decouper(texte, lang) {
     const regles = REGLES[lang];
-    const mots = lang === "python" ? MOTS_PYTHON : lang === "go" ? MOTS_GO : MOTS_JAVA;
+    const mots = lang === "python" ? MOTS_PYTHON : lang === "go" ? MOTS_GO : lang === "sql" ? MOTS_SQL : MOTS_JAVA;
     const morceaux = [];
     let i = 0;
     while (i < texte.length) {
@@ -350,10 +377,18 @@ const ButInfo = (() => {
         if (classe === "mot") {
           const suite = texte.slice(i + m[0].length).match(/^\s*\(/);
           const avant = texte.slice(Math.max(0, i - 6), i);
-          if (mots.has(m[0])) c = "sx-mot";
-          else if (/^[A-Z]/.test(m[0])) c = "sx-type";
-          else if (suite || /(def|fun|func)\s+$/.test(avant)) c = "sx-fonction";
-          else c = null;
+          if (lang === "sql") {
+            const min = m[0].toLowerCase();
+            if (MOTS_SQL.has(min)) c = "sx-mot";
+            else if (TYPES_SQL.has(min)) c = "sx-type";
+            else if (suite) c = "sx-fonction";
+            else c = null;
+          } else {
+            if (mots.has(m[0])) c = "sx-mot";
+            else if (/^[A-Z]/.test(m[0])) c = "sx-type";
+            else if (suite || /(def|fun|func)\s+$/.test(avant)) c = "sx-fonction";
+            else c = null;
+          }
         }
         if (c) morceaux.push([i, i + m[0].length, c]);
         i += m[0].length;

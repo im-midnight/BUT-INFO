@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 4 : JDBC en Kotlin et Pattern DAO (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Corrigé complet du TD4 de R307 : projet Kotlin IntelliJ, SessionOracle, DAOProjet (Statement), DAOProjetBis (PreparedStatement), DAOMaj et DAOLecture (CallableStatement).">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 4 : JDBC en Kotlin et Pattern DAO (R307)">
+  <meta property="og:description" content="Corrigé complet du TD4 de R307 : projet Kotlin IntelliJ, SessionOracle, DAOProjet (Statement), DAOProjetBis (PreparedStatement), DAOMaj et DAOLecture (CallableStatement).">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/sql/TD/td4.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "TD", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td.html"}, {"@type": "ListItem", "position": 4, "name": "TD 4 : JDBC et Pattern DAO", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/TD/td4.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>TD 4 : JDBC en Kotlin et Pattern DAO</h1>
+  <p class="consigne">
+    Connexion à Oracle depuis Kotlin via les pilotes <code>ojdbc8.jar</code> et <code>orai18n.jar</code>, mise en œuvre du pattern DAO et appel aux packages du <a href="td3.html">TD 3</a>.
+  </p>
+
+  <!-- 1. CONFIGURATION, BD ET BEANS -->
+  <section class="loi-card">
+    <h2>1. Configuration du projet, <code>SessionOracle</code> et Beans</h2>
+    <ol>
+      <li>Créer un projet Kotlin sous IntelliJ (build system <strong>IntelliJ</strong>, pas Gradle).</li>
+      <li>Ajouter <code>ojdbc8.jar</code> et <code>orai18n.jar</code> : <em>Project Structure &rarr; Modules &rarr; Dependencies &rarr; + &rarr; JARs or Directories… &rarr; Apply</em>.</li>
+      <li>Créer les 4 packages : <code>BD</code>, <code>Bean</code>, <code>DAO</code> et <code>Application</code>.</li>
+    </ol>
+
+<pre data-lang="java"><code>// Package BD : SessionOracle.kt
+package BD
+
+import java.sql.Connection
+import java.sql.DriverManager
+import java.sql.SQLException
+
+class SessionOracle(username: String, password: String) {
+    var conn: Connection? = null
+
+    init {
+        try {
+            Class.forName("oracle.jdbc.driver.OracleDriver")
+            conn = DriverManager.getConnection(
+                "jdbc:oracle:thin:@172.26.82.31:1521:xe",
+                username,
+                password
+            )
+            println("Connexion réussie")
+        } catch (ex: SQLException) {
+            println("Code erreur : ${ex.errorCode}")
+            println("Message : ${ex.message}")
+        }
+    }
+
+    fun getConnectionOracle(): Connection? = conn
+}</code></pre>
+
+<pre data-lang="java"><code>// Package Bean
+package Bean
+
+data class Projet(val nuproj: Int, var nomproj: String, var resp: Int)
+data class Travail(val nuempl: Int, var nuproj: Int, var duree: Int)
+data class Employe(val nuempl: Int, var nomempl: String, var hebdo: Int, var affect: Int, var salaire: Int)
+data class Service(val nuserv: Int, var nomserv: String, var chef: Int)</code></pre>
+  </section>
+
+  <!-- 2. DAOPROJET (STATEMENT) -->
+  <section class="loi-card">
+    <h2>2. <code>DAOProjet</code> avec <code>Statement</code> et transactions</h2>
+    <p>La création d'un projet impose deux insertions atomiques (<code>projet</code> + <code>travail</code> pour le responsable), et sa suppression impose deux suppressions (<code>travail</code> puis <code>projet</code>). Il faut donc encadrer <code>create</code> et <code>delete</code> avec <code>conn.autoCommit = false</code>, <code>commit()</code> et <code>rollback()</code>.</p>
+
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import Bean.Projet
+import Bean.Travail
+import java.sql.SQLException
+
+class DAOProjet(private val ss: SessionOracle) {
+
+    fun read() {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.createStatement().use { stmt -&gt;
+                stmt.executeQuery("SELECT * FROM projet").use { rs -&gt;
+                    while (rs.next()) {
+                        val nuproj = rs.getInt("nuproj")
+                        val nomproj = rs.getString("nomproj")
+                        val resp = rs.getInt("resp")
+                        println("$nuproj | $nomproj | resp=$resp")
+                    }
+                }
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun create(p: Projet, tr: Travail) {
+        val conn = ss.getConnectionOracle() ?: return
+        val req1 = "INSERT INTO projet VALUES (${p.nuproj}, '${p.nomproj.replace("'", "''")}', ${p.resp})"
+        val req2 = "INSERT INTO travail VALUES (${tr.nuempl}, ${tr.nuproj}, ${tr.duree})"
+        try {
+            conn.autoCommit = false
+            conn.createStatement().use { stmt -&gt;
+                stmt.executeUpdate(req1)
+                stmt.executeUpdate(req2)
+            }
+            conn.commit()
+        } catch (e: SQLException) {
+            conn.rollback()
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        } finally {
+            conn.autoCommit = true
+        }
+    }
+
+    fun update(projet: Projet) {
+        val conn = ss.getConnectionOracle() ?: return
+        val req = "UPDATE projet SET nomproj = '${projet.nomproj.replace("'", "''")}', " +
+                  "resp = ${projet.resp} WHERE nuproj = ${projet.nuproj}"
+        try {
+            conn.createStatement().use { stmt -&gt;
+                stmt.executeUpdate(req)
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun delete(projet: Projet) {
+        val conn = ss.getConnectionOracle() ?: return
+        val req1 = "DELETE FROM travail WHERE nuproj = ${projet.nuproj}"
+        val req2 = "DELETE FROM projet WHERE nuproj = ${projet.nuproj}"
+        try {
+            conn.autoCommit = false
+            conn.createStatement().use { stmt -&gt;
+                stmt.executeUpdate(req1)
+                stmt.executeUpdate(req2)
+            }
+            conn.commit()
+        } catch (e: SQLException) {
+            conn.rollback()
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        } finally {
+            conn.autoCommit = true
+        }
+    }
+}</code></pre>
+  </section>
+
+  <!-- 3. DAOPROJETBIS (PREPAREDSTATEMENT) -->
+  <section class="loi-card">
+    <h2>3. <code>DAOProjetBis</code> avec <code>PreparedStatement</code></h2>
+    <p>On remplace les concaténations de chaînes par des requêtes paramétrées (<code>?</code>) tout en conservant la gestion transactionnelle <code>autoCommit = false</code> :</p>
+
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import Bean.Projet
+import Bean.Travail
+import java.sql.SQLException
+
+class DAOProjetBis(private val ss: SessionOracle) {
+
+    fun read() = DAOProjet(ss).read()
+
+    fun create(p: Projet, tr: Travail) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.autoCommit = false
+            conn.prepareStatement("INSERT INTO projet VALUES (?, ?, ?)").use { ps1 -&gt;
+                ps1.setInt(1, p.nuproj)
+                ps1.setString(2, p.nomproj)
+                ps1.setInt(3, p.resp)
+                ps1.executeUpdate()
+            }
+            conn.prepareStatement("INSERT INTO travail VALUES (?, ?, ?)").use { ps2 -&gt;
+                ps2.setInt(1, tr.nuempl)
+                ps2.setInt(2, tr.nuproj)
+                ps2.setInt(3, tr.duree)
+                ps2.executeUpdate()
+            }
+            conn.commit()
+        } catch (e: SQLException) {
+            conn.rollback()
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        } finally {
+            conn.autoCommit = true
+        }
+    }
+
+    fun update(projet: Projet) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareStatement("UPDATE projet SET nomproj = ?, resp = ? WHERE nuproj = ?").use { ps -&gt;
+                ps.setString(1, projet.nomproj)
+                ps.setInt(2, projet.resp)
+                ps.setInt(3, projet.nuproj)
+                ps.executeUpdate()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun delete(projet: Projet) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.autoCommit = false
+            conn.prepareStatement("DELETE FROM travail WHERE nuproj = ?").use { ps1 -&gt;
+                ps1.setInt(1, projet.nuproj)
+                ps1.executeUpdate()
+            }
+            conn.prepareStatement("DELETE FROM projet WHERE nuproj = ?").use { ps2 -&gt;
+                ps2.setInt(1, projet.nuproj)
+                ps2.executeUpdate()
+            }
+            conn.commit()
+        } catch (e: SQLException) {
+            conn.rollback()
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        } finally {
+            conn.autoCommit = true
+        }
+    }
+}</code></pre>
+  </section>
+
+  <!-- 4. DAOMAJ ET DAOLECTURE (CALLABLESTATEMENT) -->
+  <section class="loi-card">
+    <h2>4. <code>DAOMaj</code> et <code>DAOLecture</code> (<code>CallableStatement</code>)</h2>
+    <p>Questions 9 et 10 : on appelle directement les procédures stockées des packages <code>MAJ</code> et <code>LECTURE</code> créés en <a href="td3.html">TD 3</a>. Ici, la transaction (<code>SET TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code>) est gérée côté Oracle dans le PL/SQL.</p>
+
+    <h3><code>DAOMaj.kt</code> (incluant <code>creer_projet</code>, <code>modifier_duree</code> et <code>creer_travail</code>)</h3>
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import Bean.Employe
+import Bean.Projet
+import Bean.Service
+import Bean.Travail
+import java.sql.SQLException
+
+class DAOMaj(private val ss: SessionOracle) {
+
+    fun procCreerProjet(p: Projet, duree: Int) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.creer_projet(?, ?, ?, ?)").use { cs -&gt;
+                cs.setInt(1, p.nuproj)
+                cs.setString(2, p.nomproj)
+                cs.setInt(3, p.resp)
+                cs.setInt(4, duree)
+                cs.execute()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun procModifierDuree(nuempl: Int, nuproj: Int, duree: Int) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.modifier_duree(?, ?, ?)").use { cs -&gt;
+                cs.setInt(1, nuempl)
+                cs.setInt(2, nuproj)
+                cs.setInt(3, duree)
+                cs.execute()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun procCreerTravail(tr: Travail) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.creer_travail(?, ?, ?)").use { cs -&gt;
+                cs.setInt(1, tr.nuempl)
+                cs.setInt(2, tr.nuproj)
+                cs.setInt(3, tr.duree)
+                cs.execute()
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+    }
+
+    fun procCreerEmploye(e: Employe) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.creer_employe(?, ?, ?, ?, ?)").use { cs -&gt;
+                cs.setInt(1, e.nuempl)
+                cs.setString(2, e.nomempl)
+                cs.setInt(3, e.hebdo)
+                cs.setInt(4, e.affect)
+                cs.setInt(5, e.salaire)
+                cs.execute()
+            }
+        } catch (ex: SQLException) {
+            println("Erreur (${ex.errorCode}) : ${ex.message}")
+        }
+    }
+
+    fun procModifierSalaire(nuempl: Int, salaire: Int) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.modifier_salaire(?, ?)").use { cs -&gt;
+                cs.setInt(1, nuempl)
+                cs.setInt(2, salaire)
+                cs.execute()
+            }
+        } catch (ex: SQLException) {
+            println("Erreur (${ex.errorCode}) : ${ex.message}")
+        }
+    }
+
+    fun procCreerService(s: Service) {
+        val conn = ss.getConnectionOracle() ?: return
+        try {
+            conn.prepareCall("call MAJ.creer_service(?, ?, ?)").use { cs -&gt;
+                cs.setInt(1, s.nuserv)
+                cs.setString(2, s.nomserv)
+                cs.setInt(3, s.chef)
+                cs.execute()
+            }
+        } catch (ex: SQLException) {
+            println("Erreur (${ex.errorCode}) : ${ex.message}")
+        }
+    }
+}</code></pre>
+
+    <h3><code>DAOLecture.kt</code> (lecture des <code>REF CURSOR</code>)</h3>
+    <div class="piege">
+      <p><strong>Bug fréquent corrigé :</strong> lors de l'affichage d'une <code>List&lt;List&lt;Any?&gt;&gt;</code>, l'indice d'une liste Kotlin commence à <strong>0</strong> (<code>0 until row.size</code> ou <code>row.forEach</code>), contrairement aux colonnes JDBC qui commencent à <strong>1</strong> !</p>
+    </div>
+
+<pre data-lang="java"><code>package DAO
+
+import BD.SessionOracle
+import java.sql.ResultSet
+import java.sql.SQLException
+
+class DAOLecture(private val ss: SessionOracle) {
+
+    private fun ResultSet.toList(): List&lt;List&lt;Any?&gt;&gt; {
+        val rows = mutableListOf&lt;List&lt;Any?&gt;&gt;()
+        val colCount = metaData.columnCount
+        while (next()) {
+            rows.add((1..colCount).map { getObject(it) })
+        }
+        return rows
+    }
+
+    fun procListeEmployes(): List&lt;List&lt;Any?&gt;&gt; {
+        val conn = ss.getConnectionOracle() ?: return emptyList()
+        try {
+            conn.prepareCall("call LECTURE.liste_employes(?)").use { cs -&gt;
+                cs.registerOutParameter(1, -10) // OracleTypes.CURSOR
+                cs.execute()
+                (cs.getObject(1) as ResultSet).use { rs -&gt;
+                    return rs.toList()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+        return emptyList()
+    }
+
+    fun procListeProjets(nuempl: Int): List&lt;List&lt;Any?&gt;&gt; {
+        val conn = ss.getConnectionOracle() ?: return emptyList()
+        try {
+            conn.prepareCall("call LECTURE.liste_projets(?, ?)").use { cs -&gt;
+                cs.setInt(1, nuempl)
+                cs.registerOutParameter(2, -10)
+                cs.execute()
+                (cs.getObject(2) as ResultSet).use { rs -&gt;
+                    return rs.toList()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+        return emptyList()
+    }
+
+    fun procListeProjetsConcernes(nuserv: Int): List&lt;List&lt;Any?&gt;&gt; {
+        val conn = ss.getConnectionOracle() ?: return emptyList()
+        try {
+            conn.prepareCall("call LECTURE.listes_projets_concernes(?, ?)").use { cs -&gt;
+                cs.setInt(1, nuserv)
+                cs.registerOutParameter(2, -10)
+                cs.execute()
+                (cs.getObject(2) as ResultSet).use { rs -&gt;
+                    return rs.toList()
+                }
+            }
+        } catch (e: SQLException) {
+            println("Erreur (${e.errorCode}) : ${e.message}")
+        }
+        return emptyList()
+    }
+
+    fun printResult(rows: List&lt;List&lt;Any?&gt;&gt;) {
+        rows.forEach { row -&gt;
+            println(row.joinToString(" | "))
+        }
+    }
+}</code></pre>
+  </section>
+
+  <!-- 5. MAIN DE TEST -->
+  <section class="loi-card">
+    <h2>5. Programme de test (<code>Main.kt</code>)</h2>
+<pre data-lang="java"><code>package Application
+
+import BD.SessionOracle
+import Bean.Projet
+import Bean.Travail
+import DAO.DAOLecture
+import DAO.DAOMaj
+import DAO.DAOProjetBis
+
+fun main() {
+    val session = SessionOracle("&lt;votre_login&gt;", "&lt;votre_mot_de_passe&gt;")
+
+    // 1. Test CRUD avec PreparedStatement
+    val daoProjet = DAOProjetBis(session)
+    daoProjet.read()
+    val p888 = Projet(888, "KotlinTestSQL", 67)
+    val t888 = Travail(67, 888, 10)
+    daoProjet.create(p888, t888)
+    p888.nomproj = "KotlinTestModif"
+    daoProjet.update(p888)
+    daoProjet.delete(p888)
+    daoProjet.read()
+
+    // 2. Test procédures stockées MAJ et LECTURE
+    val daoMaj = DAOMaj(session)
+    daoMaj.procCreerProjet(Projet(889, "ProcProjet", 67), 5)
+    daoMaj.procModifierDuree(67, 889, 8)
+
+    val daoLecture = DAOLecture(session)
+    daoLecture.printResult(daoLecture.procListeEmployes())
+    daoLecture.printResult(daoLecture.procListeProjets(30))
+    daoLecture.printResult(daoLecture.procListeProjetsConcernes(1))
+
+    session.conn?.close()
+}</code></pre>
+  </section>
+
+  <!-- 6. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li>Utiliser <code>use { ... }</code> en Kotlin garantit la fermeture automatique des <code>Statement</code> et <code>ResultSet</code> même en cas d'exception.</li>
+        <li>Pour plusieurs opérations SQL liées côté Kotlin, toujours désactiver <code>autoCommit</code> puis faire <code>commit()</code> / <code>rollback()</code>.</li>
+        <li>Avec <code>DAOLecture</code>, un <code>REF CURSOR</code> Oracle se déclare via <code>registerOutParameter(index, -10)</code> et se lit comme un <code>ResultSet</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

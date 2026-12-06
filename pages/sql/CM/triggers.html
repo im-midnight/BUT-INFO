@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Contraintes d'intégrité et Triggers (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Cours R307 sur les contraintes d'intégrité Oracle (différées, deferrable), le schéma BASETD et les déclencheurs PL/SQL (triggers ligne, table, opérations induites et alertes).">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/sql/CM/triggers.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="1. Contraintes d'intégrité et Triggers (R307)">
+  <meta property="og:description" content="Cours R307 sur les contraintes d'intégrité Oracle (différées, deferrable), le schéma BASETD et les déclencheurs PL/SQL (triggers ligne, table, opérations induites et alertes).">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/sql/CM/triggers.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 11.5px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 12.5px; }
+    .schema-svg .boite { fill: var(--surface-2); stroke: var(--bordure-forte); stroke-width: 1.5; }
+    .schema-svg .boite-accent { fill: var(--info-fond); stroke: var(--primaire); stroke-width: 1.5; }
+    .schema-svg .lien { stroke: var(--primaire); stroke-width: 1.5; fill: none; }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 10.5px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "1. Contraintes et Triggers", "item": "https://butinfo-iutnantes.vercel.app/pages/sql/CM/triggers.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>1. Contraintes d'intégrité et Triggers</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="integrite" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. GÉNÉRALITÉS ET SCHÉMA BASETD -->
+  <section class="loi-card">
+    <h2>1. Généralités et schéma fil rouge BASETD</h2>
+    <p>Un SGBD relationnel (comme Oracle) repose sur des principes structurants pour gérer des données partagées :</p>
+    <ul>
+      <li><strong>Unicité de la description des données :</strong> le schéma et les <span class="terme" data-def="integrite" tabindex="0">contraintes d'intégrité</span> sont centralisés dans le dictionnaire de données du SGBD (et non dupliqués dans chaque programme client).</li>
+      <li><strong>Mécanisme de vues :</strong> présenter une projection adaptée des données sans modifier le stockage.</li>
+      <li><strong>Interrogation et manipulation non procédurales :</strong> SQL exprime des opérations sur des ensembles (<em>quoi</em> récupérer, pas <em>comment</em> boucler sur les fichiers).</li>
+      <li><strong>Indépendance logique / physique :</strong> séparer les traitements applicatifs du stockage physique (index, fichiers).</li>
+    </ul>
+
+    <div class="a-retenir">
+      <p>Deux enjeux majeurs dominent la programmation avec une base de données :</p>
+      <ol>
+        <li><strong>Le maintien de l'intégrité :</strong> garantir en permanence que les données respectent les règles métier.</li>
+        <li><strong>La concurrence d'accès :</strong> permettre à plusieurs utilisateurs de lire et modifier la base simultanément sans corruption.</li>
+      </ol>
+    </div>
+
+    <h3>Le schéma fil rouge <code>BASETD</code></h3>
+    <p>Tous les TD de R307 s'appuient sur les 5 tables suivantes (copiées depuis le schéma <code>basetd</code> sous Oracle) :</p>
+
+    <svg class="schema-svg" viewBox="0 0 700 280" role="img" aria-label="Schéma relationnel de BASETD : EMPLOYE, SERVICE, PROJET, TRAVAIL et CONCERNE">
+      <!-- SERVICE -->
+      <rect class="boite-accent" x="20" y="25" width="190" height="86" rx="6"/>
+      <text class="titre-svg" x="115" y="45" text-anchor="middle">SERVICE</text>
+      <text x="32" y="65">PK  nuserv (clé primaire)</text>
+      <text x="32" y="82">    nomserv</text>
+      <text x="32" y="99">FK  chef → EMPLOYE</text>
+
+      <!-- EMPLOYE -->
+      <rect class="boite-accent" x="255" y="15" width="195" height="118" rx="6"/>
+      <text class="titre-svg" x="352" y="35" text-anchor="middle">EMPLOYE</text>
+      <text x="267" y="55">PK  nuempl (clé primaire)</text>
+      <text x="267" y="72">    nomempl</text>
+      <text x="267" y="89">    hebdo (CHECK ≤ 35)</text>
+      <text x="267" y="106">FK  affect → SERVICE</text>
+      <text x="267" y="123">    salaire (ajouté en TD1)</text>
+
+      <!-- PROJET -->
+      <rect class="boite-accent" x="495" y="25" width="185" height="86" rx="6"/>
+      <text class="titre-svg" x="587" y="45" text-anchor="middle">PROJET</text>
+      <text x="507" y="65">PK  nuproj (clé primaire)</text>
+      <text x="507" y="82">    nomproj</text>
+      <text x="507" y="99">FK  resp → EMPLOYE</text>
+
+      <!-- CONCERNE -->
+      <rect class="boite" x="55" y="185" width="210" height="74" rx="6"/>
+      <text class="titre-svg" x="160" y="205" text-anchor="middle">CONCERNE</text>
+      <text x="67" y="225">PK, FK  nuserv → SERVICE</text>
+      <text x="67" y="242">PK, FK  nuproj → PROJET</text>
+
+      <!-- TRAVAIL -->
+      <rect class="boite" x="425" y="185" width="225" height="84" rx="6"/>
+      <text class="titre-svg" x="537" y="205" text-anchor="middle">TRAVAIL</text>
+      <text x="437" y="225">PK, FK  nuempl → EMPLOYE</text>
+      <text x="437" y="242">PK, FK  nuproj → PROJET</text>
+      <text x="437" y="259">        duree</text>
+
+      <!-- Liens -->
+      <path class="lien" d="M 210 60 L 255 60"/>
+      <path class="lien" stroke-dasharray="4 3" d="M 210 95 L 255 95"/>
+      <path class="lien" d="M 450 60 L 495 60"/>
+      <path class="lien" d="M 115 111 L 115 185"/>
+      <path class="lien" d="M 265 215 L 495 95"/>
+      <path class="lien" d="M 352 133 L 460 185"/>
+      <path class="lien" d="M 587 111 L 587 185"/>
+      <text class="etiquette" x="232" y="53" text-anchor="middle">affect</text>
+      <text class="etiquette" x="232" y="110" text-anchor="middle">chef (différée)</text>
+      <text class="etiquette" x="472" y="53" text-anchor="middle">resp</text>
+    </svg>
+
+    <div class="piege">
+      <p><strong>Mot réservé Oracle :</strong> dans les scripts de TD, la table <code>service</code> est parfois mise entre guillemets (<code>"service"</code>) ou écrite en majuscules pour éviter toute ambiguïté avec des mots-clés ou la casse dans Oracle. Si tu crées une table avec <code>"service"</code> en minuscules entre guillemets, Oracle impose ensuite d'utiliser exactement <code>"service"</code> partout (y compris dans les triggers et DAO Kotlin) ! En l'absence de guillemets à la création, Oracle stocke le nom en majuscules (<code>SERVICE</code>) et reste insensible à la casse.</p>
+    </div>
+  </section>
+
+  <!-- 2. CONTRAINTES D'INTÉGRITÉ ET OPTIONS DIFFÉRÉES -->
+  <section class="loi-card">
+    <h2>2. Description des contraintes et vérification différée</h2>
+    <p>Certaines règles s'expriment directement dans la définition des tables (<code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>CHECK</code>, <code>NOT NULL</code>). Prenons deux tables liées par une clé étrangère :</p>
+<pre data-lang="sql"><code>entreprise(nument, noment, budgetStage)
+offre_stage(numoffre, #nument, libelle, salaire)</code></pre>
+    <p>La contrainte référentielle <code>#nument</code> peut être violée à trois occasions : insertion d'une offre avec un <code>nument</code> inexistant, suppression d'une entreprise qui a encore des offres, ou modification de l'affectation d'une offre.</p>
+
+    <h3>Options <code>ON DELETE CASCADE</code> et <code>ON DELETE SET NULL</code></h3>
+    <ul>
+      <li><code>ON DELETE CASCADE</code> : supprimer une entreprise supprime automatiquement toutes ses offres liées.</li>
+      <li><code>ON DELETE SET NULL</code> : supprimer une entreprise remplace <code>#nument</code> par <code>NULL</code> dans les offres concernées.</li>
+    </ul>
+    <p>Bien que commodes, ces options posent des problèmes de performance (verrous et cascades implicites difficiles à maîtriser) : dans ce cours, on leur préfère des triggers dédiés associés à des contraintes différées.</p>
+
+    <h3>Contraintes différables : <code>DEFERRABLE</code> et <code>INITIALLY DEFERRED</code></h3>
+    <p>Quand deux tables se référencent mutuellement (comme <code>SERVICE.chef → EMPLOYE</code> et <code>EMPLOYE.affect → SERVICE</code>), il est impossible d'insérer un nouveau service et son chef en une seule instruction sans violer temporairement l'une des deux clés étrangères !</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Option DDL</th><th>Signification</th><th>Comportement par défaut Oracle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>NOT DEFERRABLE</code> / <code>DEFERRABLE</code></td><td>Autorise ou non le report de la vérification pendant une transaction.</td><td><code>NOT DEFERRABLE</code></td></tr>
+          <tr><td><code>INITIALLY IMMEDIATE</code></td><td>La contrainte est vérifiée immédiatement après chaque instruction SQL.</td><td><code>INITIALLY IMMEDIATE</code></td></tr>
+          <tr><td><code>INITIALLY DEFERRED</code></td><td>La vérification est différée au moment du <code>COMMIT</code> (implique <code>DEFERRABLE</code>).</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre data-lang="sql"><code>-- Exemple sur BASETD : le chef d'un service doit être affecté à ce même service
+ALTER TABLE employe ADD CONSTRAINT unique_nuempl_affect UNIQUE (nuempl, affect);
+ALTER TABLE service ADD CONSTRAINT fkid_chef_nuserv
+  FOREIGN KEY (chef, nuserv) REFERENCES employe (nuempl, affect)
+  INITIALLY DEFERRED;
+
+-- Basculer dynamiquement pendant une session :
+SET CONSTRAINT fkid_chef_nuserv IMMEDIATE;
+SET CONSTRAINT ALL DEFERRED;</code></pre>
+
+    <div class="a-retenir">
+      <p>Une contrainte <code>INITIALLY DEFERRED</code> autorise des états temporairement incohérents <strong>à l'intérieur d'une transaction</strong>. Si elle est toujours violée au moment du <code>COMMIT</code>, c'est le <code>COMMIT</code> qui échoue (code Oracle <code>ORA-02091</code>) et Oracle exécute automatiquement un <code>ROLLBACK</code> complet.</p>
+    </div>
+  </section>
+
+  <!-- 3. ANATOMIE D'UN TRIGGER ORACLE -->
+  <section class="loi-card">
+    <h2>3. Déclencheurs (Triggers) : rôle et syntaxe</h2>
+    <p>Certaines contraintes métier ne peuvent pas être décrites lors du <code>CREATE TABLE</code> :</p>
+    <ul>
+      <li><strong>Règle d'évolution :</strong> le nouveau salaire est toujours supérieur ou égal à l'ancien.</li>
+      <li><strong>Règle inter-lignes ou multi-tables :</strong> le chef gagne plus que tous les employés de son service ; la somme des durées d'un employé ne dépasse pas <code>hebdo</code>.</li>
+      <li><strong>Action automatique / alerte :</strong> archiver un produit dont le stock passe sous 10.</li>
+    </ul>
+    <p>Un <span class="terme" data-def="trigger" tabindex="0">trigger</span> est un bloc PL/SQL stocké et compilé dans le dictionnaire de données, déclenché automatiquement lors d'un événement DML (<code>INSERT</code>, <code>DELETE</code>, <code>UPDATE</code>). Ses actions sont <strong>inséparables</strong> de l'instruction déclenchante : si le trigger échoue, l'instruction est annulée.</p>
+
+<pre data-lang="sql"><code>CREATE [OR REPLACE] TRIGGER nom_declencheur
+  {BEFORE | AFTER}
+  {INSERT | DELETE | UPDATE [OF col1, col2, ...]}
+  [OR ...]
+  ON nom_table
+  [FOR EACH ROW [WHEN (predicat_de_qualification)]]
+DECLARE
+  -- déclarations éventuelles
+BEGIN
+  -- instructions PL/SQL
+END;</code></pre>
+
+    <h3>Gestion et maintenance des triggers</h3>
+<pre data-lang="sql"><code>DROP TRIGGER nom_declencheur;
+ALTER TRIGGER nom_declencheur DISABLE;   -- désactiver temporairement (ex. tests)
+ALTER TRIGGER nom_declencheur ENABLE;    -- réactiver
+ALTER TABLE nom_table DISABLE ALL TRIGGERS;</code></pre>
+
+    <div class="astuce">
+      <p><strong>Différence clé :</strong> sans <code>FOR EACH ROW</code>, on parle de <strong>trigger table</strong> (exécuté 1 seule fois par ordre SQL, même si l'<code>UPDATE</code> touche 50 lignes). Avec <code>FOR EACH ROW</code>, on parle de <strong>trigger ligne</strong> (exécuté une fois par tuple modifié).</p>
+    </div>
+  </section>
+
+  <!-- 4. LES 4 MODÈLES DE TRIGGERS DU COURS -->
+  <section class="loi-card">
+    <h2>4. Les 4 modèles de triggers à maîtriser</h2>
+
+    <h3>Modèle 1 : Trigger ligne (<code>FOR EACH ROW</code>) avec <code>:NEW</code> et <code>:OLD</code></h3>
+    <p>Dans un trigger <code>FOR EACH ROW</code>, chaque ligne modifiée possède un état avant (<code>:OLD.colonne</code>) et un état après (<code>:NEW.colonne</code>). Pour rejeter l'opération, on lève une erreur applicative avec <code>RAISE_APPLICATION_ERROR(code, message)</code> (code obligatoirement entre <code>-20000</code> et <code>-20999</code>).</p>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER modif_salaire
+  AFTER UPDATE OF salaire ON offre_stage
+  FOR EACH ROW
+BEGIN
+  IF :NEW.salaire &lt; :OLD.salaire THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Viol de la règle : un salaire ne peut être diminué');
+  END IF;
+END;</code></pre>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Opération</th><th><code>:OLD</code> disponible ?</th><th><code>:NEW</code> disponible ?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>INSERT</code></td><td>Non (vaut <code>NULL</code>)</td><td>Oui (valeurs insérées)</td></tr>
+          <tr><td><code>UPDATE</code></td><td>Oui (anciennes valeurs)</td><td>Oui (nouvelles valeurs)</td></tr>
+          <tr><td><code>DELETE</code></td><td>Oui (valeurs supprimées)</td><td>Non (vaut <code>NULL</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Modèle 2 : Trigger et opération induite (trigger table)</h3>
+    <p>Pour répercuter une suppression d'une table mère <code>T1</code> vers une table fille <code>T2</code> sans recourir à <code>ON DELETE CASCADE</code>, on utilise un trigger <strong><code>AFTER DELETE</code> niveau table</strong>, à condition que la clé étrangère de <code>T2</code> vers <code>T1</code> soit déclarée <strong><code>INITIALLY DEFERRED</code></strong>.</p>
+<pre data-lang="sql"><code>-- La FK de offre_stage(nument) vers entreprise(nument) est INITIALLY DEFERRED
+CREATE OR REPLACE TRIGGER tri_sup_entreprise
+  AFTER DELETE ON entreprise
+BEGIN
+  DELETE FROM offre_stage
+  WHERE nument NOT IN (SELECT nument FROM entreprise);
+END;</code></pre>
+    <p>L'opération induite doit être transparente : ce trigger ne lève pas d'exception personnalisée (seules les contraintes d'intégrité éventuellement violées par la suppression induite peuvent échouer).</p>
+
+    <h3>Modèle 3 : Contrainte dynamique globale (<code>SELECT * INTO</code>)</h3>
+    <p>Lorsqu'une règle porte sur un agrégat (<code>SUM</code>, <code>COUNT</code>, <code>MAX</code>) ou lie plusieurs tables, on écrit un trigger <strong><code>AFTER</code> niveau table</strong> (pour <strong>chaque</strong> table/événement capable de violer la contrainte !) basé sur le patron <code>SELECT ... INTO</code> qui recherche les lignes <strong>en infraction</strong> :</p>
+<pre data-lang="sql"><code>-- Étape 1 : écrire d'abord la requête SQL qui trouve les enregistrements en infraction
+-- Exemple : somme des salaires des offres &gt; budgetStage de l'entreprise
+CREATE OR REPLACE TRIGGER maj_salaire
+  AFTER INSERT OR UPDATE OF salaire ON offre_stage
+DECLARE
+  ligne_entreprise entreprise%ROWTYPE;
+BEGIN
+  SELECT e.* INTO ligne_entreprise
+  FROM entreprise e
+  WHERE e.budgetStage &lt; (
+    SELECT SUM(o.salaire) FROM offre_stage o WHERE o.nument = e.nument
+  );
+  -- 1 seule ligne trouvée en infraction : on lève l'erreur
+  RAISE_APPLICATION_ERROR(-20010, 'Budget stage dépassé');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    NULL; -- 0 ligne en infraction : la contrainte est respectée !
+  WHEN TOO_MANY_ROWS THEN
+    -- 2 lignes ou plus en infraction : on lève aussi l'erreur
+    RAISE_APPLICATION_ERROR(-20010, 'Budget stage dépassé pour plusieurs entreprises');
+END;</code></pre>
+
+    <div class="piege">
+      <p><strong>Pourquoi un trigger table et jamais un <code>FOR EACH ROW</code> qui lit la même table ?</strong> En Oracle, si un trigger <code>FOR EACH ROW</code> sur une table <code>T</code> tente d'exécuter un <code>SELECT</code> sur cette même table <code>T</code> en cours de modification, Oracle bloque immédiatement avec l'erreur <span class="terme" data-def="table-mutante" tabindex="0"><code>ORA-04091 : table is mutating</code></span>. Le trigger niveau table (sans <code>FOR EACH ROW</code>) voit l'état complet après l'ordre SQL et évite totalement ce piège.</p>
+    </div>
+
+    <h3>Modèle 4 : Trigger de type alerte (<code>FOR EACH ROW WHEN</code>)</h3>
+    <p>Utile pour journaliser ou remplir une table d'alerte dès qu'une condition franchit un seuil. Attention à la syntaxe particulière de la clause <code>WHEN</code> :</p>
+<pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER gestion_stock
+  AFTER UPDATE OF stock ON article
+  FOR EACH ROW
+  WHEN (NEW.stock &lt; 10)  -- Pas de ":" devant NEW dans la clause WHEN !
+BEGIN
+  INSERT INTO article_alerte VALUES (:NEW.numart); -- ":" obligatoire dans le bloc BEGIN
+END;</code></pre>
+  </section>
+
+  <!-- 5. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><strong>Contraintes différées (<code>INITIALLY DEFERRED</code>) :</strong> indispensables pour les références croisées et les suppressions en cascade via triggers ; vérifiées au <code>COMMIT</code> (erreur <code>-02091</code> si échec).</li>
+        <li><strong>Comparer avant/après (<code>:OLD</code> / <code>:NEW</code>) ou alerte :</strong> trigger <code>FOR EACH ROW</code>.</li>
+        <li><strong>Suppression induite :</strong> trigger <code>AFTER DELETE</code> niveau table avec <code>NOT IN</code>.</li>
+        <li><strong>Contrainte sur agrégat ou multi-tables :</strong> trigger <code>AFTER</code> niveau table (sur toutes les tables modifiant la règle) avec <code>SELECT * INTO</code> + gestion de <code>NO_DATA_FOUND</code> (OK) et <code>TOO_MANY_ROWS</code> (Erreur).</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="tooltip">
+    <div class="def-bloc" id="def-integrite">
+      <h3>Contrainte d'intégrité</h3>
+      <p>Règle définie sur le schéma (PK, FK, UNIQUE, CHECK, NOT NULL) ou par trigger garantissant la cohérence des données.</p>
+    </div>
+    <div class="def-bloc" id="def-trigger">
+      <h3>Trigger (déclencheur)</h3>
+      <p>Bloc PL/SQL stocké dans la base et exécuté automatiquement avant ou après un <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code>.</p>
+    </div>
+    <div class="def-bloc" id="def-table-mutante">
+      <h3>Table mutante (ORA-04091)</h3>
+      <p>Erreur Oracle levée lorsqu'un trigger <code>FOR EACH ROW</code> interroge (<code>SELECT</code>) ou modifie la table même sur laquelle il vient de se déclencher.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>
