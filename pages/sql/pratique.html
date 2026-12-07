@@ -80,7 +80,7 @@ function hl(t,l){let o="",i=0;const R=RX[l];while(i<t.length){let ok=0;for(const
 /* ---------- tolérance de validation ---------- */
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\bt_(?=employe|service|projet|travail|concerne)/g,"").replace(/\s+/g," ").trim().replace(/ ?([(),;=<>]) ?/g,"$1");
 
-/* ---------- contenu (syntaxe issue de TD2-4, TD3 et des pages sql/ du dépôt) ---------- */
+/* ---------- contenu (adapté aux DAO Kotlin : DAOLecture, DAOMaj, DAOProjet, DAOProjetBis) ---------- */
 const S=[
 {id:"a",t:"a) Requêtes à trous",l:"sql",w:0,
  r:`ALTER TABLE t ADD CONSTRAINT nom PRIMARY KEY (c);\nALTER TABLE t ADD CONSTRAINT nom FOREIGN KEY (c) REFERENCES t2 (c) [INITIALLY DEFERRED];\nALTER TABLE t ADD CONSTRAINT nom CHECK (condition);`,
@@ -132,39 +132,74 @@ const S=[
   a:["ROWTYPE","INTO","NO_DATA_FOUND","TOO_MANY_ROWS"],
   p:"NO_DATA_FOUND signifie « aucune infraction » : on l'ignore (NULL). Il faut un second trigger sur t_employe (UPDATE OF hebdo) pour la même règle."}]},
 
-{id:"d",t:"d) Procédures et packages",l:"sql",w:0,
- r:`PROCEDURE p (a IN NUMBER) IS BEGIN SET TRANSACTION READ WRITE; DML; [IF SQL%NOTFOUND THEN RAISE exc; END IF;] COMMIT;\nEXCEPTION WHEN exc THEN ROLLBACK; RAISE_APPLICATION_ERROR(...); WHEN OTHERS THEN ROLLBACK; IF SQLCODE = ... THEN ... END IF; END p;`,
- note:"Ton TD3 fait ROLLBACK dès le WHEN OTHERS ; le cours le place dans chaque branche : les deux placements sont acceptés ici. Les curseurs explicites (CURSOR / OPEN / FETCH) ne sont pas détaillés dans tes fichiers, donc pas d'exercice dessus.",
+{id:"d",t:"d) Procédures et packages (tes DAO)",l:"sql",w:0,
+ r:`-- Procédures appelées dans tes DAO Kotlin :\n-- DAOLecture : call lecture.liste_employes(?) | call lecture.projets_employe(?,?) | call lecture.projets_service(?,?)\n-- DAOMaj     : call body.creer_projet(?,?,?,?) | call body.maj_duree_travail(?,?,?) | call body.supprimer_projet(?)`,
+ note:"Les procédures de lecture renvoient un REF CURSOR lu en Kotlin via OracleTypes.CURSOR, tandis que les procédures de mise à jour (package body) sont exécutées via CallableStatement.executeUpdate().",
  x:[
- {n:1,t:"MAJ_SALAIRE (package MAJ)",e:"Procédure de mise à jour avec exception déclarée et codes SQLCODE.",
-  c:`PROCEDURE MAJ_SALAIRE (LE_NUEMPL IN NUMBER, LE_SALAIRE IN NUMBER) IS\n  PAS_EMPL ___;\nBEGIN\n  SET TRANSACTION READ ___;\n  UPDATE t_employe SET salaire = LE_SALAIRE WHERE nuempl = LE_NUEMPL;\n  IF SQL%___ THEN RAISE PAS_EMPL; END IF;\n  ___;\nEXCEPTION\n  WHEN PAS_EMPL THEN ROLLBACK; RAISE_APPLICATION_ERROR(-20421, 'L''employé spécifié n''existe pas');\n  WHEN OTHERS THEN ROLLBACK;\n    IF SQLCODE = ___ THEN RAISE_APPLICATION_ERROR(-20422, 'La diminution du salaire d''un employé est interdite');\n    ELSIF SQLCODE = -20002 THEN RAISE_APPLICATION_ERROR(-20423, 'Le salaire du chef de service doit être supérieur à celui de ses employés');\n    ELSIF SQLCODE = -01438 THEN RAISE_APPLICATION_ERROR(-20424, 'Le salaire dépasse le nombre de caractères autorisés');\n    ELSE RAISE_APPLICATION_ERROR(-20999, 'Erreur inconnue ' || SQLCODE);\n    END IF;\nEND MAJ_SALAIRE;`,
-  a:["EXCEPTION","WRITE","NOTFOUND","COMMIT","-20001"],
-  p:"Dans une procédure de package, pas de DECLARE : l'exception se déclare entre IS et BEGIN. Et ROLLBACK avant RAISE_APPLICATION_ERROR, sinon l'erreur sort sans annuler."},
- {n:2,t:"Package LECTURE et REF CURSOR",e:"Spécification et corps d'une procédure de lecture avec paramètre OUT.",
-  c:`CREATE OR REPLACE PACKAGE lecture IS\n  TYPE cur_empl IS ___ ___;\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste ___ cur_empl);\nEND lecture;\n/\nCREATE OR REPLACE PACKAGE BODY lecture IS\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste OUT cur_empl) IS\n  BEGIN\n    SET TRANSACTION READ ___;\n    ___ liste FOR SELECT e.nomempl, p.nomproj, t.duree FROM t_travail t\n      JOIN t_employe e ON t.nuempl = e.nuempl JOIN t_projet p ON t.nuproj = p.nuproj\n      WHERE e.nuempl = p_nuempl;\n    COMMIT;\n  END projets_employe;\nEND lecture;`,
+ {n:1,t:"Package lecture : projets_employe (DAOLecture)",e:"Spécification et corps de lecture.projets_employe appelée par DAOLecture.projets_employe(n).",
+  c:`CREATE OR REPLACE PACKAGE lecture IS\n  TYPE cur_empl IS ___ ___;\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste ___ cur_empl);\nEND lecture;\n/\nCREATE OR REPLACE PACKAGE BODY lecture IS\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste OUT cur_empl) IS\n  BEGIN\n    SET TRANSACTION READ ___;\n    ___ liste FOR SELECT e.nomempl, p.nomproj, t.duree\n      FROM t_travail t\n      JOIN t_employe e ON t.nuempl = e.nuempl\n      JOIN t_projet p ON t.nuproj = p.nuproj\n      WHERE e.nuempl = p_nuempl;\n    COMMIT;\n  END projets_employe;\nEND lecture;`,
   a:["REF","CURSOR","OUT","ONLY","OPEN"],
-  p:"La spécification est compilée avant le corps, et les signatures doivent être identiques. SET TRANSACTION doit être la première instruction de la transaction."},
- {n:3,t:"Appeler depuis SQL Developer",e:"Lancer liste_employes avec un curseur, puis créer un employé.",
-  c:`___ li REFCURSOR;\n___ lecture.liste_employes(:li);\n___ li;\n___ MAJ.CREER_EMPLOYE(73, 'test', 34, 2, 2000);`,
+  p:"Dans DAOLecture, tu récupères ce curseur avec cs.registerOutParameter(2, OracleTypes.CURSOR) puis val result = cs.getObject(2) as ResultSet."},
+ {n:2,t:"Procédures de mise à jour : creer_projet & maj_duree_travail (DAOMaj)",e:"Complète la procédure transactionnelle appelée par DAOMaj.",
+  c:`PROCEDURE creer_projet(p_nuproj IN NUMBER, p_nomproj IN VARCHAR2, p_resp IN NUMBER, p_duree IN NUMBER) IS\nBEGIN\n  SET TRANSACTION READ ___;\n  INSERT INTO t_projet VALUES (p_nuproj, p_nomproj, p_resp);\n  INSERT INTO t_travail VALUES (p_resp, p_nuproj, p_duree);\n  ___;\nEXCEPTION\n  WHEN OTHERS THEN\n    ___;\n    RAISE;\nEND creer_projet;`,
+  a:["WRITE","COMMIT","ROLLBACK"],
+  p:"Dans DAOMaj, l'appel \"call body.creer_projet(?,?,?,?)\" utilise executeUpdate(). En cas d'erreur Oracle (trigger ou contrainte), e.errorCode et e.message s'affichent dans ton catch (e: SQLException)."},
+ {n:3,t:"Tester tes procédures sous SQL Developer",e:"Exécuter lecture.liste_employes et body.maj_duree_travail avant le test Kotlin.",
+  c:`___ li REFCURSOR;\n___ lecture.liste_employes(:li);\n___ li;\n___ body.maj_duree_travail(1, 2, 10);`,
   a:["VARIABLE","EXECUTE|EXEC","PRINT","CALL"],
-  p:"Le « : » est obligatoire dans l'appel (:li), car c'est une variable liée. EXECUTE pour une procédure de package avec curseur, CALL pour un appel simple."}]},
+  p:"En SQL Developer, la variable bind prend ':' (:li), alors qu'en Kotlin JDBC on écrit \"call lecture.liste_employes(?)\" avec registerOutParameter(1, OracleTypes.CURSOR)."}]},
 
-{id:"e",t:"e) Kotlin : JDBC et DAO",l:"kt",w:0,
- r:`conn = DriverManager.getConnection(url, user, mdp)   // Statement / PreparedStatement / CallableStatement\nps.setInt(1, v); ps.executeUpdate()   // executeQuery() -> ResultSet ; execute() -> procédures`,
- note:"Seuls JDBC et le pattern DAO (CM jdbc-dao, TD4) sont repris ; les design patterns Kotlin (DP.html) ne sont pas inclus.",
+{id:"e",t:"e) Kotlin : create, delete, update pour chaque DAO (9 exos)",l:"kt",w:0,
+ r:`// 1. DAOProjet    (Statement)         : create, delete, update via stmt.executeUpdate("...")\n// 2. DAOProjetBis (PreparedStatement) : create, delete, update via ps = conn!!.prepareStatement("... ? ...")\n// 3. DAOMaj       (CallableStatement) : create, delete, update via cs = conn!!.prepareCall("call body....")`,
+ note:"9 exercices à trous : les 3 méthodes (create, delete, update) pour DAOProjet, puis DAOProjetBis, puis DAOMaj.",
  x:[
- {n:1,t:"SessionOracle",e:"Connexion à Oracle et lecture du code d'erreur.",
-  c:`class SessionOracle(username: String, password: String) {\n    var conn: Connection? = null\n    init {\n        try {\n            Class.___("oracle.jdbc.driver.OracleDriver")\n            conn = DriverManager.___("jdbc:oracle:thin:@172.26.82.31:1521:xe", username, password)\n        } catch (ex: ___) {\n            println("Code erreur : \${ex.___}")\n        }\n    }\n}`,
-  a:["forName","getConnection","SQLException","errorCode"],
-  p:"errorCode renvoie le numéro Oracle sans « ORA- » (1, 2291, 20001…), c'est celui que tes triggers et procédures lèvent."},
- {n:2,t:"Transaction avec PreparedStatement",e:"Insérer un projet atomiquement.",
-  c:`try {\n    conn.___ = false\n    conn.prepareStatement("INSERT INTO projet VALUES (?, ?, ?)").use { ps ->\n        ps.setInt(1, p.nuproj)\n        ps.___(2, p.nomproj)\n        ps.setInt(3, p.resp)\n        ps.executeUpdate()\n    }\n    conn.___()\n} catch (e: SQLException) {\n    conn.___()\n    println("Erreur (\${e.errorCode}) : \${e.message}")\n} finally {\n    conn.autoCommit = ___\n}`,
-  a:["autoCommit","setString","commit","rollback","true"],
-  p:"Les indices des ? commencent à 1. Remettre autoCommit à true dans finally, sinon les opérations suivantes ne sont jamais validées."},
- {n:3,t:"Procédure stockée avec REF CURSOR",e:"Appeler LECTURE.liste_projets et lire le curseur de sortie.",
-  c:`conn.___("call LECTURE.liste_projets(?, ?)").use { cs ->\n    cs.setInt(1, nuempl)\n    cs.registerOutParameter(2, ___)   // OracleTypes.CURSOR\n    cs.___()\n    (cs.getObject(2) as ___).use { rs ->\n        while (rs.___()) println(rs.getString(1))\n    }\n}`,
-  a:["prepareCall","-10|OracleTypes.CURSOR","execute","ResultSet","next"],
-  p:"Le curseur se récupère par getObject(2) puis un cast en ResultSet, pas par executeQuery(). Les colonnes JDBC commencent à 1, les listes Kotlin à 0."}]}
+ /* --- DAOProjet (Statement) --- */
+ {n:1,t:"1/9 — DAOProjet.create (Statement)",e:"Insérer le projet puis la ligne de travail dans une transaction avec Statement.",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "INSERT INTO t_projet VALUES(\${p.nuproj},'\${p.nomproj}',\${p.resp})"\n    val req2 = "INSERT INTO t_travail VALUES(\${tr.nuempl},\${tr.nuproj},\${tr.duree})"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.___ = false\n        stmt.___(req1)\n        stmt.executeUpdate(req2)\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.___()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","autoCommit","executeUpdate","commit","rollback"],
+  p:"Avec Statement, on insère d'abord le parent (t_projet) puis l'enfant (t_travail) pour respecter la clé étrangère."},
+
+ {n:1,t:"2/9 — DAOProjet.delete (Statement)",e:"Supprimer d'abord dans t_travail puis dans t_projet avec Statement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "DELETE FROM t_projet WHERE nuproj=\${p.nuproj}"\n    val req2 = "DELETE FROM t_travail WHERE nuproj=\${tr.nuproj}"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.autoCommit = ___\n        stmt.executeUpdate(___) // enfant d'abord\n        stmt.executeUpdate(___) // parent ensuite\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.rollback()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","false","req2","req1","commit"],
+  p:"Ordre inverse de create : on supprime d'abord t_travail (req2), puis t_projet (req1), sinon Oracle lève ORA-02292."},
+
+ {n:1,t:"3/9 — DAOProjet.update (Statement)",e:"Mettre à jour t_projet et t_travail avec Statement (en corrigeant la requête de DAOProjet.kt).",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "UPDATE t_projet SET nomproj='\${p.nomproj}', resp=\${p.resp} WHERE nuproj=\${p.nuproj}"\n    val req2 = "UPDATE t_travail SET duree=\${tr.duree} WHERE nuempl=\${tr.nuempl} AND nuproj=\${tr.nuproj}"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.___ = false\n        stmt.___(req1)\n        stmt.executeUpdate(req2)\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.___()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","autoCommit","executeUpdate","commit","rollback"],
+  p:"Attention dans ton DAOProjet.kt : pas de point-virgule ';' à la fin des requêtes SQL en JDBC, et la 2e requête cible bien t_travail (pas t_projet avec 'numepl')."},
+
+ /* --- DAOProjetBis (PreparedStatement) --- */
+ {n:2,t:"4/9 — DAOProjetBis.create (PreparedStatement)",e:"Insérer dans t_projet et t_travail avec des requêtes préparées (?).",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val ps1 = conn!!.___("INSERT INTO t_projet VALUES(?, ?, ?)")\n    val ps2 = conn.prepareStatement("INSERT INTO t_travail VALUES(?, ?, ?)")\n    try {\n        conn.autoCommit = false\n        ps1.setInt(1, p.nuproj)\n        ps1.___(2, p.nomproj)\n        ps1.setInt(3, p.resp)\n        ps1.___()\n        ps2.setInt(1, tr.nuempl)\n        ps2.setInt(2, tr.nuproj)\n        ps2.setInt(3, tr.duree)\n        ps2.executeUpdate()\n        conn.___()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        ps1.close()\n        ps2.close()\n    }\n}`,
+  a:["prepareStatement","setString","executeUpdate","commit","rollback"],
+  p:"Avec PreparedStatement, les chaînes ne prennent pas d'apostrophes autour du '?' : setString(2, p.nomproj) gère l'échappement tout seul."},
+
+ {n:2,t:"5/9 — DAOProjetBis.delete (PreparedStatement)",e:"Supprimer le travail puis le projet avec PreparedStatement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val psTravail = conn!!.___("DELETE FROM t_travail WHERE nuproj=?")\n    val psProjet = conn.prepareStatement("DELETE FROM t_projet WHERE nuproj=?")\n    try {\n        conn.___ = false\n        psTravail.___(1, tr.nuproj)\n        psTravail.executeUpdate()\n        psProjet.setInt(1, p.nuproj)\n        psProjet.___()\n        conn.commit()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        psTravail.close()\n        psProjet.close()\n    }\n}`,
+  a:["prepareStatement","autoCommit","setInt","executeUpdate","rollback"],
+  p:"N'oublie pas de fermer les deux PreparedStatement (psTravail.close() et psProjet.close()) dans le bloc finally."},
+
+ {n:2,t:"6/9 — DAOProjetBis.update (PreparedStatement)",e:"Mettre à jour le projet et la durée de travail avec PreparedStatement.",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val ps1 = conn!!.___("UPDATE t_projet SET nomproj=?, resp=? WHERE nuproj=?")\n    val ps2 = conn.prepareStatement("UPDATE t_travail SET duree=? WHERE nuempl=? AND nuproj=?")\n    try {\n        conn.autoCommit = false\n        ps1.___(1, p.nomproj)\n        ps1.setInt(2, p.resp)\n        ps1.setInt(3, p.nuproj)\n        ps1.executeUpdate()\n        ps2.___(1, tr.duree)\n        ps2.setInt(2, tr.nuempl)\n        ps2.setInt(3, tr.nuproj)\n        ps2.___()\n        conn.commit()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        ps1.close()\n        ps2.close()\n    }\n}`,
+  a:["prepareStatement","setString","setInt","executeUpdate","rollback"],
+  p:"Respecte bien l'ordre des '?' de gauche à droite : dans ps1, nomproj est en 1, resp en 2 et nuproj (du WHERE) en 3."},
+
+ /* --- DAOMaj (CallableStatement / Procédures) --- */
+ {n:3,t:"7/9 — DAOMaj.create (Procédure stockée)",e:"Appeler la procédure body.creer_projet(?,?,?,?) avec CallableStatement.",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.creer_projet(?,?,?,?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.setInt(1, p.nuproj)\n        cs.___(2, p.nomproj)\n        cs.setInt(3, p.resp)\n        cs.setInt(4, tr.duree)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setString","executeUpdate","errorCode"],
+  p:"Ici plus besoin de gérer autoCommit côté Kotlin : c'est la procédure PL/SQL creer_projet qui fait le COMMIT ou le ROLLBACK."},
+
+ {n:3,t:"8/9 — DAOMaj.delete (Procédure stockée)",e:"Appeler la procédure body.supprimer_projet(?) avec CallableStatement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.supprimer_projet(?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.___(1, p.nuproj)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setInt","executeUpdate","errorCode"],
+  p:"En passant par une procédure body.supprimer_projet(?), la suppression en cascade dans t_travail puis t_projet est centralisée côté Oracle."},
+
+ {n:3,t:"9/9 — DAOMaj.update (Procédure stockée)",e:"Appeler la procédure body.maj_duree_travail(?,?,?) avec CallableStatement.",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.maj_duree_travail(?,?,?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.setInt(1, tr.nuempl)\n        cs.___(2, tr.nuproj)\n        cs.setInt(3, tr.duree)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setInt","executeUpdate","errorCode"],
+  p:"Si la nouvelle durée dépasse hebdo, le trigger maj_duree lève -20002, intercepté par la procédure et récupéré dans e.errorCode."}]}
 ];
 
 /* ---------- moteur ---------- */
