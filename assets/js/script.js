@@ -745,14 +745,19 @@ const pages = [
 
   // R309
   {
-    titre: "Arithmétique",
+    titre: "Arithmétique et cryptographie",
     lien: "pages/math/crypto/cours.html",
     matiere: "crypto",
     type: "Cours",
     sections: [
       "La division euclidienne", "Le PGCD", "L'algorithme d'Euclide", "Le PPCM",
       "Bézout et l'algorithme d'Euclide étendu", "Lemme de Gauss, lemme d'Euclide et nombres premiers",
-      "Les congruences et le modulo", "L'inverse modulaire", "Synthèse",
+      "Les congruences et le modulo", "L'inverse modulaire",
+      "Compléments sur les congruences", "Les générateurs de Z/nZ", "Le petit théorème de Fermat",
+      "Chiffrements classiques : César, affine, Vigenère", "Le logarithme discret", "L'indicatrice d'Euler",
+      "Le protocole Diffie-Hellman", "Le chiffrement RSA", "Les fonctions de hachage", "La signature numérique",
+      "Détecter des erreurs : XOR, distance de Hamming, parité", "Le code de Hamming",
+      "Exercices de fin de cours", "Synthèse",
     ],
   },
   { titre: "TP", lien: "pages/math/crypto/tp.html", matiere: "crypto", type: "TP", sommaire: true },
