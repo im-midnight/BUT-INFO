@@ -51,7 +51,7 @@
   <!-- 1. GÉNÉRALITÉS ET SCHÉMA BASETD -->
   <section class="loi-card">
     <h2>1. Généralités et schéma fil rouge BASETD</h2>
-    <p>Un SGBD relationnel (comme Oracle) repose sur des principes structurants pour gérer des données partagées :</p>
+    <p>Un SGBD relationnel comme Oracle gère des données partagées en suivant quelques principes :</p>
     <ul>
       <li><strong>Unicité de la description des données :</strong> le schéma et les <span class="terme" data-def="integrite" tabindex="0">contraintes d'intégrité</span> sont centralisés dans le dictionnaire de données du SGBD (et non dupliqués dans chaque programme client).</li>
       <li><strong>Mécanisme de vues :</strong> présenter une projection adaptée des données sans modifier le stockage.</li>
@@ -60,10 +60,10 @@
     </ul>
 
     <div class="a-retenir">
-      <p>Deux enjeux majeurs dominent la programmation avec une base de données :</p>
+      <p>Quand on programme avec une base de données, deux problèmes reviennent tout le temps :</p>
       <ol>
         <li><strong>Le maintien de l'intégrité :</strong> garantir en permanence que les données respectent les règles métier.</li>
-        <li><strong>La concurrence d'accès :</strong> permettre à plusieurs utilisateurs de lire et modifier la base simultanément sans corruption.</li>
+        <li><strong>La concurrence d'accès :</strong> permettre à plusieurs utilisateurs de lire et de modifier la base en même temps sans abîmer les données.</li>
       </ol>
     </div>
 
@@ -121,7 +121,7 @@
     </svg>
 
     <div class="piege">
-      <p><strong>Mot réservé Oracle :</strong> dans les scripts de TD, la table <code>service</code> est parfois mise entre guillemets (<code>"service"</code>) ou écrite en majuscules pour éviter toute ambiguïté avec des mots-clés ou la casse dans Oracle. Si tu crées une table avec <code>"service"</code> en minuscules entre guillemets, Oracle impose ensuite d'utiliser exactement <code>"service"</code> partout (y compris dans les triggers et DAO Kotlin) ! En l'absence de guillemets à la création, Oracle stocke le nom en majuscules (<code>SERVICE</code>) et reste insensible à la casse.</p>
+      <p><strong>Mot réservé Oracle :</strong> dans les scripts de TD, la table <code>service</code> est parfois écrite entre guillemets (<code>"service"</code>) ou en majuscules, pour éviter une confusion avec un mot-clé ou un souci de casse. Si tu crées la table avec <code>"service"</code> en minuscules entre guillemets, il faudra ensuite écrire exactement <code>"service"</code> partout, triggers et DAO Kotlin compris. Sans guillemets à la création, Oracle stocke le nom en majuscules (<code>SERVICE</code>) et ne tient plus compte de la casse.</p>
     </div>
   </section>
 
@@ -138,10 +138,10 @@ offre_stage(numoffre, #nument, libelle, salaire)</code></pre>
       <li><code>ON DELETE CASCADE</code> : supprimer une entreprise supprime automatiquement toutes ses offres liées.</li>
       <li><code>ON DELETE SET NULL</code> : supprimer une entreprise remplace <code>#nument</code> par <code>NULL</code> dans les offres concernées.</li>
     </ul>
-    <p>Bien que commodes, ces options posent des problèmes de performance (verrous et cascades implicites difficiles à maîtriser) : dans ce cours, on leur préfère des triggers dédiés associés à des contraintes différées.</p>
+    <p>Ces options sont pratiques, mais elles coûtent en performance : les verrous et les cascades implicites sont difficiles à maîtriser. Dans ce cours, on utilise plutôt des triggers associés à des contraintes différées.</p>
 
     <h3>Contraintes différables : <code>DEFERRABLE</code> et <code>INITIALLY DEFERRED</code></h3>
-    <p>Quand deux tables se référencent mutuellement (comme <code>SERVICE.chef → EMPLOYE</code> et <code>EMPLOYE.affect → SERVICE</code>), il est impossible d'insérer un nouveau service et son chef en une seule instruction sans violer temporairement l'une des deux clés étrangères !</p>
+    <p>Quand deux tables se référencent l'une l'autre (comme <code>SERVICE.chef → EMPLOYE</code> et <code>EMPLOYE.affect → SERVICE</code>), on ne peut pas insérer un nouveau service et son chef en une seule instruction : l'une des deux clés étrangères est forcément violée pendant un moment.</p>
 
     <div class="table-wrapper">
       <table>
@@ -201,7 +201,7 @@ ALTER TRIGGER nom_declencheur ENABLE;    -- réactiver
 ALTER TABLE nom_table DISABLE ALL TRIGGERS;</code></pre>
 
     <div class="astuce">
-      <p><strong>Différence clé :</strong> sans <code>FOR EACH ROW</code>, on parle de <strong>trigger table</strong> (exécuté 1 seule fois par ordre SQL, même si l'<code>UPDATE</code> touche 50 lignes). Avec <code>FOR EACH ROW</code>, on parle de <strong>trigger ligne</strong> (exécuté une fois par tuple modifié).</p>
+      <p><strong>Trigger table ou trigger ligne :</strong> sans <code>FOR EACH ROW</code>, on parle de <strong>trigger table</strong> (exécuté 1 seule fois par ordre SQL, même si l'<code>UPDATE</code> touche 50 lignes). Avec <code>FOR EACH ROW</code>, on parle de <strong>trigger ligne</strong> (exécuté une fois par tuple modifié).</p>
     </div>
   </section>
 
@@ -242,10 +242,10 @@ BEGIN
   DELETE FROM offre_stage
   WHERE nument NOT IN (SELECT nument FROM entreprise);
 END;</code></pre>
-    <p>L'opération induite doit être transparente : ce trigger ne lève pas d'exception personnalisée (seules les contraintes d'intégrité éventuellement violées par la suppression induite peuvent échouer).</p>
+    <p>L'opération induite doit passer inaperçue : ce trigger ne lève pas d'exception à lui. Seules les contraintes d'intégrité violées par la suppression induite peuvent la faire échouer.</p>
 
     <h3>Modèle 3 : Contrainte dynamique globale (<code>SELECT * INTO</code>)</h3>
-    <p>Lorsqu'une règle porte sur un agrégat (<code>SUM</code>, <code>COUNT</code>, <code>MAX</code>) ou lie plusieurs tables, on écrit un trigger <strong><code>AFTER</code> niveau table</strong> (pour <strong>chaque</strong> table/événement capable de violer la contrainte !) basé sur le patron <code>SELECT ... INTO</code> qui recherche les lignes <strong>en infraction</strong> :</p>
+    <p>Lorsqu'une règle porte sur un agrégat (<code>SUM</code>, <code>COUNT</code>, <code>MAX</code>) ou lie plusieurs tables, on écrit un trigger <strong><code>AFTER</code> niveau table</strong> (un pour <strong>chaque</strong> table et chaque événement qui peut violer la contrainte), construit sur le patron <code>SELECT ... INTO</code> qui recherche les lignes <strong>en infraction</strong> :</p>
 <pre data-lang="sql"><code>-- Étape 1 : écrire d'abord la requête SQL qui trouve les enregistrements en infraction
 -- Exemple : somme des salaires des offres &gt; budgetStage de l'entreprise
 CREATE OR REPLACE TRIGGER maj_salaire
@@ -269,11 +269,11 @@ EXCEPTION
 END;</code></pre>
 
     <div class="piege">
-      <p><strong>Pourquoi un trigger table et jamais un <code>FOR EACH ROW</code> qui lit la même table ?</strong> En Oracle, si un trigger <code>FOR EACH ROW</code> sur une table <code>T</code> tente d'exécuter un <code>SELECT</code> sur cette même table <code>T</code> en cours de modification, Oracle bloque immédiatement avec l'erreur <span class="terme" data-def="table-mutante" tabindex="0"><code>ORA-04091 : table is mutating</code></span>. Le trigger niveau table (sans <code>FOR EACH ROW</code>) voit l'état complet après l'ordre SQL et évite totalement ce piège.</p>
+      <p><strong>Pourquoi un trigger table et jamais un <code>FOR EACH ROW</code> qui lit la même table ?</strong> En Oracle, si un trigger <code>FOR EACH ROW</code> sur une table <code>T</code> tente d'exécuter un <code>SELECT</code> sur cette même table <code>T</code> en cours de modification, Oracle s'arrête avec l'erreur <span class="terme" data-def="table-mutante" tabindex="0"><code>ORA-04091 : table is mutating</code></span>. Le trigger niveau table (sans <code>FOR EACH ROW</code>) voit la table complète après l'ordre SQL, donc il n'a pas ce problème.</p>
     </div>
 
     <h3>Modèle 4 : Trigger de type alerte (<code>FOR EACH ROW WHEN</code>)</h3>
-    <p>Utile pour journaliser ou remplir une table d'alerte dès qu'une condition franchit un seuil. Attention à la syntaxe particulière de la clause <code>WHEN</code> :</p>
+    <p>Il sert à journaliser, ou à remplir une table d'alerte quand une valeur franchit un seuil. La clause <code>WHEN</code> a une syntaxe particulière :</p>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER gestion_stock
   AFTER UPDATE OF stock ON article
   FOR EACH ROW
@@ -288,7 +288,7 @@ END;</code></pre>
     <h2>Synthèse</h2>
     <div class="a-retenir">
       <ul>
-        <li><strong>Contraintes différées (<code>INITIALLY DEFERRED</code>) :</strong> indispensables pour les références croisées et les suppressions en cascade via triggers ; vérifiées au <code>COMMIT</code> (erreur <code>-02091</code> si échec).</li>
+        <li><strong>Contraintes différées (<code>INITIALLY DEFERRED</code>) :</strong> nécessaires pour les références croisées et les suppressions en cascade via triggers ; vérifiées au <code>COMMIT</code> (erreur <code>-02091</code> si échec).</li>
         <li><strong>Comparer avant/après (<code>:OLD</code> / <code>:NEW</code>) ou alerte :</strong> trigger <code>FOR EACH ROW</code>.</li>
         <li><strong>Suppression induite :</strong> trigger <code>AFTER DELETE</code> niveau table avec <code>NOT IN</code>.</li>
         <li><strong>Contrainte sur agrégat ou multi-tables :</strong> trigger <code>AFTER</code> niveau table (sur toutes les tables modifiant la règle) avec <code>SELECT * INTO</code> + gestion de <code>NO_DATA_FOUND</code> (OK) et <code>TOO_MANY_ROWS</code> (Erreur).</li>

@@ -42,10 +42,10 @@
   <!-- 1. TRANSACTIONS -->
   <section class="loi-card">
     <h2>1. Les transactions</h2>
-    <p>Le maintien de l'intégrité oblige souvent à grouper plusieurs instructions élémentaires (par exemple : créer un service puis y affecter son chef). Une <span class="terme" data-def="transaction" tabindex="0">transaction</span> est une suite minimale d'opérations qui, partant d'un état cohérent, aboutit à un nouvel état cohérent — même si les données passent temporairement par un état incohérent en cours de route.</p>
+    <p>Le maintien de l'intégrité oblige souvent à grouper plusieurs instructions élémentaires (par exemple : créer un service puis y affecter son chef). Une <span class="terme" data-def="transaction" tabindex="0">transaction</span> est une suite minimale d'opérations qui, partant d'un état cohérent, aboutit à un nouvel état cohérent, même si les données passent temporairement par un état incohérent en cours de route.</p>
 
     <ul>
-      <li><strong>Règle du « tout ou rien » :</strong> dès qu'une transaction se termine, une nouvelle démarre automatiquement.</li>
+      <li><strong>Tout ou rien :</strong> la transaction est validée en entier ou annulée en entier. Dès qu'elle se termine, une nouvelle démarre automatiquement.</li>
       <li><code>COMMIT;</code> : confirme et rend définitives toutes les modifications de la transaction (les contraintes <code>DEFERRED</code> sont vérifiées à cet instant).</li>
       <li><code>ROLLBACK;</code> : annule toutes les modifications effectuées depuis le début de la transaction et restaure l'état initial.</li>
     </ul>
@@ -61,7 +61,7 @@ COMMIT;
   <!-- 2. ARCHITECTURE EN COUCHES -->
   <section class="loi-card">
     <h2>2. Architecture en couches (3 tiers)</h2>
-    <p>Pour séparer les responsabilités et partager les accès aux données, une application s'organise en trois couches de type client/serveur où chaque couche rend des services à la couche supérieure :</p>
+    <p>Une application s'organise en trois couches client/serveur. Chaque couche rend des services à celle du dessus, ce qui sépare les responsabilités et permet de partager l'accès aux données :</p>
 
     <ol class="etapes">
       <li><strong>Présentation</strong><small>Interface utilisateur (console, web, mobile)</small></li>
@@ -77,7 +77,7 @@ COMMIT;
   <!-- 3. LE LANGAGE PL/SQL -->
   <section class="loi-card">
     <h2>3. Le langage PL/SQL</h2>
-    <p><span class="terme" data-def="plsql" tabindex="0">PL/SQL</span> est le langage procédural d'Oracle dans lequel SQL est nativement intégré. Tout programme suit une structure en bloc :</p>
+    <p><span class="terme" data-def="plsql" tabindex="0">PL/SQL</span> est le langage procédural d'Oracle, avec SQL intégré directement dedans. Un programme PL/SQL est toujours découpé en blocs :</p>
 
 <pre data-lang="sql"><code>[DECLARE
   -- déclarations de variables, types, curseurs et exceptions
@@ -89,7 +89,7 @@ BEGIN
 ]
 END;</code></pre>
 
-    <h3>Déclarations essentielles</h3>
+    <h3>Les déclarations à connaître</h3>
     <ul>
       <li><strong>Variables scalaires et types ancrés :</strong> <code>nom VARCHAR2(80) := 'Dupont';</code>, <code>sal employe.salaire%TYPE;</code> (reprend automatiquement le type exact de la colonne).</li>
       <li><strong>Enregistrements :</strong> <code>emp_rec employe%ROWTYPE;</code> (représente une ligne complète de la table) ou <code>TYPE t_rec IS RECORD (...);</code>.</li>
@@ -100,8 +100,8 @@ END;</code></pre>
     <h3>Curseurs et <code>REF CURSOR</code></h3>
     <p>SQL manipule des ensembles, alors qu'un langage algorithmique parcourt des lignes séquentiellement. Un <span class="terme" data-def="curseur" tabindex="0">curseur</span> fait ce pont :</p>
     <ul>
-      <li><strong>Curseur explicite statique :</strong> <code>CURSOR c_sal IS SELECT * FROM employe WHERE salaire &lt; 6000;</code> — parcouru avec <code>OPEN / FETCH / EXIT WHEN c_sal%NOTFOUND / CLOSE</code> ou directement avec une boucle <code>FOR emp IN c_sal LOOP ... END LOOP;</code>.</li>
-      <li><strong>Curseur dynamique (<code>REF CURSOR</code>) :</strong> <code>TYPE cur_empl IS REF CURSOR;</code> — ouvert avec <code>OPEN liste FOR SELECT ...;</code> pour renvoyer le résultat d'un <code>SELECT</code> à un programme appelant (ex. JDBC en Kotlin).</li>
+      <li><strong>Curseur explicite statique :</strong> <code>CURSOR c_sal IS SELECT * FROM employe WHERE salaire &lt; 6000;</code>, qu'on parcourt avec <code>OPEN / FETCH / EXIT WHEN c_sal%NOTFOUND / CLOSE</code> ou directement avec une boucle <code>FOR emp IN c_sal LOOP ... END LOOP;</code>.</li>
+      <li><strong>Curseur dynamique (<code>REF CURSOR</code>) :</strong> <code>TYPE cur_empl IS REF CURSOR;</code>, qu'on ouvre avec <code>OPEN liste FOR SELECT ...;</code> pour renvoyer le résultat d'un <code>SELECT</code> à un programme appelant (ex. JDBC en Kotlin).</li>
     </ul>
 
     <h3>Affectations et attributs implicites <code>SQL%...</code></h3>
@@ -144,16 +144,16 @@ END IF;</code></pre>
           <tr><td><code>-02292</code></td><td>Violation de clé étrangère à la suppression (<em>child record found</em>)</td></tr>
           <tr><td><code>-02091</code></td><td>Échec du <code>COMMIT</code> suite à une contrainte <code>DEFERRED</code> violée</td></tr>
           <tr><td><code>-00060</code></td><td>Interblocage (<em>deadlock detected</em>) en concurrence</td></tr>
-          <tr><td><code>-20000</code> à <code>-20999</code></td><td>Erreurs applicatives levées par vos triggers ou procédures</td></tr>
+          <tr><td><code>-20000</code> à <code>-20999</code></td><td>Erreurs applicatives levées par tes triggers ou procédures</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="piege">
-      <p><strong>Deux règles d'or dans le bloc <code>EXCEPTION</code> :</strong></p>
+      <p><strong>Deux règles dans le bloc <code>EXCEPTION</code> :</strong></p>
       <ol>
-        <li><strong>Toujours faire <code>ROLLBACK</code> avant <code>RAISE_APPLICATION_ERROR</code> :</strong> car <code>RAISE_APPLICATION_ERROR</code> termine immédiatement le sous-programme et renvoie l'exception à l'appelant.</li>
-        <li><strong>Ne pas faire <code>ROLLBACK</code> avant de tester <code>SQLCODE</code> :</strong> exécute le <code>ROLLBACK</code> à l'intérieur de chaque branche <code>IF SQLCODE = ... THEN ROLLBACK; ...</code> pour éviter que le rollback n'efface le contexte d'erreur avant le diagnostic.</li>
+        <li><strong>Toujours faire <code>ROLLBACK</code> avant <code>RAISE_APPLICATION_ERROR</code> :</strong> <code>RAISE_APPLICATION_ERROR</code> termine tout de suite le sous-programme et renvoie l'exception à l'appelant.</li>
+        <li><strong>Ne pas faire <code>ROLLBACK</code> avant de tester <code>SQLCODE</code> :</strong> fais le <code>ROLLBACK</code> dans chaque branche <code>IF SQLCODE = ... THEN ROLLBACK; ...</code>, sinon il efface le contexte d'erreur avant le diagnostic.</li>
       </ol>
     </div>
 

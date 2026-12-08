@@ -62,7 +62,7 @@
     </div>
 
     <div class="piege">
-      <p><strong>Piège classique corrigé :</strong> ne mets jamais <code>ROLLBACK;</code> au tout début de <code>WHEN OTHERS THEN</code> avant de tester <code>IF SQLCODE = ...</code> : place le <code>ROLLBACK;</code> à l'intérieur de chaque branche (comme vu en CM2), puis appelle <code>RAISE_APPLICATION_ERROR</code>.</p>
+      <p><strong>Piège classique :</strong> ne mets jamais <code>ROLLBACK;</code> au tout début de <code>WHEN OTHERS THEN</code> avant de tester <code>IF SQLCODE = ...</code> : place le <code>ROLLBACK;</code> à l'intérieur de chaque branche (comme vu en CM2), puis appelle <code>RAISE_APPLICATION_ERROR</code>.</p>
     </div>
 
 <pre data-lang="sql"><code>-- Jeux d'essais Exercice 1
@@ -79,7 +79,7 @@ CALL MAJ.CREER_EMPLOYE(69, 'Michel', 35, 1, 1700);                   -- Succès<
   <!-- 2. EXERCICE 2 : PACKAGE MAJ COMPLET -->
   <section class="loi-card">
     <h2>2. Exercice 2 : Package <code>MAJ</code> complet (les 6 procédures)</h2>
-    <p>L'énoncé demande 7 procédures au total dans <code>MAJ</code> (<code>creer_employe</code> + 6 opérations). La spécification et le corps ci-dessous couvrent <strong>l'intégralité des opérations</strong> (<code>modifier_hebdo</code>, <code>modifier_salaire</code>, <code>creer_projet</code>, <code>modifier_duree</code>, <code>creer_travail</code>, <code>creer_service</code>).</p>
+    <p>L'énoncé demande 7 procédures au total dans <code>MAJ</code> (<code>creer_employe</code> + 6 opérations). La spécification et le corps ci-dessous couvrent <strong>toutes les opérations</strong> (<code>modifier_hebdo</code>, <code>modifier_salaire</code>, <code>creer_projet</code>, <code>modifier_duree</code>, <code>creer_travail</code>, <code>creer_service</code>).</p>
 
     <h3>Spécification du package <code>MAJ</code></h3>
 <pre data-lang="sql"><code>CREATE OR REPLACE PACKAGE maj IS
@@ -418,7 +418,7 @@ PRINT :li</code></pre>
     <h2>Synthèse</h2>
     <div class="a-retenir">
       <ul>
-        <li>Compiler toujours la spécification du package <strong>avant</strong> son <code>BODY</code>, avec le même nombre de procédures et les mêmes signatures exactes.</li>
+        <li>Toujours compiler la spécification du package <strong>avant</strong> son <code>BODY</code>, avec le même nombre de procédures et les mêmes signatures exactes.</li>
         <li>Dans <code>MAJ</code> : <code>READ WRITE</code>, interception des erreurs Oracle/triggers et <code>ROLLBACK</code> dans chaque branche avant <code>RAISE_APPLICATION_ERROR</code>.</li>
         <li>Dans <code>LECTURE</code> : <code>READ ONLY</code>, <code>OPEN curseur FOR SELECT ...</code> et <code>LEFT JOIN</code> + <code>NVL</code> pour ne pas perdre les employés sans projet.</li>
       </ul>

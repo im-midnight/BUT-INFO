@@ -42,9 +42,9 @@
   <!-- 1. ARCHITECTURE JDBC -->
   <section class="loi-card">
     <h2>1. Principe et architecture de JDBC</h2>
-    <p><span class="terme" data-def="jdbc" tabindex="0">JDBC</span> (<em>Java DataBase Connectivity</em>, package <code>java.sql</code>) fournit une API standard permettant à un programme Java ou Kotlin de dialoguer avec n'importe quel SGBDR sans réécrire le code métier lorsque la base change.</p>
+    <p><span class="terme" data-def="jdbc" tabindex="0">JDBC</span> (<em>Java DataBase Connectivity</em>, package <code>java.sql</code>) est une API standard qui permet à un programme Java ou Kotlin de parler à n'importe quel SGBDR. Si la base change, le code métier reste le même.</p>
 
-    <p>L'architecture repose sur deux niveaux :</p>
+    <p>JDBC fonctionne sur deux niveaux :</p>
     <ul>
       <li><strong>L'API JDBC :</strong> les 8 interfaces standard utilisées par le développeur (<code>Driver</code>, <code>Connection</code>, <code>Statement</code>, <code>PreparedStatement</code>, <code>CallableStatement</code>, <code>ResultSet</code>, <code>DatabaseMetaData</code>, <code>ResultSetMetaData</code>).</li>
       <li><strong>Le pilote (<em>driver</em>) :</strong> bibliothèque propre au SGBD (pour Oracle à l'IUT : <code>ojdbc8.jar</code> et <code>orai18n.jar</code>) qui traduit les appels JDBC vers le protocole natif du serveur Oracle.</li>
@@ -92,7 +92,7 @@ class SessionOracle(username: String, password: String) {
 }</code></pre>
 
     <div class="astuce">
-      <p>Quand une contrainte ou un trigger Oracle échoue, JDBC lève une <code>SQLException</code> dont <code>errorCode</code> contient le numéro Oracle (ex. <code>1</code> pour PK, <code>2291</code> pour FK, <code>20001..20999</code> pour vos triggers et procédures <code>RAISE_APPLICATION_ERROR</code>).</p>
+      <p>Quand une contrainte ou un trigger Oracle échoue, JDBC lève une <code>SQLException</code> dont <code>errorCode</code> contient le numéro Oracle (ex. <code>1</code> pour PK, <code>2291</code> pour FK, <code>20001..20999</code> pour tes triggers et procédures <code>RAISE_APPLICATION_ERROR</code>).</p>
     </div>
   </section>
 
@@ -204,7 +204,7 @@ stmt.close()</code></pre>
     </ul>
 
     <div class="a-retenir">
-      <p>Grâce au pattern DAO, la couche application manipule uniquement des objets Kotlin (<code>Projet</code>, <code>Employe</code>) sans jamais écrire de SQL, ce qui facilite la maintenance, l'optimisation des requêtes et même le changement de stratégie (<code>Statement</code> → <code>PreparedStatement</code> → <code>CallableStatement</code>).</p>
+      <p>Avec le pattern DAO, la couche application ne manipule que des objets Kotlin (<code>Projet</code>, <code>Employe</code>) et n'écrit jamais de SQL. On peut donc maintenir et optimiser les requêtes, ou même changer de stratégie (<code>Statement</code> → <code>PreparedStatement</code> → <code>CallableStatement</code>).</p>
     </div>
   </section>
 

@@ -53,7 +53,7 @@ data class Travail(val nuempl: Int, val nuproj: Int, var duree: Int)
 data class Concerne(val nuserv: Int, val nuproj: Int)</code></pre>
 
     <div class="astuce">
-      <p><strong>Précaution clé pour <code>Service</code> :</strong> si en TD1 la table a été créée en minuscules entre guillemets (<code>CREATE TABLE "service"</code>), il faut adapter le nom dans le dictionnaire Oracle. En revanche, si elle a été créée normalement (<code>CREATE TABLE service</code>), son nom dans le dictionnaire est <code>SERVICE</code> (= <code>tableName.uppercase()</code>), ce qui rend le code uniforme pour les 5 classes !</p>
+      <p><strong>Précaution pour <code>Service</code> :</strong> si en TD1 la table a été créée en minuscules entre guillemets (<code>CREATE TABLE "service"</code>), il faut adapter le nom dans le dictionnaire Oracle. En revanche, si elle a été créée normalement (<code>CREATE TABLE service</code>), son nom dans le dictionnaire est <code>SERVICE</code> (= <code>tableName.uppercase()</code>), et le même code marche pour les 5 classes.</p>
     </div>
   </section>
 

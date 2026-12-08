@@ -42,7 +42,7 @@
   <!-- 1. OBJECTIF D'UN DAO GÉNÉRIQUE -->
   <section class="loi-card">
     <h2>1. Pourquoi un DAO générique ?</h2>
-    <p>Dans une application à 5 tables (<code>Employe</code>, <code>Service</code>, <code>Projet</code>, <code>Travail</code>, <code>Concerne</code>) — ou 50 tables en entreprise — écrire une classe DAO par table (<code>DAOProjet</code>, <code>DAOEmploye</code>, etc.) génère énormément de code répétitif.</p>
+    <p>Dans une application à 5 tables (<code>Employe</code>, <code>Service</code>, <code>Projet</code>, <code>Travail</code>, <code>Concerne</code>), ou 50 tables en entreprise, écrire une classe DAO par table (<code>DAOProjet</code>, <code>DAOEmploye</code>, etc.) produit beaucoup de code répétitif.</p>
     <p>Pour écrire un <strong>seul DAO générique</strong> (<code>DAOStatement</code> / <code>DAOPreparedStatement</code>) capable de faire du CRUD sur <code>obj: Any</code> ou <code>tableName: String</code> sans connaître la structure des tables à l'avance, il faut combiner deux mécanismes d'<span class="terme" data-def="introspection" tabindex="0">introspection</span> :</p>
     <ol>
       <li><strong>Côté SGBD (JDBC) :</strong> les <span class="terme" data-def="metadonnees" tabindex="0">métadonnées</span> (<code>ResultSetMetaData</code> et <code>DatabaseMetaData</code>) décrivent les colonnes, les types et les clés primaires de la base.</li>
@@ -96,7 +96,7 @@ while (rs.next()) {
 }</code></pre>
 
     <div class="piege">
-      <p><strong>Attention aux bornes en Kotlin :</strong> les indices JDBC commencent à <strong>1</strong> et vont jusqu'à <code>columnCount</code> inclus. Utilise bien <code>1..columnCount</code> (et jamais <code>1..&lt;columnCount</code> qui oublierait la dernière colonne !).</p>
+      <p><strong>Attention aux bornes en Kotlin :</strong> les indices JDBC commencent à <strong>1</strong> et vont jusqu'à <code>columnCount</code> inclus. Écris donc <code>1..columnCount</code>, et jamais <code>1..&lt;columnCount</code>, qui oublie la dernière colonne.</p>
     </div>
   </section>
 
@@ -119,7 +119,7 @@ while (rs.next()) {
 }</code></pre>
 
     <div class="a-retenir">
-      <p>Deux précautions indispensables sous Oracle :</p>
+      <p>Sous Oracle, deux précautions :</p>
       <ul>
         <li><strong>Toujours boucler avec <code>while (rsPk.next())</code> :</strong> un simple <code>rsPk.next()</code> ne récupère que la 1<sup>re</sup> colonne et casse les tables à clé composite (<code>TRAVAIL</code>, <code>CONCERNE</code>).</li>
         <li><strong>Respecter la casse dans le dictionnaire Oracle :</strong> par défaut Oracle stocke les noms de tables en MAJUSCULES (<code>tableName.uppercase()</code>), mais si la table a été créée entre guillemets en minuscules (<code>"service"</code>), <code>getPrimaryKeys</code> attend la casse exacte enregistrée dans le dictionnaire.</li>
@@ -149,7 +149,7 @@ val valeurs = fields.map { field -&gt;
   <!-- 5. CONSTRUCTION DYNAMIQUE : STATEMENT VS PREPAREDSTATEMENT -->
   <section class="loi-card">
     <h2>5. Générer <code>CREATE</code>, <code>UPDATE</code> et <code>DELETE</code> dynamiquement</h2>
-    <p>La comparaison entre <code>DAOStatement</code> et <code>DAOPreparedStatement</code> illustre pourquoi <code>PreparedStatement</code> est nettement préférable en production :</p>
+    <p>La comparaison entre <code>DAOStatement</code> et <code>DAOPreparedStatement</code> montre pourquoi on préfère <code>PreparedStatement</code> en production :</p>
 
     <div class="table-wrapper">
       <table>

@@ -354,7 +354,7 @@ class DAOMaj(private val ss: SessionOracle) {
 
     <h3><code>DAOLecture.kt</code> (lecture des <code>REF CURSOR</code>)</h3>
     <div class="piege">
-      <p><strong>Bug fréquent corrigé :</strong> lors de l'affichage d'une <code>List&lt;List&lt;Any?&gt;&gt;</code>, l'indice d'une liste Kotlin commence à <strong>0</strong> (<code>0 until row.size</code> ou <code>row.forEach</code>), contrairement aux colonnes JDBC qui commencent à <strong>1</strong> !</p>
+      <p><strong>Bug fréquent :</strong> lors de l'affichage d'une <code>List&lt;List&lt;Any?&gt;&gt;</code>, l'indice d'une liste Kotlin commence à <strong>0</strong> (<code>0 until row.size</code> ou <code>row.forEach</code>), alors que les colonnes JDBC commencent à <strong>1</strong>.</p>
     </div>
 
 <pre data-lang="java"><code>package DAO

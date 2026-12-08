@@ -14,7 +14,7 @@ const matieres = [
   },
   {
     id: "dev-efficace",
-    titre: "R302 - Algos corrects et efficaces (Dev. efficace)",
+    titre: "R302 - Algos corrects et efficaces",
     description: "Complexité, triplets de Hoare, invariants de boucle.",
     lien: "pages/algos_corrects_efficaces/cours.html",
     semestre: "S3",
@@ -70,7 +70,7 @@ const matieres = [
   },
   {
     id: "ia-generative",
-    titre: "R310 - IA générative",
+    titre: "R310 - Initiation à l'IA générative",
     description: "LLM, enjeux et éthique, ingénierie du prompt, anthropomorphisme, et une page de révision de l'éval.",
     lien: "pages/iaGenerative/indexIaGenerative.html",
     semestre: "S3",
@@ -222,7 +222,7 @@ const pages = [
   // R303
   {
     titre: "Analyse et diagrammes UML",
-    lien: "pages/analyse/cours-analyse-uml.html",
+    lien: "pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html",
     matiere: "analyse",
     type: "Cours",
     sections: [
@@ -238,7 +238,7 @@ const pages = [
   },
   {
     titre: "TD 1 : Trois diagrammes UML",
-    lien: "pages/analyse/td1-trois-diagrammes-uml.html",
+    lien: "pages/analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -252,7 +252,7 @@ const pages = [
   },
   {
     titre: "TD 2 : Modèles fonctionnels et dynamiques",
-    lien: "pages/analyse/td2-modeles-fonctionnels-et-dynamiques.html",
+    lien: "pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -263,7 +263,7 @@ const pages = [
   },
   {
     titre: "TD 3 : Diagrammes de classes",
-    lien: "pages/analyse/td3-diagrammes-de-classes.html",
+    lien: "pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -284,7 +284,7 @@ const pages = [
   },
   {
     titre: "TD 4 : Évolution du système de bibliothèque",
-    lien: "pages/analyse/td4-evolution-bibliotheque.html",
+    lien: "pages/analyse/Revision-cours-et-TD/TD4-Evolution-bibliotheque.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -300,7 +300,7 @@ const pages = [
   },
   {
     titre: "TD 5 : Diagrammes de classes complets",
-    lien: "pages/analyse/td5-diagrammes-de-classes-complets.html",
+    lien: "pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -337,11 +337,13 @@ const pages = [
   },
 
   // R305
+  { titre: "Cours", lien: "pages/progSysteme/cours.html", matiere: "prog-systeme", type: "Cours", sommaire: true },
   {
     titre: "Processus, threads et goroutines",
     lien: "pages/progSysteme/processus.html",
     matiere: "prog-systeme",
     type: "Cours",
+    parent: "pages/progSysteme/cours.html",
     sections: [
       "Séquentiel ou concurrent", "Concurrence ou parallélisme ?", "Le processus",
       "L'organisation des processus", "Les threads", "Les goroutines",
@@ -353,6 +355,7 @@ const pages = [
     lien: "pages/progSysteme/ordonnancement.html",
     matiere: "prog-systeme",
     type: "Cours",
+    parent: "pages/progSysteme/cours.html",
     sections: [
       "Le principe", "Les familles d'algorithmes", "Premier arrivé, premier servi (FCFS)",
       "Le plus court d'abord (SJF)", "Le plus court temps restant (SRT)", "Le tourniquet (Round Robin)",
@@ -364,6 +367,7 @@ const pages = [
     lien: "pages/progSysteme/concurrence.html",
     matiere: "prog-systeme",
     type: "Cours",
+    parent: "pages/progSysteme/cours.html",
     sections: [
       "Deux goroutines, deux variables", "Les entrelacements", "Section critique et exclusion mutuelle",
       "La famine", "Les sémaphores", "Les erreurs classiques avec les verrous",
@@ -702,6 +706,16 @@ const pages = [
       "Synthèse",
     ],
   },
+  {
+    titre: "Révision : triggers, procédures, Kotlin",
+    lien: "pages/sql/pratique.html",
+    matiere: "sql",
+    type: "TD",
+    sections: [
+      "a) Requêtes à trous", "b) Requêtes à écrire", "c) Triggers",
+      "d) Procédures et packages (DAO du TD 4)", "e) Kotlin : create, delete, update pour chaque DAO (9 exos)",
+    ],
+  },
 
   // R308
   {
@@ -999,11 +1013,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return label;
   }
 
-  filtresSemestre.append(creerPuce("semestre", "", "Tous", true));
-  semestres.forEach((s) => filtresSemestre.append(creerPuce("semestre", s, s, false)));
+  // Les puces sont déjà écrites dans index.html (pour que la page ne saute pas
+  // au chargement) : on les recrée seulement si elles ne correspondent plus aux données.
+  function remplir(fieldset, nom, valeurs) {
+    const attendu = ["", ...valeurs].join("|");
+    const present = [...fieldset.querySelectorAll("input")].map((i) => i.value).join("|");
+    if (present === attendu) return;
+    fieldset.querySelectorAll(".puce").forEach((p) => p.remove());
+    fieldset.append(creerPuce(nom, "", "Tous", true));
+    valeurs.forEach((v) => fieldset.append(creerPuce(nom, v, v, false)));
+  }
 
-  filtresType.append(creerPuce("type", "", "Tous", true));
-  ["Cours", "TD", "TP"].forEach((t) => filtresType.append(creerPuce("type", t, t, false)));
+  remplir(filtresSemestre, "semestre", semestres);
+  remplir(filtresType, "type", ["Cours", "TD", "TP"]);
 
   const filtreActif = (nom) => document.querySelector(`input[name="${nom}"]:checked`).value;
 

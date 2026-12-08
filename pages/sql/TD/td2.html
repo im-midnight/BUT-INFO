@@ -69,7 +69,7 @@
   <!-- 2. EXERCICE 1 : FOR EACH ROW -->
   <section class="loi-card">
     <h2>2. Exercice 1 : Triggers ligne (<code>:NEW</code> et <code>:OLD</code>)</h2>
-    <p><strong>A — Interdire la diminution du salaire ; B — Interdire l'augmentation de <code>hebdo</code> :</strong></p>
+    <p><strong>A : interdire la baisse du salaire. B : interdire l'augmentation de <code>hebdo</code>.</strong></p>
 
 <pre data-lang="sql"><code>-- A : Interdire la diminution du salaire
 CREATE OR REPLACE TRIGGER diminuer_salaire
@@ -105,7 +105,7 @@ ROLLBACK;</code></pre>
     <h2>3. Exercice 2 : Triggers d'opération induite (<code>NOT IN</code>)</h2>
     <p>Ces triggers niveau table suppriment les lignes filles orphelines grâce aux contraintes <code>INITIALLY DEFERRED</code> posées en TD1 (aucun autre patron n'est accepté).</p>
 
-    <h3>A — <code>supprimer_employe</code></h3>
+    <h3>A : <code>supprimer_employe</code></h3>
     <p>La suppression des lignes de <code>TRAVAIL</code> n'a lieu que si l'employé supprimé n'est ni chef de service, ni responsable de projet :</p>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER supprimer_employe
   AFTER DELETE ON employe
@@ -132,7 +132,7 @@ ROLLBACK;
 DELETE FROM employe WHERE nuempl = 41; -- Erreur (-20003 ou -02292 selon les FK)
 ROLLBACK;</code></pre>
 
-    <h3>B — <code>supprimer_projet</code></h3>
+    <h3>B : <code>supprimer_projet</code></h3>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER supprimer_projet
   AFTER DELETE ON projet
 BEGIN
@@ -160,7 +160,7 @@ ROLLBACK;</code></pre>
     <h2>4. Exercice 3 : Contraintes dynamiques (<code>SELECT ... INTO</code>)</h2>
     <p>Tous ces triggers utilisent exclusivement le modèle <code>AFTER</code> niveau table + <code>SELECT * INTO</code> recherchant les lignes en infraction.</p>
 
-    <h3>A — <code>SUM(duree) &le; hebdo</code> (2 triggers)</h3>
+    <h3>A : <code>SUM(duree) &le; hebdo</code> (2 triggers)</h3>
     <p>Trois opérations peuvent violer cette règle : un <code>INSERT</code> dans <code>travail</code>, un <code>UPDATE OF duree</code> dans <code>travail</code>, ou un <code>UPDATE OF hebdo</code> (à la baisse) dans <code>employe</code>. Il faut donc <strong>2 triggers</strong> (un sur <code>travail</code>, un sur <code>employe</code>).</p>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER ajout_modif_duree_travail
   AFTER INSERT OR UPDATE OF duree ON travail
@@ -198,7 +198,7 @@ UPDATE employe SET hebdo = 5 WHERE nuempl = 20;                    -- Erreur -20
 INSERT INTO travail (nuempl, nuproj, duree) VALUES (20, 100, 1);  -- Succès (si &lt;= hebdo)
 ROLLBACK;</code></pre>
 
-    <h3>B — Un employé est responsable d'au plus 3 projets</h3>
+    <h3>B : un employé est responsable d'au plus 3 projets</h3>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER trop_responsable_employe
   AFTER INSERT OR UPDATE OF resp ON projet
 DECLARE
@@ -219,7 +219,7 @@ UPDATE projet SET resp = 30 WHERE nuproj = 135; -- Erreur -20006 (4e projet)
 UPDATE projet SET resp = 20 WHERE nuproj = 160; -- Succès
 ROLLBACK;</code></pre>
 
-    <h3>C — Un service ne peut être concerné par plus de 3 projets</h3>
+    <h3>C : un service ne peut être concerné par plus de 3 projets</h3>
 <pre data-lang="sql"><code>CREATE OR REPLACE TRIGGER trop_projets_service
   AFTER INSERT OR UPDATE OF nuproj, nuserv ON concerne
 DECLARE
@@ -240,7 +240,7 @@ INSERT INTO concerne (nuserv, nuproj) VALUES (3, 160); -- Erreur -20007 (4e proj
 INSERT INTO concerne (nuserv, nuproj) VALUES (5, 492); -- Succès
 ROLLBACK;</code></pre>
 
-    <h3>D &amp; E — Le chef gagne plus que ses employés / les responsables de projet</h3>
+    <h3>D et E : le chef gagne plus que ses employés / les responsables de projet</h3>
 <pre data-lang="sql"><code>-- D1 &amp; D2 : Chef &gt; tous les employés de son service
 CREATE OR REPLACE TRIGGER chef_gagne_plus_empl_service
   AFTER INSERT OR UPDATE OF chef ON service
@@ -322,7 +322,7 @@ UPDATE projet SET resp = 52 WHERE nuproj = 370;      -- Erreur -20009
 ROLLBACK;
 ALTER TRIGGER chef_gagne_plus_empl_employe ENABLE;</code></pre>
 
-    <h3>F — Peut-on regrouper les deux derniers triggers (D et E) ?</h3>
+    <h3>F : peut-on regrouper les deux derniers triggers (D et E) ?</h3>
     <div class="a-retenir">
       <p><strong>Oui :</strong> la règle <strong>D</strong> porte sur <em>tous</em> les employés du service, ce qui inclut de fait les responsables de projets affectés à ce service (<strong>E &sub; D</strong>). Les triggers de la question <strong>D</strong> suffisent donc à eux seuls et l'on peut supprimer ceux de la question <strong>E</strong> (sauf si l'on souhaite comparer avec des responsables appartenant à d'autres services).</p>
     </div>
