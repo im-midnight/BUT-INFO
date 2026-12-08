@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # R309 Cryptographie et sécurité : le code des TP dans un seul fichier
-# (exercices 1, 4, 5, 6, 8 et 9). Lancer : python3 r309_tp.py
+# (exercices 1 à 9). Lancer : python3 r309_tp.py
 import math
 import random
 import hashlib as hash
@@ -58,6 +58,46 @@ def comparaison(n: int):
     print(f"Proportion observe : {proportionObserve:.4f}")
     print(f"Proportion theorique : {proportionTheo:.4f}")
     print("-" * 50)
+
+
+# =====================================================================
+# EXERCICE 2 : EUCLIDE ET BÉZOUT
+# ---------------------------------------------------------------------
+# euclide_etendu(a, b) renvoie (pgcd, u, v) avec a*u + b*v = pgcd
+# Si pgcd(a, b) = 1, alors b est inversible modulo a et son inverse est v % a.
+# =====================================================================
+def euclide_etendu(a: int, b: int):
+    r0, r1 = a, b
+    u0, u1 = 1, 0
+    v0, v1 = 0, 1
+    while r1 != 0:
+        q = r0 // r1
+        r0, r1 = r1, r0 - q * r1
+        u0, u1 = u1, u0 - q * u1
+        v0, v1 = v1, v0 - q * v1
+    return r0, u0, v0
+
+
+# =====================================================================
+# EXERCICE 3 : CONGRUENCES (exercice sur papier, vérifié en Python)
+# ---------------------------------------------------------------------
+# 3.1 : 7^n + 1 modulo 8 vaut 0 si n est impair, 2 si n est pair
+#       (les puissances de 7 modulo 8 alternent : 7, 1, 7, 1...)
+# 3.2 : 100 = 9 [13] et les puissances de 9 modulo 13 font le cycle 9, 3, 1
+#       1000 = 3*333 + 1 donc 100^1000 = 9^1000 = 9 [13]
+# =====================================================================
+def reste_7n_plus_1(n):
+    return (pow(7, n, 8) + 1) % 8
+
+def cycle_puissances(a, m):
+    """Puissances successives de a modulo m jusqu'au retour à 1"""
+    res = []
+    x = a % m
+    while True:
+        res.append(x)
+        if x == 1:
+            return res
+        x = (x * a) % m
 
 
 # =====================================================================
@@ -279,6 +319,51 @@ def signature_bernard():
 
 
 # =====================================================================
+# EXERCICE 7 : CODE DE HAMMING SUR PAPIER (vérifié en Python)
+# ---------------------------------------------------------------------
+# Positions numérotées à partir de 1, bits de parité aux puissances de 2.
+# k = plus petit entier tel que 2^k >= m + k + 1.
+# Syndrome = somme (modulo 2, donc XOR) des positions des bits à 1.
+# Syndrome 0 : pas d'erreur. Sinon : position du bit faux.
+# =====================================================================
+def coder_hamming(message):
+    m = len(message)
+    k = 0
+    while 2 ** k < m + k + 1:
+        k += 1
+    n = m + k
+    mot = [0] * (n + 1)                    # mot[1..n], la case 0 ne sert pas
+    bits = iter(message)
+    for pos in range(1, n + 1):
+        if pos & (pos - 1) != 0:           # pas une puissance de 2 : bit du message
+            mot[pos] = int(next(bits))
+    s = 0
+    for pos in range(1, n + 1):
+        if mot[pos] == 1:
+            s ^= pos
+    p = 1
+    while p <= n:                          # bit de parité en position p
+        mot[p] = 1 if s & p else 0
+        p *= 2
+    return "".join(str(b) for b in mot[1:])
+
+def syndrome(recu):
+    s = 0
+    for pos, bit in enumerate(recu, start=1):
+        if bit == "1":
+            s ^= pos
+    return s
+
+def corriger(recu):
+    s = syndrome(recu)
+    if s == 0:
+        return recu
+    bits = list(recu)
+    bits[s - 1] = "1" if bits[s - 1] == "0" else "0"
+    return "".join(bits)
+
+
+# =====================================================================
 # EXERCICE 8 : CODE DE HAMMING
 # ---------------------------------------------------------------------
 # convert_binaire : bit de poids faible en premier (14 -> [0,1,1,1])
@@ -392,6 +477,15 @@ if __name__ == "__main__":
         print(f"{n} est premier ? : {est_premier(n)}")
     comparaison(10 ** 6)                   # crible sur 10^14 = impossible en mémoire
 
+    print("\n===== Ex 2")
+    d, u, v = euclide_etendu(3315, 154)
+    print(f"PGCD = {d}, u = {u}, v = {v}")              # PGCD = 1, u = -19, v = 409
+    print("inverse de 154 modulo 3315 :", v % 3315)     # 409
+
+    print("\n===== Ex 3")
+    print([reste_7n_plus_1(n) for n in range(1, 9)])    # 0 si n impair, 2 si n pair
+    print(cycle_puissances(100, 13), pow(100, 1000, 13))  # [9, 3, 1] puis 9
+
     print("\n===== Ex 4")
     assert dechiff_affine(chiff_affine("ABCD", 2, 1), 2, 1) == "ABCD"
     c = chiff_affine("BONJOUR", 7, 12)
@@ -408,6 +502,10 @@ if __name__ == "__main__":
     print("(n,e,d) :", (n, e, d))
     print(decryption(n, d, encryption(n, e, 123456789012345)))
     signature_bernard()
+
+    print("\n===== Ex 7")
+    print(coder_hamming("0110110010"))                  # 10011101110010
+    print(syndrome("1011001000"), corriger("1011001000"))  # 1 0011001000
 
     print("\n===== Ex 8")
     print(convert_binaire(14), complet_convert_binaire(14, 6), det_nb_bit_parite(4))

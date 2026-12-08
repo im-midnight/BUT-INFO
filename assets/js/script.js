@@ -779,11 +779,6 @@ const pages = [
     lien: "pages/r309-crypto/a-connaitre.html",
     matiere: "crypto",
     type: "TP",
-    sections: [
-      "Les imports", "Exercice 1 : nombres premiers", "Exercice 4 : chiffrement affine dans ℤ/31ℤ",
-      "Exercice 5 : générateur et logarithme discret", "Exercice 6 : RSA et signature",
-      "Exercice 8 : code de Hamming", "Exercice 9 : permutations (DES)", "Les tests",
-    ],
   },
   { titre: "TP", lien: "pages/r309-crypto/tp.html", matiere: "crypto", type: "TP", sommaire: true },
   {
