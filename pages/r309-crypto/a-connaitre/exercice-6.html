@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 6 : RSA et signature (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 6 de R309 (RSA et signature) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-6.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 6 : RSA et signature (R309)">
+  <meta property="og:description" content="Exercice 6 de R309 (RSA et signature) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-6.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 6 : RSA et signature", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-6.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 6 : RSA et signature</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>Clés : p et q premiers distincts, n = p·q, φ = (p − 1)(q − 1), e premier avec φ, d = e⁻¹ [φ] calculé avec Euclide étendu.</li>
+          <li>Clé publique (n, e), clé privée d. Chiffrer : c = m<sup>e</sup> [n]. Déchiffrer : m = c<sup>d</sup> [n].</li>
+          <li>Le message doit être plus petit que n : on le découpe en paquets de 4 chiffres. Ça marche parce que p et q valent au moins 101, donc n &gt; 10 000.</li>
+          <li>Signature : Bernard chiffre le hash SHA-256 du message avec sa clé privée d. Alice le déchiffre avec la clé publique e et compare au hash qu'elle calcule.</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li>Dans <code>chercher_premier_avec</code>, la recherche vers le bas doit s'arrêter à 1 (<code>x - i &gt;= 1</code>), pas à n.</li>
+          <li>Les bornes de p et q sont le 26<sup>e</sup> premier (101) et le 1000<sup>e</sup>, pas le 10 000<sup>e</sup>.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 6 : RSA   (ex6/rsa_math.py + rsa_cles.py + rsa_encrypt.py + main.py)
+# ---------------------------------------------------------------------
+# Clés : p, q premiers distincts entre le 26e (101) et le 1000e premier
+#        n = p*q, phi = (p-1)(q-1), e premier avec phi, d = e^-1 [phi]
+# Chiffrer : c = m^e [n]   Déchiffrer : m = c^d [n]
+# Grand nombre : découpé en paquets de 4 chiffres.
+# Signature : Bernard chiffre le hash avec sa clé privée d,
+#             Alice déchiffre avec la clé publique e et compare au hash.
+# =====================================================================
+
+# ---- rsa_math.py ----
+def n_premier(n):
+    &quot;&quot;&quot;Renvoie le n-ième nombre premier&quot;&quot;&quot;
+    i = 2
+    nbr = 0
+    while nbr &lt; n:
+        if est_premier(i):
+            nbr += 1
+        i += 1
+    return i - 1
+
+def chercher_premier(mini: int, maxi: int) -&gt; int:
+    &quot;&quot;&quot;Nombre premier au hasard entre mini et maxi&quot;&quot;&quot;
+    n = randint(mini, maxi)
+    if est_premier(n):
+        return n
+    i = 1
+    while n - i &gt;= mini or n + i &lt;= maxi:
+        if n + i &lt;= maxi and est_premier(n + i):
+            return n + i
+        if n - i &gt;= mini and est_premier(n - i):
+            return n - i
+        i += 1
+    return 0
+
+def sont_premiers(a: int, b: int) -&gt; bool:
+    &quot;&quot;&quot;True si pgcd(a, b) = 1 (Euclide)&quot;&quot;&quot;
+    while b != 0:
+        a, b = b, a % b
+    return a == 1
+
+def chercher_premier_avec(n: int, maxi: int) -&gt; int:
+    &quot;&quot;&quot;Nombre au hasard &lt;= maxi premier avec n&quot;&quot;&quot;
+    x = randint(1, maxi)
+    if sont_premiers(x, n):
+        return x
+    i = 1
+    while x - i &gt;= 1 or x + i &lt;= maxi:     # corrigé : &quot;x - i &gt;= n&quot; bloquait la recherche vers le bas
+        if x + i &lt;= maxi and sont_premiers(x + i, n):
+            return x + i
+        if x - i &gt;= 1 and sont_premiers(x - i, n):
+            return x - i
+        i += 1
+    return 0
+
+def inverse_mod_euclide(a: int, b: int):
+    &quot;&quot;&quot;Inverse de a modulo b avec Euclide étendu&quot;&quot;&quot;
+    r0, r1 = a, b
+    u0, u1 = 1, 0
+    v0, v1 = 0, 1
+    while r1 != 0:
+        q = r0 // r1
+        r0, r1 = r1, r0 - q * r1
+        u0, u1 = u1, u0 - q * u1
+        v0, v1 = v1, v0 - q * v1
+    if r0 == 1:
+        return u0 % b
+    return None
+
+# ---- rsa_cles.py ----
+def key_creation() -&gt; tuple:
+    mini = n_premier(26)                   # 101
+    maxi = n_premier(1000)                 # l&#x27;énoncé dit bien le 1000e premier (pas 10000)
+    p = chercher_premier(mini, maxi)
+    q = chercher_premier(mini, maxi)
+    while q == p:
+        q = chercher_premier(mini, maxi)
+    n = p * q
+    phi = (p - 1) * (q - 1)
+    e = chercher_premier_avec(phi, phi)
+    while e &lt;= 1:
+        e = chercher_premier_avec(phi, phi)
+    d = inverse_mod_euclide(e, phi)
+    return (n, e, d)
+
+# ---- rsa_encrypt.py ----
+def encryption_int(n, e, m) -&gt; int:
+    return pow(m, e, n)
+
+def decryption_int(n, d, c) -&gt; int:
+    return pow(c, d, n)
+
+def encryption(n, e, msg) -&gt; list:
+    res = []
+    s = str(msg)
+    while len(s) % 4 != 0:                 # on complète à gauche pour avoir des paquets de 4
+        s = &quot;0&quot; + s
+    for i in range(0, len(s), 4):
+        bloc = int(s[i:i + 4])
+        res.append(encryption_int(n, e, bloc))
+    return res
+
+def decryption(n, d, msg) -&gt; int:
+    res = 0
+    for c in msg:
+        res = res * 10000 + decryption_int(n, d, c)
+    return res
+
+# ---- main.py ----
+def signature_bernard():
+    n, e, d = key_creation()               # clés de Bernard
+    message = &quot;Je déclare etre bien l&#x27;auteur de ce texte par lequel je te déclare ma flamme. Bien romantiquement. Bernard&quot;
+    message_utf8 = message.encode()
+    message_hash = hash.sha256(message_utf8).hexdigest()
+    number_message_hash = int(message_hash, 16)
+
+    crypt = encryption(n, d, number_message_hash)   # Bernard signe avec sa clé privée
+
+    hash_decrypte = decryption(n, e, crypt)         # Alice vérifie avec la clé publique
+    hash_alice = int(hash.sha256(message.encode()).hexdigest(), 16)
+    print(&quot;signature bonne :&quot;, hash_decrypte == hash_alice)</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>n, e, d = key_creation()
+print(&quot;(n,e,d) :&quot;, (n, e, d))
+print(decryption(n, d, encryption(n, e, 123456789012345)))
+signature_bernard()</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex6.html">exercice 6 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex6" data-fichier="exercice6.py" data-suivant="exercice-7.html">
+    <div class="consigne">
+      <p>Les clés sont fixées pour l'exercice (p = 101, q = 113, e = 3). Écris <code>inverse_mod_euclide(a, b)</code>, puis le chiffrement d'un entier, et enfin <code>encryption</code> / <code>decryption</code> qui travaillent par paquets de 4 chiffres.</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+def inverse_mod_euclide(a, b):
+    """Inverse de a modulo b avec Euclide étendu, None s'il n'existe pas."""
+    # à compléter
+    pass
+
+
+def encryption_int(n, e, m):
+    """Chiffre l'entier m : m**e modulo n."""
+    # à compléter
+    pass
+
+
+def decryption_int(n, d, c):
+    """Déchiffre l'entier c : c**d modulo n."""
+    # à compléter
+    pass
+
+
+def encryption(n, e, msg):
+    """Découpe msg en paquets de 4 chiffres et chiffre chaque paquet (renvoie une liste)."""
+    # à compléter
+    pass
+
+
+def decryption(n, d, msg):
+    """Déchiffre chaque paquet et recolle les morceaux en un seul entier."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+# Clés fixées pour s'entraîner
+p, q = 101, 113
+n = p * q
+phi = (p - 1) * (q - 1)
+e = 3
+d = inverse_mod_euclide(e, phi)
+print("n =", n, " d =", d)                          # n = 11413  d = 7467
+print(decryption(n, d, encryption(n, e, 123456789012345)))  # 123456789012345
+</script>
+    <script type="text/x-python" class="tests">
+egal("inverse_mod_euclide(3, 11200) vaut 7467", lambda: inverse_mod_euclide(3, 11200), 7467)
+egal("inverse_mod_euclide(17, 3120) vaut 2753", lambda: inverse_mod_euclide(17, 3120), 2753)
+egal("inverse_mod_euclide(4, 8) vaut None (pas inversible)", lambda: inverse_mod_euclide(4, 8), None)
+egal("encryption_int(11413, 3, 42) vaut 42³ mod 11413", lambda: encryption_int(11413, 3, 42), pow(42, 3, 11413))
+egal("decryption_int retrouve 42", lambda: decryption_int(11413, 7467, encryption_int(11413, 3, 42)), 42)
+egal("encryption(…, 123456789012345) donne 4 paquets", lambda: len(encryption(11413, 3, 123456789012345)), 4)
+egal("aller-retour sur 123456789012345", lambda: decryption(11413, 7467, encryption(11413, 3, 123456789012345)), 123456789012345)
+egal("aller-retour sur 20261208", lambda: decryption(11413, 7467, encryption(11413, 3, 20261208)), 20261208)
+</script>
+    <script type="text/x-python" class="solution">
+def inverse_mod_euclide(a: int, b: int):
+    """Inverse de a modulo b avec Euclide étendu"""
+    r0, r1 = a, b
+    u0, u1 = 1, 0
+    v0, v1 = 0, 1
+    while r1 != 0:
+        q = r0 // r1
+        r0, r1 = r1, r0 - q * r1
+        u0, u1 = u1, u0 - q * u1
+        v0, v1 = v1, v0 - q * v1
+    if r0 == 1:
+        return u0 % b
+    return None
+
+
+def encryption_int(n, e, m) -> int:
+    return pow(m, e, n)
+
+
+def decryption_int(n, d, c) -> int:
+    return pow(c, d, n)
+
+
+def encryption(n, e, msg) -> list:
+    res = []
+    s = str(msg)
+    while len(s) % 4 != 0:                 # on complète à gauche pour avoir des paquets de 4
+        s = "0" + s
+    for i in range(0, len(s), 4):
+        bloc = int(s[i:i + 4])
+        res.append(encryption_int(n, e, bloc))
+    return res
+
+
+def decryption(n, d, msg) -> int:
+    res = 0
+    for c in msg:
+        res = res * 10000 + decryption_int(n, d, c)
+    return res
+
+
+# Tes essais :
+# Clés fixées pour s'entraîner
+p, q = 101, 113
+n = p * q
+phi = (p - 1) * (q - 1)
+e = 3
+d = inverse_mod_euclide(e, phi)
+print("n =", n, " d =", d)                          # n = 11413  d = 7467
+print(decryption(n, d, encryption(n, e, 123456789012345)))  # 123456789012345
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p><code>inverse_mod_euclide</code>, c'est l'Euclide étendu de l'exercice 2 : si le pgcd vaut 1, renvoie <code>u0 % b</code>, sinon <code>None</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p>Chiffrer un entier : <code>pow(m, e, n)</code>. Déchiffrer : <code>pow(c, d, n)</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p><code>encryption</code> : transforme msg en chaîne, ajoute des <code>"0"</code> à gauche jusqu'à une longueur multiple de 4, puis chiffre <code>int(s[i:i + 4])</code> pour i = 0, 4, 8…</p>
+    </details>
+    <details>
+      <summary>Indice 4</summary>
+      <p><code>decryption</code> : pars de <code>res = 0</code> et, pour chaque paquet dans l'ordre, fais <code>res = res * 10000 + paquet_déchiffré</code>.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

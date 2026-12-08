@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 4 : chiffrement affine dans ℤ/31ℤ (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 4 de R309 (chiffrement affine dans ℤ/31ℤ) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 4 : chiffrement affine dans ℤ/31ℤ (R309)">
+  <meta property="og:description" content="Exercice 4 de R309 (chiffrement affine dans ℤ/31ℤ) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-4.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 4 : chiffrement affine dans ℤ/31ℤ", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-4.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 4 : chiffrement affine dans ℤ/31ℤ</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>Chiffrer : y = a·x + b [31]. Déchiffrer : x = a⁻¹·(y − b) [31].</li>
+          <li>Il faut que a soit inversible modulo 31. Comme 31 est premier, tout a de 1 à 30 convient.</li>
+          <li>L'inverse de a se trouve ici en testant tous les i jusqu'à avoir a·i ≡ 1 [31].</li>
+          <li>Les caractères absents du dictionnaire sont ignorés. Exemple : « BONJOUR » avec a = 7 et b = 12 donne « ZXQTXDN ».</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li>Pour déchiffrer, il faut l'inverse de a, pas une division : <code>(y - b) / a</code> donne un nombre à virgule, faux en arithmétique modulaire.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 4 : CHIFFREMENT AFFINE DANS Z/31Z
+# ---------------------------------------------------------------------
+# Chiffrement   : y = a*x + b [31]
+# Déchiffrement : x = a^-1 * (y - b) [31]
+# 31 est premier donc tout a de 1 à 30 est inversible.
+# dict_cod = dictionnaire de l&#x27;énoncé (minuscules + espace , . ? :)
+# dico = version utilisée ici (lettres MAJUSCULES, A=1 ... Z=26 puis [ \ ] ^, &#x27;:&#x27;=0)
+# =====================================================================
+dict_cod = {&#x27;a&#x27;:1,&#x27;b&#x27;:2,&#x27;c&#x27;:3,&#x27;d&#x27;:4,&#x27;e&#x27;:5,&#x27;f&#x27;:6,&#x27;g&#x27;:7,&#x27;h&#x27;:8,&#x27;i&#x27;:9,&#x27;j&#x27;:10,&#x27;k&#x27;:11,&#x27;l&#x27;:12,&#x27;m&#x27;:13,
+            &#x27;n&#x27;:14,&#x27;o&#x27;:15,&#x27;p&#x27;:16,&#x27;q&#x27;:17,&#x27;r&#x27;:18,&#x27;s&#x27;:19,&#x27;t&#x27;:20,&#x27;u&#x27;:21,&#x27;v&#x27;:22,&#x27;w&#x27;:23,&#x27;x&#x27;:24,
+            &#x27;y&#x27;:25,&#x27;z&#x27;:26,&#x27; &#x27;:27,&#x27;,&#x27;:28,&#x27;.&#x27;:29,&#x27;?&#x27;:30,&#x27;:&#x27;:0}
+
+# 4.1 dictionnaire + dictionnaire inverse (valeur -&gt; caractère)
+dico = {chr(64 + i): i for i in range(1, 31)}
+dico[&#x27;:&#x27;] = 0
+dico_inverse = {valeur: cle for cle, valeur in dico.items()}
+
+# 4.2
+def chiff_affine(mess, a, b):
+    res = &quot;&quot;
+    for c in mess:
+        if c in dico.keys():              # les caractères inconnus sont ignorés
+            position = dico[c]
+            newIndice = (a * position + b) % 31
+            res += dico_inverse[newIndice]
+    return res
+
+# 4.3 inverse de a dans Z/31Z par recherche (on teste tous les i)
+def inverse_modulaire(a):
+    for i in range(31):
+        if (a * i) % 31 == 1:
+            return i
+    return None
+
+def dechiff_affine(mess, a, b):
+    res = &quot;&quot;
+    inverseA = inverse_modulaire(a)
+    for c in mess:
+        if c in dico.keys():
+            position = dico[c]
+            newIndice = (inverseA * (position - b)) % 31
+            res += dico_inverse[newIndice]
+    return res</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>assert dechiff_affine(chiff_affine(&quot;ABCD&quot;, 2, 1), 2, 1) == &quot;ABCD&quot;
+c = chiff_affine(&quot;BONJOUR&quot;, 7, 12)
+print(c, &quot;-&gt;&quot;, dechiff_affine(c, 7, 12))</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex4.html">exercice 4 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex4" data-fichier="exercice4.py" data-suivant="exercice-5.html">
+    <div class="consigne">
+      <p>Le dictionnaire <code>dico</code> (lettre → nombre) et son inverse sont déjà là. Écris <code>chiff_affine(mess, a, b)</code>, <code>inverse_modulaire(a)</code> (l'inverse de a modulo 31) et <code>dechiff_affine(mess, a, b)</code>.</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+# Dictionnaire : A = 1 … Z = 26, puis [ \ ] ^ et ":" = 0
+dico = {chr(64 + i): i for i in range(1, 31)}
+dico[':'] = 0
+dico_inverse = {valeur: cle for cle, valeur in dico.items()}
+
+
+def chiff_affine(mess, a, b):
+    """Chiffre mess avec y = a*x + b [31] (caractères inconnus ignorés)."""
+    # à compléter
+    pass
+
+
+def inverse_modulaire(a):
+    """Inverse de a modulo 31."""
+    # à compléter
+    pass
+
+
+def dechiff_affine(mess, a, b):
+    """Déchiffre mess avec x = a^-1 * (y - b) [31]."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+c = chiff_affine("BONJOUR", 7, 12)
+print(c)                         # ZXQTXDN
+print(dechiff_affine(c, 7, 12))  # BONJOUR
+</script>
+    <script type="text/x-python" class="tests">
+egal('chiff_affine("BONJOUR", 7, 12)', lambda: chiff_affine("BONJOUR", 7, 12), "ZXQTXDN")
+egal('dechiff_affine("ZXQTXDN", 7, 12)', lambda: dechiff_affine("ZXQTXDN", 7, 12), "BONJOUR")
+egal("inverse_modulaire(7) vaut 9 (7 × 9 = 63 ≡ 1 [31])", lambda: inverse_modulaire(7), 9)
+egal("inverse_modulaire(2) vaut 16", lambda: inverse_modulaire(2), 16)
+egal("les caractères inconnus sont ignorés", lambda: chiff_affine("BON JOUR!", 7, 12), "ZXQTXDN")
+egal("aller-retour sur tout l'alphabet avec a = 5, b = 3", lambda: dechiff_affine(chiff_affine("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 5, 3), 5, 3), "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+</script>
+    <script type="text/x-python" class="solution">
+# Dictionnaire : A = 1 … Z = 26, puis [ \ ] ^ et ":" = 0
+dico = {chr(64 + i): i for i in range(1, 31)}
+dico[':'] = 0
+dico_inverse = {valeur: cle for cle, valeur in dico.items()}
+
+
+def chiff_affine(mess, a, b):
+    res = ""
+    for c in mess:
+        if c in dico.keys():              # les caractères inconnus sont ignorés
+            position = dico[c]
+            newIndice = (a * position + b) % 31
+            res += dico_inverse[newIndice]
+    return res
+
+
+def inverse_modulaire(a):
+    for i in range(31):
+        if (a * i) % 31 == 1:
+            return i
+    return None
+
+
+def dechiff_affine(mess, a, b):
+    res = ""
+    inverseA = inverse_modulaire(a)
+    for c in mess:
+        if c in dico.keys():
+            position = dico[c]
+            newIndice = (inverseA * (position - b)) % 31
+            res += dico_inverse[newIndice]
+    return res
+
+
+# Tes essais :
+c = chiff_affine("BONJOUR", 7, 12)
+print(c)                         # ZXQTXDN
+print(dechiff_affine(c, 7, 12))  # BONJOUR
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p>Pour chaque caractère <code>c</code> de mess présent dans <code>dico</code> : <code>x = dico[c]</code>, <code>y = (a * x + b) % 31</code>, puis ajoute <code>dico_inverse[y]</code> au résultat.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p><code>inverse_modulaire</code> : teste i de 0 à 30 et renvoie celui pour lequel <code>(a * i) % 31 == 1</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p>Pour déchiffrer : <code>x = (inv * (y - b)) % 31</code>. Le <code>%</code> de Python donne toujours un résultat positif, même si y − b est négatif.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

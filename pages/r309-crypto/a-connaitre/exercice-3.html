@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 3 : congruences (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 3 de R309 (congruences) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-3.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 3 : congruences (R309)">
+  <meta property="og:description" content="Exercice 3 de R309 (congruences) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-3.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 3 : congruences", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-3.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 3 : congruences</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>Exercice sur papier : le code sert à vérifier les résultats.</li>
+          <li>Les puissances de 7 modulo 8 alternent 7, 1, 7, 1… donc 7<sup>n</sup> + 1 ≡ 0 [8] si n est impair et ≡ 2 [8] si n est pair.</li>
+          <li>100 ≡ 9 [13] et les puissances de 9 modulo 13 font le cycle 9, 3, 1. Comme 1000 = 3 × 333 + 1, on a 100<sup>1000</sup> ≡ 9 [13].</li>
+          <li>En Python, <code>pow(100, 1000, 13)</code> donne directement le reste.</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li><code>7 ** n % 8</code> marche, mais calcule d'abord un nombre énorme. <code>pow(7, n, 8)</code> réduit à chaque étape.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 3 : CONGRUENCES (exercice sur papier, vérifié en Python)
+# ---------------------------------------------------------------------
+# 3.1 : 7^n + 1 modulo 8 vaut 0 si n est impair, 2 si n est pair
+#       (les puissances de 7 modulo 8 alternent : 7, 1, 7, 1...)
+# 3.2 : 100 = 9 [13] et les puissances de 9 modulo 13 font le cycle 9, 3, 1
+#       1000 = 3*333 + 1 donc 100^1000 = 9^1000 = 9 [13]
+# =====================================================================
+def reste_7n_plus_1(n):
+    return (pow(7, n, 8) + 1) % 8
+
+def cycle_puissances(a, m):
+    &quot;&quot;&quot;Puissances successives de a modulo m jusqu&#x27;au retour à 1&quot;&quot;&quot;
+    res = []
+    x = a % m
+    while True:
+        res.append(x)
+        if x == 1:
+            return res
+        x = (x * a) % m</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>print([reste_7n_plus_1(n) for n in range(1, 9)])    # 0 si n impair, 2 si n pair
+print(cycle_puissances(100, 13), pow(100, 1000, 13))  # [9, 3, 1] puis 9</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex3.html">exercice 3 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex3" data-fichier="exercice3.py" data-suivant="exercice-4.html">
+    <div class="consigne">
+      <p>Écris <code>reste_7n_plus_1(n)</code>, qui renvoie le reste de 7<sup>n</sup> + 1 dans la division par 8, puis <code>cycle_puissances(a, m)</code>, qui renvoie la liste des puissances successives de a modulo m, jusqu'à retomber sur 1 (inclus).</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+def reste_7n_plus_1(n):
+    """Reste de 7**n + 1 dans la division par 8."""
+    # à compléter
+    pass
+
+
+def cycle_puissances(a, m):
+    """Puissances successives de a modulo m jusqu'au retour à 1 (inclus)."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+print([reste_7n_plus_1(n) for n in range(1, 9)])   # [0, 2, 0, 2, 0, 2, 0, 2]
+print(cycle_puissances(100, 13))                    # [9, 3, 1]
+</script>
+    <script type="text/x-python" class="tests">
+egal("reste_7n_plus_1 pour n = 1 à 8", lambda: [reste_7n_plus_1(n) for n in range(1, 9)], [0, 2, 0, 2, 0, 2, 0, 2])
+egal("reste_7n_plus_1(1001) vaut 0 (n impair)", lambda: reste_7n_plus_1(1001), 0)
+egal("cycle_puissances(100, 13)", lambda: cycle_puissances(100, 13), [9, 3, 1])
+egal("cycle_puissances(7, 8)", lambda: cycle_puissances(7, 8), [7, 1])
+egal("cycle_puissances(2, 7)", lambda: cycle_puissances(2, 7), [2, 4, 1])
+egal("cycle_puissances(3, 7) (3 engendre tout Z/7Z)", lambda: cycle_puissances(3, 7), [3, 2, 6, 4, 5, 1])
+</script>
+    <script type="text/x-python" class="solution">
+def reste_7n_plus_1(n):
+    return (pow(7, n, 8) + 1) % 8
+
+
+def cycle_puissances(a, m):
+    """Puissances successives de a modulo m jusqu'au retour à 1"""
+    res = []
+    x = a % m
+    while True:
+        res.append(x)
+        if x == 1:
+            return res
+        x = (x * a) % m
+
+
+# Tes essais :
+print([reste_7n_plus_1(n) for n in range(1, 9)])   # [0, 2, 0, 2, 0, 2, 0, 2]
+print(cycle_puissances(100, 13))                    # [9, 3, 1]
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p><code>pow(a, n, m)</code> calcule a<sup>n</sup> modulo m sans fabriquer de nombre géant.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p>Pour le cycle : pars de <code>x = a % m</code>, ajoute x à la liste, puis passe à <code>x = (x * a) % m</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p>Une boucle <code>while True</code> avec un <code>return</code> dès que x vaut 1, juste après l'avoir ajouté à la liste.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

@@ -132,8 +132,23 @@
                 <ul class="policy-list">
                     <li>Le thème choisi sur la page Thème (couleurs, mode sombre, contraste, coloration du code).</li>
                     <li>Sur la page de révision de R310, les notions que vous avez marquées « Je sais » ou « À revoir ».</li>
+                    <li>Sur les pages d'entraînement de R309 (« À connaître avant l'évaluation »), le code que vous écrivez dans l'éditeur Python.</li>
                 </ul>
                 <p>Pour les effacer, il suffit de supprimer les données du site dans les réglages de votre navigateur.</p>
+            </section>
+
+            <section class="policy-section" id="python">
+                <h2 class="policy-section-title">7. Éditeur Python des pages d'entraînement</h2>
+                <p>
+                    Sur les pages d'entraînement de R309, le code Python s'exécute dans votre navigateur grâce à
+                    <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>. Il n'est jamais envoyé à l'équipe du site.
+                </p>
+                <p>
+                    Pyodide (environ 10 Mo) est téléchargé depuis le service <a href="https://www.jsdelivr.com" target="_blank" rel="noopener">jsDelivr</a>,
+                    le même que pour les formules mathématiques (MathJax), et seulement quand vous commencez à écrire dans l'éditeur ou que vous cliquez sur « Exécuter ».
+                    Comme pour tout téléchargement, jsDelivr reçoit alors votre adresse IP et votre navigateur ; aucun cookie n'est déposé.
+                    Si vous n'utilisez pas l'éditeur, rien n'est téléchargé.
+                </p>
             </section>
 
         </div>

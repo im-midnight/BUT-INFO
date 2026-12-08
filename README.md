@@ -20,11 +20,14 @@ BUT-INFO/
 │   ├── css/
 │   │   ├── themes.css   toutes les couleurs : 12 thèmes, mode sombre, high contrast
 │   │   ├── style.css    la mise en forme commune à toutes les pages
+│   │   ├── editeur.css  l'éditeur Python des pages d'entraînement (R309)
 │   │   └── politique.css  pages politique et mentions légales
 │   ├── js/
 │   │   ├── script.js    les données (matières + pages) et l'accueil
 │   │   ├── site.js      thème, barre du haut, précédent/suivant, code
 │   │   ├── theme.js     la page Thème
+│   │   ├── editeur-python.js  éditeur Python façon VS Code (pages d'entraînement R309)
+│   │   ├── python-worker.js   exécute le Python avec Pyodide, à part de la page
 │   │   └── avis.js      le formulaire « Donner un avis »
 │   ├── img/             icônes du site (favicon…) et image de partage
 │   └── site.webmanifest nom et icônes du site pour les téléphones
@@ -209,5 +212,17 @@ Le site doit rester lisible du téléphone (320 px) au grand écran (2560 px), s
 - La barre du haut est ajoutée par `site.js` après l'affichage. Sa hauteur est réservée en CSS (`body:not(.barre-prete)::before`, partie 2 de `style.css`) pour que la page ne saute pas : si on change la taille de la barre, changer aussi cette hauteur.
 - Les puces de filtre de l'accueil sont écrites dans `index.html` pour la même raison ; si on ajoute un semestre, les recopier.
 - Aucune couleur en dehors de `assets/css/themes.css` : on utilise les variables (`var(--primaire)`, `var(--texte)`...).
-- Aucune dépendance externe en plus de MathJax et Umami.
+- Aucune dépendance externe en plus de MathJax, Umami et Pyodide. Pyodide (le Python des pages d'entraînement de R309) n'est téléchargé que si l'élève écrit dans l'éditeur ou clique sur « Exécuter » ; sa version est dans `assets/js/python-worker.js`.
 - Chaque nouvelle page se vérifie sur téléphone et en mode sombre.
+
+## Pages d'entraînement Python (R309)
+
+Les pages `pages/r309-crypto/a-connaitre/exercice-N.html` montrent le corrigé, puis un éditeur où l'élève écrit le code et le lance. Pour en faire une autre, copier une de ces pages et changer, dans `<section class="entrainement">` :
+
+- `data-id` (clé de sauvegarde du code dans le navigateur), `data-fichier` (nom de l'onglet) et `data-suivant` (page proposée quand tous les tests passent) ;
+- `<script type="text/x-python" class="depart">` : le code de départ ;
+- `<script type="text/x-python" class="tests">` : les tests de « Vérifier ma réponse », une ligne par test : `egal("description", lambda: ma_fonction(2), resultat_attendu)` ;
+- `<script type="text/x-python" class="solution">` : le corrigé que le bouton « Mettre le corrigé » copie dans l'éditeur.
+
+La page charge aussi `assets/css/editeur.css` et `assets/js/editeur-python.js` (après `site.js`).
+

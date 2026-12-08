@@ -1,0 +1,497 @@
+/* =====================================================================
+   ÉDITEUR PYTHON : zone d'entraînement des pages « À connaître » (R309)
+   Chargé seulement sur ces pages, avec assets/js/editeur-python.js.
+   Les couleurs viennent de themes.css (fond du code, coloration --sx-*).
+   ===================================================================== */
+
+.entrainement {
+  margin-top: 1rem;
+}
+
+.consigne {
+  margin: 0.8rem 0 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--rayon);
+  background: var(--info-fond);
+  border-left: 4px solid var(--primaire);
+}
+
+.consigne > :first-child { margin-top: 0; }
+.consigne > :last-child { margin-bottom: 0; }
+
+.sans-js {
+  color: var(--texte-doux);
+  font-style: italic;
+}
+
+/* ── Fenêtre de l'éditeur ────────────────────────────────────────── */
+
+.ide {
+  --hl: 1.55em;
+  --pad: 0.75rem;
+  --ide-fond: var(--code-fond);
+  --ide-bord: color-mix(in srgb, var(--code-texte) 14%, var(--code-fond));
+  --ide-doux: color-mix(in srgb, var(--code-texte) 55%, var(--code-fond));
+  border-radius: var(--rayon);
+  overflow: hidden;
+  background: var(--ide-fond);
+  color: var(--code-texte);
+  border: 1px solid var(--ide-bord);
+  font-family: var(--police-code);
+  font-size: 0.9rem;
+  transition: box-shadow var(--vite, 0.15s);
+}
+
+.ide--focus {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.ide__onglets {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: color-mix(in srgb, var(--code-fond) 70%, black);
+  border-bottom: 1px solid var(--ide-bord);
+  font-family: var(--police);
+  font-size: 0.8rem;
+}
+
+.ide__onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--ide-fond);
+  border-top: 2px solid var(--primaire);
+  margin-bottom: -1px;
+}
+
+.ide__icone {
+  font-family: var(--police-code);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ide-icone-py);
+}
+
+.ide__modifie {
+  color: var(--ide-doux);
+  font-size: 0.7rem;
+}
+
+.ide__sauve {
+  align-self: center;
+  padding-right: 0.8rem;
+  color: var(--ide-doux);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ide__corps {
+  display: flex;
+  height: var(--hauteur, 20rem);
+  min-height: 12rem;
+  max-height: 70vh;
+}
+
+.ide__numeros {
+  flex: none;
+  min-width: 3.2em;
+  padding: var(--pad) 0.7em var(--pad) 0.5em;
+  overflow: hidden;
+  white-space: pre;
+  text-align: right;
+  line-height: var(--hl);
+  color: var(--ide-doux);
+  user-select: none;
+  border-right: 1px solid var(--ide-bord);
+  counter-reset: none;
+}
+
+.ide__zone {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Le texte coloré est dessous, la vraie zone de saisie (transparente) dessus.
+   Les deux doivent avoir exactement la même police, taille et marge. */
+.ide__couleurs,
+.ide__saisie {
+  margin: 0;
+  padding: var(--pad) 1rem var(--pad) 0.8rem;
+  font: inherit;
+  line-height: var(--hl);
+  letter-spacing: normal;
+  tab-size: 4;
+  white-space: pre;
+  word-wrap: normal;
+}
+
+.ide__couleurs {
+  position: absolute;
+  inset: 0 auto auto 0;
+  min-width: 100%;
+  pointer-events: none;
+  color: var(--code-texte);
+  will-change: transform;
+}
+
+.ide__saisie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: 0;
+  outline: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--code-texte);
+  -webkit-text-fill-color: transparent;
+}
+
+.ide__saisie::selection {
+  background: color-mix(in srgb, var(--primaire) 45%, transparent);
+}
+
+.ide__ligne {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--pad) + var(--ligne, 0) * var(--hl));
+  height: var(--hl);
+  background: color-mix(in srgb, var(--code-texte) 6%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ide--focus .ide__ligne {
+  opacity: 1;
+}
+
+.ide__statut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  justify-content: flex-end;
+  padding: 0.3rem 0.9rem;
+  background: color-mix(in srgb, var(--primaire) 75%, black);
+  color: var(--primaire-texte);
+  font-family: var(--police);
+  font-size: 0.75rem;
+}
+
+.ide--occupe .ide__statut {
+  background: color-mix(in srgb, var(--attention) 80%, black);
+}
+
+/* ── Boutons ─────────────────────────────────────────────────────── */
+
+.ide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+}
+
+.ide__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bordure-forte);
+  background: var(--surface);
+  color: var(--texte);
+  font: 600 0.9rem var(--police);
+  cursor: pointer;
+  transition: background-color var(--vite, 0.15s), border-color var(--vite, 0.15s);
+}
+
+.ide__btn svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+
+.ide__btn:hover:not(:disabled) {
+  background: var(--survol);
+  border-color: var(--primaire);
+}
+
+.ide__btn:focus-visible,
+.ide__effacer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ide__btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.ide__btn--principal {
+  background: var(--primaire);
+  border-color: var(--primaire);
+  color: var(--primaire-texte);
+}
+
+.ide__btn--principal:hover:not(:disabled) {
+  background: var(--primaire-fonce, var(--primaire));
+  border-color: var(--primaire-fonce, var(--primaire));
+  color: var(--primaire-texte);
+}
+
+.ide__btn--verifier {
+  border-color: var(--primaire);
+  color: var(--primaire);
+}
+
+.ide__btn--arreter {
+  border-color: var(--ide-arreter);
+  color: var(--ide-arreter);
+}
+
+.ide__btn--attention {
+  border-color: var(--attention);
+  color: var(--attention);
+  background: var(--attention-fond, var(--surface));
+}
+
+.ide__raccourci {
+  margin-left: auto;
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+}
+
+/* ── Terminal ────────────────────────────────────────────────────── */
+
+.ide__terminal {
+  border-radius: var(--rayon);
+  overflow: hidden;
+  background: var(--code-fond);
+  color: var(--code-texte);
+  border: 1px solid color-mix(in srgb, var(--code-texte) 14%, var(--code-fond));
+}
+
+.ide__terminal-titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--code-texte) 14%, var(--code-fond));
+  font: 700 0.72rem var(--police);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--code-texte) 70%, var(--code-fond));
+}
+
+.ide__effacer {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  padding: 0.2rem 0.3rem;
+  border-radius: 4px;
+}
+
+.ide__effacer:hover {
+  color: var(--code-texte);
+}
+
+.ide__sortie {
+  min-height: 5.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  padding: 0.7rem 0.9rem;
+  font-family: var(--police-code);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ide__sortie:empty::before {
+  content: "Clique sur « Exécuter » : ce que ton code affiche apparaîtra ici.";
+  color: color-mix(in srgb, var(--code-texte) 50%, var(--code-fond));
+  font-family: var(--police);
+}
+
+.ide__sortie:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.ide__erreur { color: var(--ide-erreur); }
+.ide__astuce { color: var(--ide-astuce); }
+.ide__info { color: color-mix(in srgb, var(--code-texte) 65%, var(--code-fond)); font-style: italic; }
+.ide__fin { color: color-mix(in srgb, var(--code-texte) 45%, var(--code-fond)); font-size: 0.78rem; }
+
+/* Résultats de « Vérifier » */
+.ide__resultats {
+  padding: 0.8rem 0.9rem 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--code-texte) 14%, var(--code-fond));
+  font-family: var(--police);
+  font-size: 0.9rem;
+}
+
+.ide__resultats ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.ide__resultats li {
+  display: grid;
+  grid-template-columns: 1.3rem 1fr;
+  column-gap: 0.3rem;
+  padding: 0.22rem 0;
+}
+
+.ide__resultats li small {
+  grid-column: 2;
+  font-family: var(--police-code);
+  font-size: 0.8rem;
+  color: var(--ide-erreur);
+  word-break: break-word;
+}
+
+.ide__marque { font-weight: 700; }
+.ide__resultats .ok .ide__marque { color: var(--ide-ok); }
+.ide__resultats .ko .ide__marque { color: var(--ide-erreur); }
+
+.ide__bilan {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ide__bilan--ok { color: var(--ide-ok); }
+.ide__bilan--ko { color: var(--ide-astuce); }
+
+.ide__suite {
+  margin: 0.7rem 0 0;
+}
+
+.ide__suite a {
+  color: var(--ide-lien);
+  font-weight: 700;
+}
+
+/* ── Aides ───────────────────────────────────────────────────────── */
+
+.ide__aide,
+.aides details {
+  margin-top: 0.7rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.ide__aide summary,
+.aides summary {
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: var(--police);
+}
+
+.ide__aide summary:focus-visible,
+.aides summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--rayon);
+}
+
+.ide__aide > :not(summary),
+.aides details > :not(summary) {
+  margin-left: 0.9rem;
+  margin-right: 0.9rem;
+}
+
+.ide__aide > :last-child,
+.aides details > :last-child {
+  margin-bottom: 0.8rem;
+}
+
+.aides details[open] summary {
+  border-bottom: 1px solid var(--bordure);
+  margin-bottom: 0.6rem;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.05rem 0.38rem;
+  border: 1px solid var(--bordure-forte);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--police-code);
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+
+/* Bouton « Cacher le corrigé » */
+.cacher-corrige {
+  margin-top: 0.4rem;
+}
+
+.corrige-cache .zone-corrige {
+  display: none;
+}
+
+/* ── Téléphone ───────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .ide {
+    --pad: 0.6rem;
+    font-size: 16px; /* sous 16 px, iOS zoome quand on touche la zone */
+  }
+
+  .ide__numeros {
+    min-width: 2.4em;
+    padding-right: 0.45em;
+  }
+
+  .ide__couleurs,
+  .ide__saisie {
+    padding-left: 0.5rem;
+  }
+
+  .ide__statut span:not(.ide__position) {
+    display: none;
+  }
+
+  .ide__raccourci {
+    display: none;
+  }
+
+  .ide__btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .ide__sauve {
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ide,
+  .ide__btn {
+    transition: none;
+  }
+}
+
+.entrainement + h2 {
+  margin-top: 2.2rem;
+}

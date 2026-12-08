@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 7 : code de Hamming sur papier (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 7 de R309 (code de Hamming sur papier) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-7.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 7 : code de Hamming sur papier (R309)">
+  <meta property="og:description" content="Exercice 7 de R309 (code de Hamming sur papier) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-7.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 7 : code de Hamming sur papier", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-7.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 7 : code de Hamming sur papier</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>Exercice sur papier : le code refait la méthode pour vérifier les résultats.</li>
+          <li>Nombre de bits de parité : le plus petit k tel que 2<sup>k</sup> ≥ m + k + 1. Pour 10 bits de message, k = 4 et le code fait 14 bits.</li>
+          <li>Le syndrome est la somme modulo 2 (un XOR) des positions des bits à 1. Il vaut 0 s'il n'y a pas d'erreur, sinon c'est la position du bit faux.</li>
+          <li>« 0110110010 » se code en « 10011101110010 ». Le mot reçu « 1011001000 » a un syndrome de 1 : on corrige le bit 1 et on obtient « 0011001000 ».</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li>Les positions se comptent à partir de 1, pas de 0 : le bit en position p est <code>recu[p - 1]</code> en Python.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 7 : CODE DE HAMMING SUR PAPIER (vérifié en Python)
+# ---------------------------------------------------------------------
+# Positions numérotées à partir de 1, bits de parité aux puissances de 2.
+# k = plus petit entier tel que 2^k &gt;= m + k + 1.
+# Syndrome = somme (modulo 2, donc XOR) des positions des bits à 1.
+# Syndrome 0 : pas d&#x27;erreur. Sinon : position du bit faux.
+# =====================================================================
+def coder_hamming(message):
+    m = len(message)
+    k = 0
+    while 2 ** k &lt; m + k + 1:
+        k += 1
+    n = m + k
+    mot = [0] * (n + 1)                    # mot[1..n], la case 0 ne sert pas
+    bits = iter(message)
+    for pos in range(1, n + 1):
+        if pos &amp; (pos - 1) != 0:           # pas une puissance de 2 : bit du message
+            mot[pos] = int(next(bits))
+    s = 0
+    for pos in range(1, n + 1):
+        if mot[pos] == 1:
+            s ^= pos
+    p = 1
+    while p &lt;= n:                          # bit de parité en position p
+        mot[p] = 1 if s &amp; p else 0
+        p *= 2
+    return &quot;&quot;.join(str(b) for b in mot[1:])
+
+def syndrome(recu):
+    s = 0
+    for pos, bit in enumerate(recu, start=1):
+        if bit == &quot;1&quot;:
+            s ^= pos
+    return s
+
+def corriger(recu):
+    s = syndrome(recu)
+    if s == 0:
+        return recu
+    bits = list(recu)
+    bits[s - 1] = &quot;1&quot; if bits[s - 1] == &quot;0&quot; else &quot;0&quot;
+    return &quot;&quot;.join(bits)</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>print(coder_hamming(&quot;0110110010&quot;))                  # 10011101110010
+print(syndrome(&quot;1011001000&quot;), corriger(&quot;1011001000&quot;))  # 1 0011001000</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex7.html">exercice 7 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex7" data-fichier="exercice7.py" data-suivant="exercice-8.html">
+    <div class="consigne">
+      <p>Écris <code>syndrome(recu)</code> (XOR des positions des bits à 1), <code>corriger(recu)</code> (inverse le bit désigné par le syndrome) et <code>coder_hamming(message)</code> (ajoute les bits de parité aux positions 1, 2, 4, 8…). Les messages sont des chaînes de « 0 » et de « 1 ».</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+def syndrome(recu):
+    """XOR des positions (à partir de 1) des bits à 1."""
+    # à compléter
+    pass
+
+
+def corriger(recu):
+    """Inverse le bit désigné par le syndrome (rien si le syndrome vaut 0)."""
+    # à compléter
+    pass
+
+
+def coder_hamming(message):
+    """Ajoute les bits de parité aux positions 1, 2, 4, 8…"""
+    # à compléter
+    pass
+
+
+# Tes essais :
+print(syndrome("1011001000"))         # 1
+print(corriger("1011001000"))         # 0011001000
+print(coder_hamming("0110110010"))    # 10011101110010
+</script>
+    <script type="text/x-python" class="tests">
+egal('syndrome("1011001000") vaut 1', lambda: syndrome("1011001000"), 1)
+egal('syndrome("0011001000") vaut 0', lambda: syndrome("0011001000"), 0)
+egal('corriger("1011001000")', lambda: corriger("1011001000"), "0011001000")
+egal('corriger("0011001000") ne change rien', lambda: corriger("0011001000"), "0011001000")
+egal('coder_hamming("0110110010")', lambda: coder_hamming("0110110010"), "10011101110010")
+egal('coder_hamming("1011") (Hamming 7, 4)', lambda: coder_hamming("1011"), "0110011")
+egal("un mot codé a un syndrome nul", lambda: syndrome(coder_hamming("1100101")), 0)
+egal("une erreur sur le bit 5 est corrigée", lambda: (lambda m: corriger(m[:4] + ("1" if m[4] == "0" else "0") + m[5:]) == m)(coder_hamming("0110110010")), True)
+</script>
+    <script type="text/x-python" class="solution">
+def syndrome(recu):
+    s = 0
+    for pos, bit in enumerate(recu, start=1):
+        if bit == "1":
+            s ^= pos
+    return s
+
+
+def corriger(recu):
+    s = syndrome(recu)
+    if s == 0:
+        return recu
+    bits = list(recu)
+    bits[s - 1] = "1" if bits[s - 1] == "0" else "0"
+    return "".join(bits)
+
+
+def coder_hamming(message):
+    m = len(message)
+    k = 0
+    while 2 ** k < m + k + 1:
+        k += 1
+    n = m + k
+    mot = [0] * (n + 1)                    # mot[1..n], la case 0 ne sert pas
+    bits = iter(message)
+    for pos in range(1, n + 1):
+        if pos & (pos - 1) != 0:           # pas une puissance de 2 : bit du message
+            mot[pos] = int(next(bits))
+    s = 0
+    for pos in range(1, n + 1):
+        if mot[pos] == 1:
+            s ^= pos
+    p = 1
+    while p <= n:                          # bit de parité en position p
+        mot[p] = 1 if s & p else 0
+        p *= 2
+    return "".join(str(b) for b in mot[1:])
+
+
+# Tes essais :
+print(syndrome("1011001000"))         # 1
+print(corriger("1011001000"))         # 0011001000
+print(coder_hamming("0110110010"))    # 10011101110010
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p><code>syndrome</code> : <code>for pos, bit in enumerate(recu, start=1)</code>, et si <code>bit == "1"</code>, fais <code>s ^= pos</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p><code>corriger</code> : transforme la chaîne en liste avec <code>list(recu)</code>, inverse la case <code>s - 1</code>, puis recolle avec <code>"".join(…)</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p><code>coder_hamming</code> : k est le plus petit entier avec <code>2 ** k &gt;= m + k + 1</code>. Range les bits du message aux positions qui ne sont pas des puissances de 2 (<code>pos &amp; (pos - 1) != 0</code>).</p>
+    </details>
+    <details>
+      <summary>Indice 4</summary>
+      <p>Calcule ensuite le syndrome s du mot sans parité : le bit de parité en position p (1, 2, 4…) vaut 1 si <code>s &amp; p</code>, sinon 0.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

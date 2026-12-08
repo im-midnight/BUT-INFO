@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 8 : code de Hamming en Python (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 8 de R309 (code de Hamming en Python) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-8.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 8 : code de Hamming en Python (R309)">
+  <meta property="og:description" content="Exercice 8 de R309 (code de Hamming en Python) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-8.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 8 : code de Hamming en Python", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-8.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 8 : code de Hamming en Python</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li><code>convert_binaire</code> écrit le bit de poids faible en premier : 14 donne [0, 1, 1, 1].</li>
+          <li>Nombre de bits de parité k : le plus petit i tel que 2<sup>i</sup> − 1 ≥ m + i. Pour 4 bits de données, k = 3 : c'est le Hamming (7, 4).</li>
+          <li>Les bits de parité sont aux positions 1, 2, 4, 8… (les puissances de 2), les bits de données aux autres positions.</li>
+          <li>Matrice de contrôle : la colonne i est l'écriture binaire de i. Le produit avec le message reçu donne la position de l'erreur (0 s'il n'y en a pas).</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li><code>convert_binaire(0)</code> doit renvoyer <code>[0]</code> et pas une liste vide : la boucle <code>while n != 0</code> ne tourne pas du tout.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 8 : CODE DE HAMMING
+# ---------------------------------------------------------------------
+# convert_binaire : bit de poids faible en premier (14 -&gt; [0,1,1,1])
+# det_nb_bit_parite(n) : plus petit i avec 2^i - 1 &gt;= n + i
+# mat_gen_hamming : matrice (n, m), bits de parité aux positions 1, 2, 4, 8...
+# det_nb_bit_parite_recu : nombre de puissances de 2 &lt;= longueur reçue
+# mat_cont_hamming : matrice (k, n), colonne i = binaire de i+1
+# =====================================================================
+def convert_binaire(n):
+    if n == 0:
+        return [0]
+    res = []
+    dividende = n
+    while dividende != 0:
+        reste = dividende % 2
+        dividende = dividende // 2
+        res.append(reste)
+    return res
+
+def complet_convert_binaire(n, f):
+    res = convert_binaire(n)
+    bits_restant = [0] * (f - len(res))
+    return res + bits_restant
+
+def det_nb_bit_parite(n):
+    i = 1
+    while True:
+        valeur = pow(2, i) - 1
+        if valeur &gt;= n + i:
+            return i
+        i += 1
+
+def mat_gen_hamming(message):
+    m = len(message)
+    k = det_nb_bit_parite(m)
+    n = m + k
+    matrice_generatrice = [[0 for _ in range(m)] for _ in range(n)]
+
+    # positions des bits de parité (puissances de 2 : 1, 2, 4, 8, ...)
+    positions_parite = []
+    for i in range(n):
+        puissance_deux = 2 ** i
+        if puissance_deux &lt; n:
+            positions_parite.append(puissance_deux)
+
+    # positions des bits de données
+    positions_donnees = []
+    for b in range(1, n + 1):
+        if b not in positions_parite:
+            positions_donnees.append(b)
+
+    # écriture binaire des positions de données
+    binaires_chiffres = [complet_convert_binaire(pos_donnee, k + 1) for pos_donnee in positions_donnees]
+
+    # lignes des bits de données (on recopie le bit)
+    for index, val in enumerate(positions_donnees):
+        ligne_donnee = [0] * m
+        ligne_donnee[index] = 1
+        matrice_generatrice[val - 1] = ligne_donnee
+
+    # lignes des bits de parité
+    for index, _ in enumerate(positions_parite):
+        ligne_parite = [0] * m
+        for i, bits_binaire in enumerate(binaires_chiffres):
+            if bits_binaire[index] == 1:
+                ligne_parite[i] = 1
+        matrice_generatrice[positions_parite[index] - 1] = ligne_parite
+
+    return matrice_generatrice
+
+def det_nb_bit_parite_recu(mess_recu):
+    n = len(mess_recu)
+    nbits = 0
+    for i in range(n):
+        if pow(2, i) &lt;= n:
+            nbits += 1
+    return nbits
+
+def mat_cont_hamming(mess_recu):
+    n = len(mess_recu)
+    k = det_nb_bit_parite_recu(mess_recu)
+    matrice_controle = [[0 for _ in range(n)] for _ in range(k)]
+    for i in range(n):
+        valeur = complet_convert_binaire(i + 1, k)
+        for j in range(len(valeur)):
+            matrice_controle[j][i] = valeur[j]
+    return matrice_controle</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>print(convert_binaire(14), complet_convert_binaire(14, 6), det_nb_bit_parite(4))
+for ligne in mat_gen_hamming(&quot;test&quot;):
+    print(ligne)
+for ligne in mat_cont_hamming(&quot;1234567&quot;):
+    print(ligne)</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex8.html">exercice 8 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex8" data-fichier="exercice8.py" data-suivant="code-complet.html">
+    <div class="consigne">
+      <p>Écris <code>convert_binaire(n)</code> (bit de poids faible en premier), <code>complet_convert_binaire(n, f)</code> (complète avec des 0 jusqu'à f bits), <code>det_nb_bit_parite(n)</code> et <code>mat_cont_hamming(mess_recu)</code>. La fonction <code>det_nb_bit_parite_recu</code> est déjà écrite.</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+def det_nb_bit_parite_recu(mess_recu):
+    n = len(mess_recu)
+    nbits = 0
+    for i in range(n):
+        if pow(2, i) <= n:
+            nbits += 1
+    return nbits
+
+
+def convert_binaire(n):
+    """Écriture binaire de n, bit de poids faible en premier (14 -> [0, 1, 1, 1])."""
+    # à compléter
+    pass
+
+
+def complet_convert_binaire(n, f):
+    """convert_binaire(n) complété avec des 0 jusqu'à f bits."""
+    # à compléter
+    pass
+
+
+def det_nb_bit_parite(n):
+    """Plus petit i tel que 2**i - 1 >= n + i."""
+    # à compléter
+    pass
+
+
+def mat_cont_hamming(mess_recu):
+    """Matrice de contrôle (k lignes, n colonnes) : la colonne i est le binaire de i + 1."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+print(convert_binaire(14))              # [0, 1, 1, 1]
+print(complet_convert_binaire(14, 6))   # [0, 1, 1, 1, 0, 0]
+print(det_nb_bit_parite(4))             # 3
+print(mat_cont_hamming("1234567"))
+</script>
+    <script type="text/x-python" class="tests">
+egal("convert_binaire(14)", lambda: convert_binaire(14), [0, 1, 1, 1])
+egal("convert_binaire(0) vaut [0]", lambda: convert_binaire(0), [0])
+egal("convert_binaire(1)", lambda: convert_binaire(1), [1])
+egal("complet_convert_binaire(14, 6)", lambda: complet_convert_binaire(14, 6), [0, 1, 1, 1, 0, 0])
+egal("det_nb_bit_parite(4) vaut 3", lambda: det_nb_bit_parite(4), 3)
+egal("det_nb_bit_parite(11) vaut 4", lambda: det_nb_bit_parite(11), 4)
+egal("det_nb_bit_parite(1) vaut 2", lambda: det_nb_bit_parite(1), 2)
+egal('mat_cont_hamming("1234567")', lambda: mat_cont_hamming("1234567"), [[1, 0, 1, 0, 1, 0, 1], [0, 1, 1, 0, 0, 1, 1], [0, 0, 0, 1, 1, 1, 1]])
+</script>
+    <script type="text/x-python" class="solution">
+def det_nb_bit_parite_recu(mess_recu):
+    n = len(mess_recu)
+    nbits = 0
+    for i in range(n):
+        if pow(2, i) <= n:
+            nbits += 1
+    return nbits
+
+
+def convert_binaire(n):
+    if n == 0:
+        return [0]
+    res = []
+    dividende = n
+    while dividende != 0:
+        reste = dividende % 2
+        dividende = dividende // 2
+        res.append(reste)
+    return res
+
+
+def complet_convert_binaire(n, f):
+    res = convert_binaire(n)
+    bits_restant = [0] * (f - len(res))
+    return res + bits_restant
+
+
+def det_nb_bit_parite(n):
+    i = 1
+    while True:
+        valeur = pow(2, i) - 1
+        if valeur >= n + i:
+            return i
+        i += 1
+
+
+def mat_cont_hamming(mess_recu):
+    n = len(mess_recu)
+    k = det_nb_bit_parite_recu(mess_recu)
+    matrice_controle = [[0 for _ in range(n)] for _ in range(k)]
+    for i in range(n):
+        valeur = complet_convert_binaire(i + 1, k)
+        for j in range(len(valeur)):
+            matrice_controle[j][i] = valeur[j]
+    return matrice_controle
+
+
+# Tes essais :
+print(convert_binaire(14))              # [0, 1, 1, 1]
+print(complet_convert_binaire(14, 6))   # [0, 1, 1, 1, 0, 0]
+print(det_nb_bit_parite(4))             # 3
+print(mat_cont_hamming("1234567"))
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p><code>convert_binaire</code> : tant que n ≠ 0, ajoute <code>n % 2</code> à la liste puis fais <code>n = n // 2</code>. Le bit de poids faible arrive en premier.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p><code>complet_convert_binaire</code> : <code>res + [0] * (f - len(res))</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p><code>det_nb_bit_parite</code> : i part de 1 et augmente tant que <code>2 ** i - 1 &lt; n + i</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 4</summary>
+      <p><code>mat_cont_hamming</code> : crée k lignes de n zéros, puis pour chaque colonne i, recopie <code>complet_convert_binaire(i + 1, k)</code> de haut en bas.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

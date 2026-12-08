@@ -514,5 +514,6 @@ const ButInfo = (() => {
     preparerCode();
   });
 
-  return { racine, lire, changer, preparerCode };
+  // decouper sert aussi à l'éditeur Python des pages d'entraînement (assets/js/editeur-python.js)
+  return { racine, lire, changer, preparerCode, decouper };
 })();

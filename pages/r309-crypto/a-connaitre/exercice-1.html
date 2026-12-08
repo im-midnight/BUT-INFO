@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 1 : nombres premiers (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 1 de R309 (nombres premiers) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 1 : nombres premiers (R309)">
+  <meta property="og:description" content="Exercice 1 de R309 (nombres premiers) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-1.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 1 : nombres premiers", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-1.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 1 : nombres premiers</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>Test de primalité : on cherche un diviseur tant que <code>div * div &lt;= n</code>, donc jusqu'à √n. Au-delà, un diviseur aurait un partenaire plus petit déjà testé.</li>
+          <li>0 et 1 ne sont pas premiers : c'est le premier test de <code>est_premier</code>.</li>
+          <li>Crible d'Ératosthène : pour chaque premier <code>i</code>, on barre ses multiples à partir de <code>i * i</code>, avec la condition <code>&lt;= n</code>.</li>
+          <li>La proportion de premiers jusqu'à n est proche de 1/ln(n). Pour n = 10⁶ : 0,0785 observé contre 0,0724 en théorie.</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li>Avec <code>multiple &lt; n</code> au lieu de <code>&lt;= n</code>, le crible garde des carrés comme 4, 25 ou 49 quand n en est un.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 1 : NOMBRES PREMIERS
+# ---------------------------------------------------------------------
+# est_premier : on teste les diviseurs tant que div*div &lt;= n (donc jusqu&#x27;à sqrt(n))
+# listePremiers : premiers &lt; n avec est_premier
+# crible : crible d&#x27;Eratosthène, on barre les multiples de chaque premier
+# comparaison : proportion de premiers &lt;= n comparée à 1/ln(n)
+# =====================================================================
+list_nb_a_tester = [13, 1009, 10007, 100003, 1000003, 10000019, 100000007, 1000000007,
+                    10000000019, 100000000003, 1000000000039, 100000000000031]
+
+def est_premier(n: int) -&gt; bool:
+    div = 2
+    if n == 0 or n == 1:
+        return False
+    while div * div &lt;= n:
+        if n % div == 0:
+            return False
+        div += 1
+    return True
+
+def listePremiers(n: int):
+    i = 2
+    res = []
+    while i &lt; n:
+        if est_premier(i):
+            res.append(i)
+        i += 1
+    return res
+
+def crible(n):
+    premiers = []
+    tab = [True] * (n + 1)
+    tab[0], tab[1] = False, False
+    for i in range(2, n + 1):
+        if tab[i]:
+            premiers.append(i)
+            multiple = i * i
+            while multiple &lt;= n:          # corrigé : &quot;&lt; n&quot; laissait passer 4, 25, 49...
+                tab[multiple] = False
+                multiple = multiple + i
+    return premiers
+
+def comparaison(n: int):
+    nbPremiers = crible(n)
+    proportionObserve = len(nbPremiers) / n
+    proportionTheo = 1 / math.log(n)
+    print(f&quot;Pour n = {n}:&quot;)
+    print(f&quot;Proportion observe : {proportionObserve:.4f}&quot;)
+    print(f&quot;Proportion theorique : {proportionTheo:.4f}&quot;)
+    print(&quot;-&quot; * 50)</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>print(listePremiers(30), crible(30))
+for n in list_nb_a_tester[:6]:         # les plus grands prennent trop de temps
+    print(f&quot;{n} est premier ? : {est_premier(n)}&quot;)
+comparaison(10 ** 6)                   # crible sur 10^14 = impossible en mémoire</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex1.html">exercice 1 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex1" data-fichier="exercice1.py" data-suivant="exercice-2.html">
+    <div class="consigne">
+      <p>Écris <code>est_premier(n)</code>, qui renvoie <code>True</code> si n est premier, puis <code>crible(n)</code>, qui renvoie la liste des nombres premiers inférieurs ou égaux à n avec le crible d'Ératosthène.</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+import math
+
+
+def est_premier(n):
+    """Renvoie True si n est premier, False sinon."""
+    # à compléter
+    pass
+
+
+def crible(n):
+    """Liste des nombres premiers <= n (crible d'Ératosthène)."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+print(est_premier(97))    # True
+print(crible(30))         # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+</script>
+    <script type="text/x-python" class="tests">
+egal("est_premier(0) et est_premier(1) valent False", lambda: (est_premier(0), est_premier(1)), (False, False))
+egal("est_premier(2) vaut True", lambda: est_premier(2), True)
+egal("est_premier(97) vaut True", lambda: est_premier(97), True)
+egal("est_premier(91) vaut False (91 = 7 × 13)", lambda: est_premier(91), False)
+egal("est_premier(49) vaut False (49 = 7 × 7)", lambda: est_premier(49), False)
+egal("est_premier(1009) vaut True", lambda: est_premier(1009), True)
+egal("crible(30)", lambda: crible(30), [2, 3, 5, 7, 11, 13, 17, 19, 23, 29])
+egal("crible(49) ne garde pas 49", lambda: 49 in crible(49), False)
+egal("crible(100) trouve 25 nombres premiers", lambda: len(crible(100)), 25)
+egal("crible et est_premier sont d'accord jusqu'à 500", lambda: crible(500) == [k for k in range(501) if est_premier(k)], True)
+</script>
+    <script type="text/x-python" class="solution">
+import math
+
+
+def est_premier(n: int) -> bool:
+    div = 2
+    if n == 0 or n == 1:
+        return False
+    while div * div <= n:
+        if n % div == 0:
+            return False
+        div += 1
+    return True
+
+
+def crible(n):
+    premiers = []
+    tab = [True] * (n + 1)
+    tab[0], tab[1] = False, False
+    for i in range(2, n + 1):
+        if tab[i]:
+            premiers.append(i)
+            multiple = i * i
+            while multiple <= n:          # corrigé : "< n" laissait passer 4, 25, 49...
+                tab[multiple] = False
+                multiple = multiple + i
+    return premiers
+
+
+# Tes essais :
+print(est_premier(97))    # True
+print(crible(30))         # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p>Commence par le cas 0 et 1, puis teste les diviseurs un par un à partir de <code>div = 2</code>.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p>Pas besoin d'aller jusqu'à n : <code>while div * div &lt;= n</code> suffit. Dès que <code>n % div == 0</code>, n n'est pas premier.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p>Pour le crible : <code>tab = [True] * (n + 1)</code>, puis pour chaque <code>i</code> encore à <code>True</code>, mets à <code>False</code> les cases <code>i * i</code>, <code>i * i + i</code>… jusqu'à n inclus.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>

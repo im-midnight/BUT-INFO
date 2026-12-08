@@ -36,6 +36,14 @@
 
   --footer-texte: #f9fafb;
 
+  /* Éditeur Python (assets/css/editeur.css) : sur le fond sombre du code */
+  --ide-erreur: #fca5a5;
+  --ide-ok: #86efac;
+  --ide-astuce: #fde68a;
+  --ide-lien: #93c5fd;
+  --ide-arreter: #dc2626;
+  --ide-icone-py: #ffd43b;
+
   --tip-fond: var(--code-fond);
   --tip-texte: #f9fafb;
   --tip-titre: color-mix(in srgb, var(--barre) 70%, #ffffff);

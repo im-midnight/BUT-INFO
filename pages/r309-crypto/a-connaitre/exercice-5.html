@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé de l'exercice 5 : générateur et logarithme discret (R309) | BUT Info Nantes</title>
+  <meta name="description" content="Exercice 5 de R309 (générateur et logarithme discret) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-5.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Corrigé de l&#x27;exercice 5 : générateur et logarithme discret (R309)">
+  <meta property="og:description" content="Exercice 5 de R309 (générateur et logarithme discret) : ce qu&#x27;il faut retenir, les pièges, le corrigé en Python, puis un éditeur pour t&#x27;entraîner.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-5.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <link rel="stylesheet" href="../../../assets/css/editeur.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script src="../../../assets/js/editeur-python.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "À connaître avant l'évaluation : le code des TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre.html"}, {"@type": "ListItem", "position": 4, "name": "Corrigé de l'exercice 5 : générateur et logarithme discret", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/a-connaitre/exercice-5.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Corrigé de l'exercice 5 : générateur et logarithme discret</h1>
+  <p class="subtitle">Ce qu'il faut savoir refaire, le corrigé, puis à toi de l'écrire dans l'éditeur.</p>
+
+  <div class="zone-corrige">
+    <h2>L'essentiel</h2>
+      <div class="a-retenir">
+        <ul>
+          <li>g est un générateur de (ℤ/pℤ)* si aucune puissance g<sup>k</sup> ne vaut 1 pour 1 ≤ k ≤ p − 2.</li>
+          <li>Utiliser <code>pow(g, k, p)</code> plutôt que <code>g**k % p</code> : Python réduit modulo p à chaque étape, c'est bien plus rapide.</li>
+          <li>Le logarithme discret cherche x tel que g<sup>x</sup> ≡ y [p], ici en testant tous les x. Exemple : 7⁹ ≡ 8 [11], donc <code>log_discret(8, 7, 11)</code> renvoie 9.</li>
+          <li>C'est un calcul long quand p est grand : c'est ce qui rend Diffie-Hellman sûr.</li>
+        </ul>
+      </div>
+      <div class="piege">
+        <p><strong>Pièges</strong></p>
+        <ul>
+          <li>La boucle doit partir de x = 1, sinon on rate le cas y = g.</li>
+          <li>L'algorithme de Shanks (<code>bsgs</code>, pas de bébé, pas de géant) est hors programme.</li>
+        </ul>
+      </div>
+
+    <h2>Le corrigé</h2>
+    <pre><code># =====================================================================
+# EXERCICE 5 : GÉNÉRATEUR ET LOGARITHME DISCRET
+# ---------------------------------------------------------------------
+# g générateur de (Z/pZ)* : aucune puissance g^k (1 &lt;= k &lt;= p-2) ne vaut 1
+# generateur(p) : on tire g au hasard jusqu&#x27;à en trouver un
+# log_discret(y, g, p) : on cherche x avec g^x = y [p] en testant tous les x
+# bsgs : algorithme de Shanks (pas de bébé, pas de géant) -&gt; HORS PROGRAMME
+# =====================================================================
+def generateur(p):
+    while True:
+        g = random.randint(2, p - 1)
+        est_generateur = True
+        k = 1
+        while k &lt;= p - 2:
+            if pow(g, k, p) == 1:          # pow(g,k,p) plutôt que g**k % p (bien plus rapide)
+                est_generateur = False
+                break
+            k += 1
+        if est_generateur:
+            return g
+
+def log_discret(y, g, p):
+    x = 1                                  # corrigé : partait de 2, ratait le cas y = g
+    while x &lt;= p - 1:
+        if pow(g, x, p) == y % p:
+            return x
+        x += 1
+    return None
+
+def inverse_modulaire_p(a, p):             # (renommé : même nom que celui de l&#x27;ex 4)
+    a = a % p
+    for i in range(1, p):
+        if (a * i) % p == 1:
+            return i
+    return None
+
+def bsgs(g, y, p):
+    s = 1 + math.floor(math.sqrt(p))
+    l1 = [pow(g, i, p) for i in range(s)]
+    gs = pow(g, s, p)
+    gs_inv = inverse_modulaire_p(gs, p)
+    l2 = [(y * pow(gs_inv, i, p)) % p for i in range(s)]
+    for r0 in range(s):
+        if l1[r0] in l2:
+            k0 = l2.index(l1[r0])
+            return r0 + k0 * s</code></pre>
+    <h3>Le tester</h3>
+    <pre><code>g = generateur(11)
+print(&quot;générateur de 11 :&quot;, g)
+print(&quot;log_discret(8,7,11) :&quot;, log_discret(8, 7, 11))   # 7^9 = 8 [11]
+print(&quot;bsgs(3,11,43) :&quot;, bsgs(3, 11, 43))</code></pre>
+    <p>Explications détaillées : <a href="../tp/ex5.html">exercice 5 du TP</a>.</p>
+  </div>
+
+  <h2>Entraîne-toi</h2>
+  <section class="entrainement" data-id="r309-ex5" data-fichier="exercice5.py" data-suivant="exercice-6.html">
+    <div class="consigne">
+      <p>Écris <code>generateur(p)</code>, qui tire au hasard un générateur de (ℤ/pℤ)*, et <code>log_discret(y, g, p)</code>, qui renvoie le plus petit x ≥ 1 tel que g<sup>x</sup> ≡ y [p].</p>
+      <p>Clique sur <strong>Exécuter</strong> pour voir ce que ton code affiche, puis sur <strong>Vérifier ma réponse</strong> pour lancer les tests.</p>
+    </div>
+    <button type="button" class="ide__btn cacher-corrige" data-cacher-corrige aria-pressed="false" hidden>Cacher le corrigé pour m'entraîner</button>
+    <p class="sans-js">L'éditeur a besoin de JavaScript. Tu peux copier le corrigé plus haut et le lancer sur ton ordinateur avec <code>python3</code>.</p>
+    <div class="ide-place"></div>
+    <script type="text/x-python" class="depart">
+import random
+
+
+def generateur(p):
+    """Tire au hasard un générateur de (Z/pZ)*."""
+    # à compléter
+    pass
+
+
+def log_discret(y, g, p):
+    """Plus petit x >= 1 tel que g**x = y [p], None s'il n'existe pas."""
+    # à compléter
+    pass
+
+
+# Tes essais :
+print(generateur(11))          # un générateur de (Z/11Z)*, par exemple 2
+print(log_discret(8, 7, 11))   # 9
+</script>
+    <script type="text/x-python" class="tests">
+egal("log_discret(8, 7, 11) vaut 9", lambda: log_discret(8, 7, 11), 9)
+egal("log_discret(7, 7, 11) vaut 1 (cas y = g)", lambda: log_discret(7, 7, 11), 1)
+egal("log_discret(1, 7, 11) vaut 10", lambda: log_discret(1, 7, 11), 10)
+egal("log_discret(pow(2, 57, 101), 2, 101) vaut 57", lambda: log_discret(pow(2, 57, 101), 2, 101), 57)
+egal("generateur(11) renvoie bien un générateur (10 essais)", lambda: all(len({pow(g, k, 11) for k in range(1, 11)}) == 10 for g in [generateur(11) for _ in range(10)]), True)
+egal("generateur(23) renvoie bien un générateur (10 essais)", lambda: all(len({pow(g, k, 23) for k in range(1, 23)}) == 22 for g in [generateur(23) for _ in range(10)]), True)
+</script>
+    <script type="text/x-python" class="solution">
+import random
+
+
+def generateur(p):
+    while True:
+        g = random.randint(2, p - 1)
+        est_generateur = True
+        k = 1
+        while k <= p - 2:
+            if pow(g, k, p) == 1:          # pow(g,k,p) plutôt que g**k % p (bien plus rapide)
+                est_generateur = False
+                break
+            k += 1
+        if est_generateur:
+            return g
+
+
+def log_discret(y, g, p):
+    x = 1                                  # corrigé : partait de 2, ratait le cas y = g
+    while x <= p - 1:
+        if pow(g, x, p) == y % p:
+            return x
+        x += 1
+    return None
+
+
+# Tes essais :
+print(generateur(11))          # un générateur de (Z/11Z)*, par exemple 2
+print(log_discret(8, 7, 11))   # 9
+</script>
+  </section>
+
+  <h2>Besoin d'aide ?</h2>
+  <div class="aides">
+    <details>
+      <summary>Indice 1</summary>
+      <p>g est un générateur si <code>pow(g, k, p) != 1</code> pour tous les k de 1 à p − 2.</p>
+    </details>
+    <details>
+      <summary>Indice 2</summary>
+      <p>Tire g avec <code>random.randint(2, p - 1)</code> dans une boucle <code>while True</code>, et renvoie-le dès qu'il passe le test.</p>
+    </details>
+    <details>
+      <summary>Indice 3</summary>
+      <p><code>log_discret</code> : x part de 1 et monte jusqu'à p − 1. Renvoie x dès que <code>pow(g, x, p) == y % p</code>.</p>
+    </details>
+    <details>
+      <summary>Comprendre un message d'erreur</summary>
+      <p>Python indique la ligne de ton code qui pose problème, puis le type d'erreur. Les plus fréquentes :</p>
+      <ul>
+        <li><code>IndentationError</code> : le décalage des lignes d'un même bloc n'est pas le même (4 espaces par niveau).</li>
+        <li><code>NameError</code> : un nom mal écrit, ou une variable utilisée avant d'être créée.</li>
+        <li><code>TypeError: … 'NoneType'</code> : une fonction ne fait pas de <code>return</code>, ou contient encore <code>pass</code>.</li>
+        <li><code>IndexError</code> : une case de liste qui n'existe pas (les indices vont de 0 à <code>len(liste) - 1</code>).</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Voir la solution complète</summary>
+      <p>Le corrigé est plus haut sur la page. Le bouton <strong>Mettre le corrigé</strong>, sous l'éditeur, le copie dans l'éditeur avec les essais : tu retrouves ton code avec <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+    </details>
+  </div>
+
+</body>
+</html>
