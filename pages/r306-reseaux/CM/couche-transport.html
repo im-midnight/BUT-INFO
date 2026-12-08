@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Couche transport : TCP, UDP, ports et fiabilité (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Communication bout en bout, ARQ, ports et sockets (RFC 1700), protocole TCP (segment, 3-way handshake, RTT, fenêtre glissante, congestion) et protocole UDP.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/couche-transport.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="4. Couche transport : TCP, UDP, ports et fiabilité (R306)">
+  <meta property="og:description" content="Communication bout en bout, ARQ, ports et sockets (RFC 1700), protocole TCP (segment, 3-way handshake, RTT, fenêtre glissante, congestion) et protocole UDP.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/couche-transport.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 12px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 13px; }
+    .schema-svg .ligne-temps { stroke: var(--bordure-forte); stroke-width: 2; }
+    .schema-svg .fleche { stroke: var(--primaire); stroke-width: 2; fill: none; }
+    .schema-svg .pointe { fill: var(--primaire); }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 11px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "4. Couche transport", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/couche-transport.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>4. Couche transport : TCP et UDP</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="socket" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. ROLE ET MODES -->
+  <section class="loi-card">
+    <h2>1. Rôle de la couche transport et modes de communication</h2>
+    <p>Alors que la couche réseau (IP) assure une communication <strong>de machine à machine</strong>, la couche transport assure une communication <strong>de bout en bout, d'application à application</strong>.</p>
+    <p>Un transfert fiable doit garantir quatre propriétés sur une suite de messages (ex. <code>FOO BAR</code>) :</p>
+    <ul>
+      <li><strong>Sans corruption :</strong> détectée via une somme de contrôle (<em>checksum</em>).</li>
+      <li><strong>Sans perte :</strong> <code>FOO BAR</code> ne doit pas devenir <code>BAR</code>.</li>
+      <li><strong>Dans l'ordre :</strong> <code>FOO BAR</code> ne doit pas devenir <code>BAR FOO</code>.</li>
+      <li><strong>Sans duplication :</strong> <code>FOO BAR</code> ne doit pas devenir <code>FOO FOO BAR</code>.</li>
+    </ul>
+
+    <h3>Mode connecté vs mode non connecté</h3>
+    <ul>
+      <li><strong>Mode connecté (comme le téléphone) :</strong> établissement d'une connexion avant la transmission, transfert des données, puis libération de la connexion.</li>
+      <li><strong>Mode non connecté (comme le courrier postal) :</strong> transmission directe des messages sans négociation préalable.</li>
+    </ul>
+  </section>
+
+  <!-- 2. FIABILITE ET CONTROLE -->
+  <section class="loi-card">
+    <h2>2. Transfert fiable (ARQ), contrôle de flux et contrôle de congestion</h2>
+    <p>Pour fiabiliser un réseau qui peut perdre ou corrompre des paquets, on utilise le principe <strong>ARQ</strong> (<em>Automatic Repeat reQuest</em>) : des <strong>numéros de séquence</strong> identifient les données, le récepteur renvoie des <strong>acquittements (ACK)</strong> et l'émetteur arme un <strong>temporisateur (timeout)</strong> pour retransmettre en cas de perte.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Variante ARQ</th><th>Fonctionnement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Stop-and-Wait ARQ</strong></td><td>L'émetteur envoie un bloc puis attend son ACK avant d'envoyer le suivant (lent sur les réseaux à forte latence).</td></tr>
+          <tr><td><strong>Go-Back-N ARQ</strong></td><td>Envoi de plusieurs blocs successifs (fenêtre). En cas de perte, retransmission complète à partir du bloc perdu.</td></tr>
+          <tr><td><strong>Selective Repeat ARQ</strong></td><td>Acquittement et retransmission sélective uniquement des blocs manquants.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Contrôle de flux vs contrôle de congestion</h3>
+    <ul>
+      <li><strong><span class="terme" data-def="controle-flux" tabindex="0">Contrôle de flux</span> :</strong> problème local de bout en bout — éviter qu'un émetteur rapide ne sature les buffers d'un récepteur lent.</li>
+      <li><strong><span class="terme" data-def="controle-congestion" tabindex="0">Contrôle de congestion</span> :</strong> problème global du réseau — éviter de saturer les routeurs et sous-réseaux quand de nombreux terminaux émettent en même temps.</li>
+    </ul>
+  </section>
+
+  <!-- 3. PORTS ET SOCKETS -->
+  <section class="loi-card">
+    <h2>3. Ports et sockets (RFC 1700)</h2>
+    <p>Une adresse IP identifie une machine ; sur cette machine, un <strong>port</strong> (entier sur 16 bits, de 0 à 65535) identifie un processus ou service précis. L'association <code>IP + port</code> forme un <span class="terme" data-def="socket" tabindex="0">socket</span>, unique sur le réseau (manipulé via l'API Socket en C, Java, Python…).</p>
+    <p>L'en-tête transport contient toujours un <strong>port source</strong> et un <strong>port destination</strong> afin d'assurer le multiplexage et le démultiplexage entre plusieurs applications sur une même machine.</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Catégorie (RFC 1700)</th><th>Plage de ports</th><th>Règle d'attribution</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Well-known</strong></td><td><code>0</code> à <code>1023</code></td><td>Attribués par l'IANA, réservés aux services standards (utilisables par <code>root</code> sous Unix).</td></tr>
+          <tr><td><strong>Registered</strong></td><td><code>1024</code> à <code>49 151</code></td><td>Listés par l'IANA pour des applications enregistrées.</td></tr>
+          <tr><td><strong>Dynamic / Private</strong></td><td><code>49 152</code> à <code>65 535</code></td><td>Alloués dynamiquement (ports éphémères des clients).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Quelques ports standards à connaître</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Port</th><th>Service</th><th>Rôle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>7</code></td><td><code>echo</code></td><td>Renvoi des données reçues</td></tr>
+          <tr><td><code>13</code></td><td><code>daytime</code></td><td>Date et heure (RFC 867)</td></tr>
+          <tr><td><code>20</code> / <code>21</code></td><td><code>ftp-data</code> / <code>ftp</code></td><td>Transfert de fichiers (données / contrôle)</td></tr>
+          <tr><td><code>25</code></td><td><code>smtp</code></td><td>Envoi de courrier électronique</td></tr>
+          <tr><td><code>53</code></td><td><code>domain</code></td><td>DNS (résolution de noms)</td></tr>
+          <tr><td><code>80</code></td><td><code>http</code></td><td>Web (443 pour HTTPS)</td></tr>
+          <tr><td><code>110</code></td><td><code>pop3</code></td><td>Réception de courrier électronique</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. PROTOCOLE TCP -->
+  <section class="loi-card">
+    <h2>4. Le protocole TCP (RFC 793)</h2>
+    <p><strong>TCP</strong> (<em>Transmission Control Protocol</em>) est un protocole <strong>orienté connexion</strong>, <strong>point à point</strong>, <strong>full-duplex</strong> et <strong>fiable</strong>. Il offre aux applications un <strong>flot d'octets</strong> non structuré, sans perte, sans duplication, dans le bon ordre et bufferisé.</p>
+
+    <h3>Structure du segment TCP (en-tête minimum de 20 octets)</h3>
+    <ul>
+      <li><strong>Port source / Port destination (16 + 16 bits).</strong></li>
+      <li><strong>Numéro de séquence (32 bits) :</strong> numéro du premier octet de données du segment.</li>
+      <li><strong>Accusé de réception (32 bits) :</strong> numéro du prochain octet attendu (acquittement cumulatif des octets).</li>
+      <li><strong>Longueur d'en-tête (4 bits)</strong> et <strong>Flags (6 bits) :</strong> <code>SYN</code> (ouverture), <code>FIN</code> (fermeture), <code>RST</code> (réinitialisation), <code>ACK</code> (acquittement valide), <code>PSH</code> (transmission forcée), <code>URG</code> (données urgentes avec pointeur 16 bits).</li>
+      <li><strong>Fenêtre (16 bits) :</strong> nombre d'octets que le récepteur peut encore accepter dans son buffer (contrôle de flux).</li>
+      <li><strong>Checksum (16 bits)</strong> et <strong>Options :</strong> <code>MSS</code> (<em>Maximum Segment Size</em>, souvent $1500 - 40 = 1460$ octets), <code>SACK</code> (ré-émission sélective), <code>Window scale</code> (facteur d'échelle de la fenêtre), <code>Timestamp</code> (estimation du RTT).</li>
+    </ul>
+
+    <h3>Ouverture (3-way handshake) et fermeture de connexion</h3>
+    <svg class="schema-svg" viewBox="0 0 640 215" role="img" aria-label="Ouverture TCP en 3 étapes et fermeture TCP en 4 étapes">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" class="pointe"/>
+        </marker>
+      </defs>
+
+      <!-- Ouverture -->
+      <text class="titre-svg" x="155" y="20" text-anchor="middle">Ouverture (3-way handshake)</text>
+      <text class="etiquette" x="80" y="40" text-anchor="middle">Client</text>
+      <text class="etiquette" x="230" y="40" text-anchor="middle">Serveur</text>
+      <line class="ligne-temps" x1="80" y1="48" x2="80" y2="195"/>
+      <line class="ligne-temps" x1="230" y1="48" x2="230" y2="195"/>
+
+      <line class="fleche" x1="82" y1="64" x2="226" y2="92" marker-end="url(#arr)"/>
+      <text x="155" y="67" text-anchor="middle">SYN (Seq=x)</text>
+
+      <line class="fleche" x1="228" y1="108" x2="84" y2="136" marker-end="url(#arr)"/>
+      <text x="155" y="112" text-anchor="middle">SYN, ACK (Seq=y, Ack=x+1)</text>
+
+      <line class="fleche" x1="82" y1="152" x2="226" y2="180" marker-end="url(#arr)"/>
+      <text x="155" y="156" text-anchor="middle">ACK (Ack=y+1)</text>
+
+      <!-- Fermeture -->
+      <text class="titre-svg" x="485" y="20" text-anchor="middle">Fermeture (4 échanges)</text>
+      <text class="etiquette" x="410" y="40" text-anchor="middle">Client</text>
+      <text class="etiquette" x="560" y="40" text-anchor="middle">Serveur</text>
+      <line class="ligne-temps" x1="410" y1="48" x2="410" y2="195"/>
+      <line class="ligne-temps" x1="560" y1="48" x2="560" y2="195"/>
+
+      <line class="fleche" x1="412" y1="58" x2="556" y2="78" marker-end="url(#arr)"/>
+      <text x="485" y="59" text-anchor="middle">FIN (Seq=x)</text>
+
+      <line class="fleche" x1="558" y1="90" x2="414" y2="110" marker-end="url(#arr)"/>
+      <text x="485" y="92" text-anchor="middle">ACK (Ack=x+1)</text>
+
+      <line class="fleche" x1="558" y1="126" x2="414" y2="146" marker-end="url(#arr)"/>
+      <text x="485" y="128" text-anchor="middle">FIN (Seq=y)</text>
+
+      <line class="fleche" x1="412" y1="162" x2="556" y2="182" marker-end="url(#arr)"/>
+      <text x="485" y="164" text-anchor="middle">ACK (Ack=y+1)</text>
+    </svg>
+
+    <h3>Acquittements, RTT, fenêtre glissante et congestion</h3>
+    <ul>
+      <li><strong>Piggybacking :</strong> lorsqu'une machine envoie des données, elle profite du même segment pour envoyer son dernier acquittement.</li>
+      <li><strong>Temporisation dynamique (RTT) :</strong> le temps d'aller-retour (<span class="terme" data-def="rtt" tabindex="0">RTT</span>) est estimé en continu pour calculer le délai de retransmission ($\alpha = 0{,}125$, $\beta = 0{,}250$) :
+        $$\text{moy}(\text{RTT}) = (1 - \alpha)\,\text{moy}(\text{RTT}) + \alpha\,\text{RTT}_{\text{échantillon}}$$
+        $$\text{var}(\text{RTT}) = (1 - \beta)\,\text{var}(\text{RTT}) + \beta\,\lvert \text{RTT}_{\text{échantillon}} - \text{moy}(\text{RTT}) \rvert$$
+        $$\text{Délai} = \text{moy}(\text{RTT}) + 4 \times \text{var}(\text{RTT})$$
+      </li>
+      <li><strong><span class="terme" data-def="fenetre-glissante" tabindex="0">Fenêtre glissante</span> :</strong> l'émetteur peut envoyer plusieurs segments sans attendre l'ACK tant qu'il respecte la taille de fenêtre annoncée par le récepteur (contrôle de flux).</li>
+      <li><strong>Contrôle de congestion :</strong> pour ne pas aggraver la saturation du réseau, TCP utilise la fenêtre de congestion (<code>cwnd</code>) via trois mécanismes : <strong>Slow Start</strong> (croissance exponentielle jusqu'à une perte/seuil), <strong>Congestion Avoidance</strong> (croissance additive, décroissance multiplicative) et <strong>Fast Retransmission / Fast Recovery</strong>.</li>
+    </ul>
+  </section>
+
+  <!-- 5. PROTOCOLE UDP -->
+  <section class="loi-card">
+    <h2>5. Le protocole UDP (RFC 768)</h2>
+    <p><strong>UDP</strong> (<em>User Datagram Protocol</em>) est un protocole <strong>sans connexion</strong>, <strong>non fiable</strong> et <strong>orienté message</strong> : il préserve les frontières des messages (<code>FOO BAR</code> ne sera pas fusionné/redécoupé en <code>FO OBAR</code>), mais des pertes, duplications ou réordonnancements sont possibles. Si l'application a besoin de fiabilité, elle doit la gérer elle-même.</p>
+    <ul>
+      <li><strong>En-tête minimaliste de 8 octets</strong> (contre 20 octets pour TCP) : port source (16 bits), port destination (16 bits), longueur en octets dont en-tête (16 bits), checksum (16 bits).</li>
+      <li><strong>Dans l'en-tête IP :</strong> le champ protocole vaut <code>0x11</code> (17) pour UDP (contre <code>0x06</code> pour TCP).</li>
+      <li><strong>Avantages et usages :</strong> faible latence, pas d'établissement de connexion, <em>multicast</em> possible ; utilisé pour le DNS, la voix/vidéo en temps réel (multimédia), etc.</li>
+    </ul>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse : TCP vs UDP</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Critère</th><th>TCP (RFC 793)</th><th>UDP (RFC 768)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Connexion</td><td>Orienté connexion (3-way handshake)</td><td>Sans connexion</td></tr>
+          <tr><td>Fiabilité</td><td>Fiable (ACK, séquence, retransmission)</td><td>Non fiable (pas de séquence ni retransmission)</td></tr>
+          <tr><td>Modèle de données</td><td>Flot d'octets continu</td><td>Orienté message (frontières préservées)</td></tr>
+          <tr><td>Taille d'en-tête</td><td>20 octets minimum</td><td>8 octets fixes</td></tr>
+          <tr><td>Contrôle flux / congestion</td><td>Oui (fenêtre glissante, Slow Start…)</td><td>Non</td></tr>
+          <tr><td>Usages typiques</td><td>Web (HTTP), SSH, transfert de fichiers (FTP), mail</td><td>DNS, streaming/VoIP, multicast</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-socket" class="def-bloc">
+      <h3>Socket</h3>
+      <p>Point de terminaison d'une communication réseau, identifié de façon unique par le couple <code>Adresse IP + Port</code> (et le protocole TCP ou UDP).</p>
+    </div>
+    <div id="def-controle-flux" class="def-bloc">
+      <h3>Contrôle de flux</h3>
+      <p>Régulation du débit entre l'émetteur et le récepteur (via le champ <code>fenêtre</code> de TCP) pour ne pas faire déborder le buffer de réception.</p>
+    </div>
+    <div id="def-controle-congestion" class="def-bloc">
+      <h3>Contrôle de congestion</h3>
+      <p>Mécanisme d'adaptation du débit d'émission à l'état global du réseau (routeurs et liens) pour éviter l'effondrement par saturation.</p>
+    </div>
+    <div id="def-rtt" class="def-bloc">
+      <h3>RTT (Round-Trip delay Time)</h3>
+      <p>Temps aller-retour entre l'envoi d'un segment et la réception de son acquittement.</p>
+    </div>
+    <div id="def-fenetre-glissante" class="def-bloc">
+      <h3>Fenêtre glissante</h3>
+      <p>Plage d'octets que l'émetteur a le droit d'envoyer sans avoir encore reçu d'acquittement ; elle avance au fur et à mesure des ACK reçus.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

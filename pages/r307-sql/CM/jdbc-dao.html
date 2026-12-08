@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. JDBC en Kotlin et Pattern DAO (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Cours R307 sur JDBC en Kotlin : pilote Oracle, SessionOracle, Statement, PreparedStatement, CallableStatement (REF CURSOR), transactions et pattern DAO.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/jdbc-dao.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="3. JDBC en Kotlin et Pattern DAO (R307)">
+  <meta property="og:description" content="Cours R307 sur JDBC en Kotlin : pilote Oracle, SessionOracle, Statement, PreparedStatement, CallableStatement (REF CURSOR), transactions et pattern DAO.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/jdbc-dao.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "3. JDBC en Kotlin et Pattern DAO", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/jdbc-dao.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>3. JDBC en Kotlin et Pattern DAO</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="jdbc" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. ARCHITECTURE JDBC -->
+  <section class="loi-card">
+    <h2>1. Principe et architecture de JDBC</h2>
+    <p><span class="terme" data-def="jdbc" tabindex="0">JDBC</span> (<em>Java DataBase Connectivity</em>, package <code>java.sql</code>) est une API standard qui permet à un programme Java ou Kotlin de parler à n'importe quel SGBDR. Si la base change, le code métier reste le même.</p>
+
+    <p>JDBC fonctionne sur deux niveaux :</p>
+    <ul>
+      <li><strong>L'API JDBC :</strong> les 8 interfaces standard utilisées par le développeur (<code>Driver</code>, <code>Connection</code>, <code>Statement</code>, <code>PreparedStatement</code>, <code>CallableStatement</code>, <code>ResultSet</code>, <code>DatabaseMetaData</code>, <code>ResultSetMetaData</code>).</li>
+      <li><strong>Le pilote (<em>driver</em>) :</strong> bibliothèque propre au SGBD (pour Oracle à l'IUT : <code>ojdbc8.jar</code> et <code>orai18n.jar</code>) qui traduit les appels JDBC vers le protocole natif du serveur Oracle.</li>
+    </ul>
+
+    <ol class="etapes">
+      <li><strong>Charger le driver</strong><small><code>oracle.jdbc.driver.OracleDriver</code></small></li>
+      <li><strong>Ouvrir la connexion</strong><small><code>DriverManager.getConnection(...)</code></small></li>
+      <li><strong>Créer un Statement</strong><small><code>Statement</code>, <code>Prepared</code> ou <code>Callable</code></small></li>
+      <li><strong>Exécuter &amp; lire</strong><small><code>ResultSet</code> ou entier affecté</small></li>
+      <li><strong>Fermer</strong><small><code>close()</code> sur les ressources</small></li>
+    </ol>
+  </section>
+
+  <!-- 2. CONNEXION ORACLE -->
+  <section class="loi-card">
+    <h2>2. Connexion à Oracle (<code>SessionOracle</code>)</h2>
+    <p>L'URL de connexion Oracle suit le format <code>jdbc:oracle:thin:@&lt;hote&gt;:&lt;port&gt;:&lt;sid&gt;</code> (à l'IUT de Nantes : serveur <code>172.26.82.31</code>, port <code>1521</code>, SID <code>xe</code>).</p>
+
+<pre data-lang="java"><code>package BD
+
+import java.sql.Connection
+import java.sql.DriverManager
+import java.sql.SQLException
+
+class SessionOracle(username: String, password: String) {
+    var conn: Connection? = null
+
+    init {
+        try {
+            Class.forName("oracle.jdbc.driver.OracleDriver")
+            conn = DriverManager.getConnection(
+                "jdbc:oracle:thin:@172.26.82.31:1521:xe",
+                username,
+                password
+            )
+            println("Connexion réussie")
+        } catch (ex: SQLException) {
+            println("Code erreur : ${ex.errorCode}")
+            println("Message Oracle : ${ex.message}")
+        }
+    }
+
+    fun getConnectionOracle(): Connection? = conn
+}</code></pre>
+
+    <div class="astuce">
+      <p>Quand une contrainte ou un trigger Oracle échoue, JDBC lève une <code>SQLException</code> dont <code>errorCode</code> contient le numéro Oracle (ex. <code>1</code> pour PK, <code>2291</code> pour FK, <code>20001..20999</code> pour tes triggers et procédures <code>RAISE_APPLICATION_ERROR</code>).</p>
+    </div>
+  </section>
+
+  <!-- 3. LES 3 TYPES DE STATEMENT -->
+  <section class="loi-card">
+    <h2>3. Les 3 types de Statement</h2>
+    <p>À partir de l'objet <code>Connection</code>, on crée l'objet d'exécution adapté au besoin :</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Interface</th><th>Création depuis <code>conn</code></th><th>Usage principal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Statement</code></td><td><code>conn.createStatement()</code></td><td>Requêtes SQL statiques sans paramètres dynamiques.</td></tr>
+          <tr><td><code>PreparedStatement</code></td><td><code>conn.prepareStatement(sql)</code></td><td>Requêtes paramétrées précompilées (<code>?</code>) : plus rapide et sûr contre l'injection SQL.</td></tr>
+          <tr><td><code>CallableStatement</code></td><td><code>conn.prepareCall(sql)</code></td><td>Appels de procédures stockées PL/SQL (<code>call pkg.proc(?, ...)</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Méthodes d'exécution</h3>
+    <ul>
+      <li><code>executeQuery()</code> : pour un <code>SELECT</code> ; retourne un <code>ResultSet</code>.</li>
+      <li><code>executeUpdate()</code> : pour <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE/DROP</code> ; retourne un <code>Int</code> (nombre de lignes modifiées).</li>
+      <li><code>execute()</code> : utilisé notamment pour les procédures stockées (ou les requêtes mixtes) ; retourne un booléen.</li>
+    </ul>
+
+    <h3><code>PreparedStatement</code> : requêtes précompilées</h3>
+    <p>Le SGBD analyse le plan d'exécution une seule fois, puis réutilise la requête en remplaçant chaque marqueur <code>?</code> (indexés à partir de <strong>1</strong>) via <code>setInt</code>, <code>setString</code>, <code>setNull</code>…</p>
+<pre data-lang="java"><code>val sql = "UPDATE employe SET salaire = ? WHERE nuempl = ?"
+val ps: PreparedStatement = conn!!.prepareStatement(sql)
+ps.setInt(1, 2600)
+ps.setInt(2, 37)
+val nbLignes = ps.executeUpdate()
+ps.close()</code></pre>
+
+    <h3><code>CallableStatement</code> : appel aux packages PL/SQL</h3>
+    <p>Pour une procédure du package <code>MAJ</code> (paramètres <code>IN</code> uniquement) :</p>
+<pre data-lang="java"><code>val callStmt: CallableStatement = conn!!.prepareCall("call MAJ.modifier_salaire(?, ?)")
+callStmt.setInt(1, 37)
+callStmt.setInt(2, 2600)
+callStmt.execute()
+callStmt.close()</code></pre>
+
+    <p>Pour une procédure du package <code>LECTURE</code> retournant un <code>REF CURSOR</code> (paramètre <code>OUT</code>), on enregistre le type curseur Oracle (constante <code>OracleTypes.CURSOR</code>, qui vaut <code>-10</code>) puis on caste le résultat en <code>ResultSet</code> :</p>
+<pre data-lang="java"><code>val callStmt: CallableStatement = conn!!.prepareCall("call LECTURE.liste_projets(?, ?)")
+callStmt.setInt(1, 30)
+callStmt.registerOutParameter(2, -10) // ou OracleTypes.CURSOR
+callStmt.execute()
+
+val rs = callStmt.getObject(2) as ResultSet
+while (rs.next()) {
+    println("${rs.getString(1)} - ${rs.getString(2)} (${rs.getInt(3)}h)")
+}
+rs.close()
+callStmt.close()</code></pre>
+  </section>
+
+  <!-- 4. RESULTSET ET VALEURS NULL -->
+  <section class="loi-card">
+    <h2>4. Exploitation d'un <code>ResultSet</code> et valeurs <code>NULL</code></h2>
+    <p>Un <span class="terme" data-def="resultset" tabindex="0">ResultSet</span> est un curseur côté client positionné <strong>avant</strong> la première ligne. Chaque appel à <code>rs.next()</code> avance d'une ligne et renvoie <code>false</code> à la fin.</p>
+
+<pre data-lang="java"><code>val stmt = conn!!.createStatement()
+val rs = stmt.executeQuery("SELECT nuempl, nomempl, salaire FROM employe")
+while (rs.next()) {
+    val id = rs.getInt("nuempl")          // par nom de colonne (ou index 1)
+    val nom = rs.getString("nomempl")
+    val sal = rs.getInt("salaire")
+    if (rs.wasNull()) {
+        println("$id $nom : salaire non renseigné")
+    } else {
+        println("$id $nom : $sal €")
+    }
+}
+rs.close()
+stmt.close()</code></pre>
+
+    <div class="piege">
+      <p><strong>Piège des valeurs <code>NULL</code> SQL :</strong> en Java/Kotlin, les méthodes primitives comme <code>getInt()</code> retournent <code>0</code> si la colonne vaut <code>NULL</code> en base (et <code>getBoolean()</code> retourne <code>false</code>, tandis que <code>getString()</code> retourne <code>null</code>). Pour savoir si la base contenait réellement <code>0</code> ou <code>NULL</code>, il faut tester <code>rs.wasNull()</code> <strong>juste après</strong> l'appel à <code>getInt()</code>.</p>
+    </div>
+  </section>
+
+  <!-- 5. TRANSACTIONS CÔTÉ CLIENT ET PATTERN DAO -->
+  <section class="loi-card">
+    <h2>5. Transactions côté Kotlin et Pattern DAO</h2>
+    <p>Par défaut en JDBC, <code>conn.autoCommit</code> vaut <code>true</code> : chaque instruction est validée immédiatement. Dès qu'une opération métier nécessite plusieurs requêtes atomiques (par exemple insérer dans <code>PROJET</code> puis dans <code>TRAVAIL</code> avec une FK différée), il faut désactiver l'auto-commit :</p>
+
+<pre data-lang="java"><code>try {
+    conn!!.autoCommit = false
+    // 1. Insertion dans PROJET
+    // 2. Insertion dans TRAVAIL
+    conn.commit()
+} catch (e: SQLException) {
+    conn?.rollback()
+    println("Transaction annulée : ${e.message}")
+} finally {
+    conn?.autoCommit = true
+}</code></pre>
+
+    <h3>Le Pattern <span class="terme" data-def="dao" tabindex="0">DAO (Data Access Object)</span></h3>
+    <p>Le projet Kotlin se découpe en 4 packages inspirés de l'architecture en couches :</p>
+    <ul>
+      <li><code>BD</code> : connexion technique (<code>SessionOracle</code>).</li>
+      <li><code>Bean</code> : classes de données Kotlin (<code>data class Employe</code>, <code>Projet</code>, <code>Travail</code>, <code>Service</code>, <code>Concerne</code>) reflétant les colonnes des tables.</li>
+      <li><code>DAO</code> : classes d'accès aux données exposant les opérations <strong>CRUD</strong> (<em>Create, Retrieve, Update, Delete</em>) et isolant tout le SQL/JDBC.</li>
+      <li><code>Application</code> : fonction <code>main</code> (logique applicative et tests).</li>
+    </ul>
+
+    <div class="a-retenir">
+      <p>Avec le pattern DAO, la couche application ne manipule que des objets Kotlin (<code>Projet</code>, <code>Employe</code>) et n'écrit jamais de SQL. On peut donc maintenir et optimiser les requêtes, ou même changer de stratégie (<code>Statement</code> → <code>PreparedStatement</code> → <code>CallableStatement</code>).</p>
+    </div>
+  </section>
+
+  <!-- 6. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><code>Statement</code> pour du SQL statique, <code>PreparedStatement</code> (<code>?</code>) pour du SQL paramétré sécurisé, <code>CallableStatement</code> pour les packages <code>MAJ</code> / <code>LECTURE</code>.</li>
+        <li><code>executeQuery()</code> pour les <code>SELECT</code>, <code>executeUpdate()</code> pour les DML, <code>execute()</code> pour les procédures.</li>
+        <li>Toujours fermer <code>ResultSet</code> et <code>Statement</code>, et encadrer les opérations multi-requêtes par <code>autoCommit = false</code> / <code>commit()</code> / <code>rollback()</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="tooltip">
+    <div class="def-bloc" id="def-jdbc">
+      <h3>JDBC</h3>
+      <p><em>Java DataBase Connectivity</em> : API standard du package <code>java.sql</code> permettant à Java/Kotlin de se connecter à tout SGBDR via un pilote.</p>
+    </div>
+    <div class="def-bloc" id="def-resultset">
+      <h3>ResultSet</h3>
+      <p>Objet représentant la table résultat d'une requête <code>SELECT</code>, parcourable ligne par ligne via <code>next()</code>.</p>
+    </div>
+    <div class="def-bloc" id="def-dao">
+      <h3>Pattern DAO</h3>
+      <p><em>Data Access Object</em> : patron de conception qui encapsule les requêtes SQL et le mapping vers les objets métier (CRUD).</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

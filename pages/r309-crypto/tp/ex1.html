@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercice 1 : nombres premiers (TP R309) | BUT Info Nantes</title>
+  <meta name="description" content="Tester si un nombre est premier en s'arrêtant à √n, puis lister les premiers avec le crible d'Ératosthène et regarder leur proportion. Code Python inclus.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Exercice 1 : nombres premiers (TP R309)">
+  <meta property="og:description" content="Tester si un nombre est premier en s'arrêtant à √n, puis lister les premiers avec le crible d'Ératosthène et regarder leur proportion. Code Python inclus.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex1.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- Configuration de MathJax pour afficher les formules mathématiques ($...$ et $$...$$) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    /* Spécifique à cette page */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); margin-top: 1rem; }
+    th, td { border: 1px solid var(--bordure-forte); padding: 0.75rem; text-align: left; }
+    th { background-color: var(--surface-2); }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp.html"}, {"@type": "ListItem", "position": 4, "name": "Exercice 1 : nombres premiers", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex1.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Exercice 1 : nombres premiers</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. QUESTION 1.1 -->
+  <section class="loi-card">
+    <h2>1. Question 1.1 - Le test de primalité et la borne $\sqrt{n}$</h2>
+    <ul>
+      <li><strong>Objectif :</strong> Démontrer que si un nombre $n$ n'est pas <span class="terme" data-def="premier">premier</span>, son plus petit diviseur strict est inférieur ou égal à $\sqrt{n}$, puis implémenter un test en Python.</li>
+      <li><strong>Démonstration :</strong> Soit $n = a \times b$ avec $1 < a \le b < n$. Si $a > \sqrt{n}$ et $b > \sqrt{n}$, alors leur produit $a \times b > \sqrt{n} \times \sqrt{n} = n$, ce qui est absurde. Par conséquent, l'un au moins des facteurs $a$ ou $b$ (le plus petit diviseur) doit nécessairement vérifier $\le \sqrt{n}$.</li>
+      <li><strong>Implémentation Python (`est_premier`) :</strong>
+        <pre><code>def est_premier(n: int) -> bool:
+    div = 2
+    if n == 0 or n == 1:
+        return False
+    while div * div <= n:
+        if n % div == 0:
+            return False
+        div += 1
+    return True</code></pre>
+      </li>
+      <li><strong>Indicateur :</strong> <span class="terme" data-def="complexite">Complexité temporelle</span> en $O(\sqrt{n})$ pour tester un nombre unique.</li>
+    </ul>
+  </section>
+
+  <!-- 2. QUESTION 1.2 -->
+  <section class="loi-card">
+    <h2>2. Question 1.2 - Liste, proportion et raréfaction</h2>
+    <ul>
+      <li><strong>Objectif :</strong> Générer la liste des nombres premiers inférieurs à $n$, calculer leur proportion et la comparer à la densité théorique $\frac{1}{\ln(n)}$.</li>
+      <li><strong>Version naïve :</strong></li>
+      <pre><code>def listePremiers(n : int):
+    i = 2
+    res = []
+    while i < n:
+        if est_premier(i):
+            res.append(i)
+        i+=1
+    return res</code></pre>
+      <li><strong>Stratégie algorithmique :</strong> Pour générer efficacement de grands volumes, on utilise le <span class="terme" data-def="crible">crible d'Ératosthène</span> plutôt qu'un test naïf répété.</li>
+      <li><strong>Code du crible d'Ératosthène :</strong>
+        <pre><code>def crible(n):
+    premiers = []
+    tab = [True] * (n + 1)
+    tab[0] = tab[1] = False
+    for i in range(2, n + 1):
+        if tab[i]:
+            premiers.append(i)
+            multiple = i * i
+            while multiple <= n:
+                tab[multiple] = False
+                multiple += i
+    return premiers</code></pre>
+      </li>
+      <li><strong>Code pour la comparaison :</strong>
+        <pre><code>def comparaison(n : int):
+    nbPremiers = crible(n) #listePremiers(n)
+
+    proportionObserve= len(nbPremiers)/n
+    proportionTheo = 1 / mt.log(n)
+
+    print(f"Pour n = {n}:")
+    #print(f"Nombre de premiers : {nbPremiers}")
+    print(f"Proportion observe : {proportionObserve:.4f}")
+    print(f"Proportion theorique : {proportionTheo:.4f}")
+    print("-" * 100)
+
+for n in list_nb_a_tester:
+    print(f"{n} est premier? : {est_premier(n)}")
+    comparaison(n)</code></pre>
+      <li><strong>Observation :</strong> Selon le <span class="terme" data-def="theoreme">théorème des nombres premiers</span>, la proportion de nombres premiers diminue progressivement à mesure que $n$ grandit.</li>
+    </ul>
+  </section>
+
+  <!-- SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse des méthodes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fonction</th>
+          <th>Rôle principal</th>
+          <th>Complexité / Limite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>est_premier(n)</strong></td>
+          <td>Teste si un entier $n$ est premier</td>
+          <td>$O(\sqrt{n})$ - Très efficace pour un grand $n$ isolé.</td>
+        </tr>
+        <tr>
+          <td><strong>crible(n)</strong></td>
+          <td>Génère tous les premiers $\le n$</td>
+          <td>$O(n \log \log n)$ - Limité par la mémoire RAM pour $n > 10^8$.</td>
+        </tr>
+        <tr>
+          <td><strong>comparaison(n)</strong></td>
+          <td>Compare $len(n)/n$ à $\frac{1}{\ln(n)}$</td>
+          <td>Illustre la <span class="terme" data-def="raréfaction">raréfaction</span> logarithmique.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INFOBULLE CONTENANT LES DÉFINITIONS PRÉ-CHARGÉES -->
+  <div id="tooltip">
+    <div id="def-premier" class="def-bloc">
+      <h3>Nombre premier</h3>
+      <p>Un entier naturel strictement supérieur à 1 qui n'admet que deux diviseurs distincts : 1 et lui-même (ex : 2, 3, 5, 7, 11...).</p>
+    </div>
+
+    <div id="def-complexite" class="def-bloc">
+      <h3>Complexité algorithmique ($\sqrt{n}$)</h3>
+      <p>Mesure le nombre d'opérations nécessaires. En s'arrêtant à $\sqrt{n}$, on passe de $n$ divisions (linéaire) à $\sqrt{n}$ (sous-linéaire).</p>
+    </div>
+
+    <div id="def-crible" class="def-bloc">
+      <h3>Crible d'Ératosthène</h3>
+      <p>Algorithme antique permettant de trouver tous les nombres premiers inférieurs à un entier donné en barrant (éliminant) les multiples successifs de chaque nombre premier.</p>
+    </div>
+
+    <div id="def-theoreme" class="def-bloc">
+      <h3>Théorème des nombres premiers</h3>
+      <p>Établit que la proportion de nombres premiers inférieurs à $n$ est approximativement inversement proportionnelle à son logarithme népérien : $\frac{1}{\ln(n)}$.</p>
+    </div>
+
+    <div id="def-raréfaction" class="def-bloc">
+      <h3>Raréfaction</h3>
+      <p>Phénomène par lequel les nombres premiers se font de plus en plus rares à mesure que l'on progresse vers l'infini, bien qu'il en existe une infinité.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) cible.classList.add('actif');
+      tooltip.style.display = 'block';
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+
+      terme.addEventListener('mouseenter', () => {
+        if (tactile.matches) return;
+        afficher(cle);
+      });
+
+      terme.addEventListener('mousemove', (e) => {
+        if (tactile.matches) return;
+        const decalage = 15;
+        let x = e.pageX + decalage;
+        let y = e.pageY + decalage;
+
+        if (x + tooltip.offsetWidth > window.innerWidth - 20) {
+          x = e.pageX - tooltip.offsetWidth - decalage;
+        }
+        if (x < 10) x = 10;
+
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      });
+
+      terme.addEventListener('mouseleave', () => {
+        if (tactile.matches) return;
+        masquer();
+      });
+
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) {
+          masquer();
+          return;
+        }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => {
+      if (tactile.matches) masquer();
+    });
+  </script>
+
+</body>
+</html>

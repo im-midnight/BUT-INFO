@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercice 4 : chiffrement affine (TP R309) | BUT Info Nantes</title>
+  <meta name="description" content="Chiffrer et déchiffrer un message avec le chiffrement affine dans Z/31Z en Python, puis s'échanger la clé avec Diffie-Hellman.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Exercice 4 : chiffrement affine (TP R309)">
+  <meta property="og:description" content="Chiffrer et déchiffrer un message avec le chiffrement affine dans Z/31Z en Python, puis s'échanger la clé avec Diffie-Hellman.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex4.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- Configuration de MathJax pour afficher les formules mathématiques ($...$ et $$...$$) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    /* Spécifique à cette page */
+    table { width: 100%; min-width: 650px; border-collapse: collapse; background: var(--surface); margin-top: 1rem; }
+    th, td { border: 1px solid var(--bordure-forte); padding: 0.65rem 0.9rem; text-align: center; vertical-align: middle; }
+    th { background-color: var(--surface-2); }
+    .note-box { padding: 0.75rem 1rem; margin-top: 0.75rem; font-size: 0.92rem; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R309 - Cryptographie et sécurité", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/indexCrypto.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp.html"}, {"@type": "ListItem", "position": 4, "name": "Exercice 4 : chiffrement affine", "item": "https://butinfo-iutnantes.vercel.app/pages/r309-crypto/tp/ex4.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Exercice 4 : chiffrement affine</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 4.1. DICTIONNAIRE DANS Z/31Z -->
+  <section class="loi-card">
+    <h2>4.1. Dictionnaire de correspondance dans $\mathbb{Z}/31\mathbb{Z}$</h2>
+    <ul>
+      <li><strong>Principe :</strong> On travaille dans l'anneau $\mathbb{Z}/31\mathbb{Z}$ (31 éléments numérotés de $0$ à $30$). Les lettres de l'alphabet occupent les positions $1$ à $26$, suivies de $4$ caractères spéciaux (positions $27$ à $30$), et la 31<sup>e</sup> position associée au caractère <code>':'</code> prend la valeur <mark>$0$</mark>.</li>
+      <li><strong>Code Python :</strong>
+<pre><code># Dictionnaire caractère -> valeur dans Z/31Z
+dico = {chr(64 + i): i for i in range(1, 31)}
+dico[':'] = 0
+
+# Dictionnaire inverse : valeur dans Z/31Z -> caractère
+dico_inverse = {valeur: cle for cle, valeur in dico.items()}
+
+print(dico)
+print(dico_inverse)</code></pre>
+      </li>
+      <li><strong>Aperçu des correspondances générées :</strong>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Caractère</th>
+                <td><code>':'</code></td>
+                <td><code>'A'</code></td>
+                <td><code>'B'</code></td>
+                <td><code>'C'</code></td>
+                <td>$\dots$</td>
+                <td><code>'Z'</code></td>
+                <td><code>'['</code></td>
+                <td><code>'\'</code></td>
+                <td><code>']'</code></td>
+                <td><code>'^'</code></td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Valeur dans $\mathbb{Z}/31\mathbb{Z}$</th>
+                <td><mark>$0$</mark></td>
+                <td>$1$</td>
+                <td>$2$</td>
+                <td>$3$</td>
+                <td>$\dots$</td>
+                <td>$26$</td>
+                <td>$27$</td>
+                <td>$28$</td>
+                <td>$29$</td>
+                <td>$30$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>Remarque :</strong> Avec <code>chr(64 + i)</code> pour $i \in \{1, \dots, 30\}$, les indices $1$ à $26$ donnent bien <code>'A'</code> à <code>'Z'</code> (codes ASCII 65 à 90), et les indices $27$ à $30$ donnent les caractères ASCII suivants (<code>'['</code>, <code>'\'</code>, <code>']'</code>, <code>'^'</code>)
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 4.2. FONCTION DE CHIFFREMENT AFFINE -->
+  <section class="loi-card">
+    <h2>4.2. Fonction de chiffrement <code>chiff_affine(mess, a, b)</code></h2>
+    <ul>
+      <li><strong>Formule mathématique :</strong> Pour chaque caractère $c$ du message, on calcule sa nouvelle position $y$ via la transformation <span class="terme" data-def="affine">affine</span> :
+        $$y \equiv a \times position(caractere) + b \pmod{31}$$
+      </li>
+      <li><strong>Code Python :</strong>
+<pre><code>def chiff_affine(mess, a, b):
+    res = ""
+    for c in mess:
+        if c in dico.keys():
+            position = dico[c]
+            newIndice = (a * position + b) % 31
+            res += dico_inverse[newIndice]
+    return res
+
+message1 = "ABCD"
+print(chiff_affine(message1, 2, 1))  # Affiche "CEGI"</code></pre>
+      </li>
+      <li><strong>Exemple pas à pas (avec $a = 2$, $b = 1$ sur <code>"ABCD"</code>) :</strong>
+        <ul>
+          <li><code>'A'</code> ($x = 1$) $\longrightarrow (2 \times 1 + 1) \bmod 31 = 3 \longrightarrow$ <code>'C'</code></li>
+          <li><code>'B'</code> ($x = 2$) $\longrightarrow (2 \times 2 + 1) \bmod 31 = 5 \longrightarrow$ <code>'E'</code></li>
+          <li><code>'C'</code> ($x = 3$) $\longrightarrow (2 \times 3 + 1) \bmod 31 = 7 \longrightarrow$ <code>'G'</code></li>
+          <li><code>'D'</code> ($x = 4$) $\longrightarrow (2 \times 4 + 1) \bmod 31 = 9 \longrightarrow$ <code>'I'</code></li>
+        </ul>
+        Le message chiffré renvoyé est donc <strong><code>"CEGI"</code></strong>.
+      </li>
+    </ul>
+  </section>
+
+  <!-- 4.3. FONCTION DE DÉCHIFFREMENT AFFINE -->
+  <section class="loi-card">
+    <h2>4.3. Fonction de déchiffrement <code>dechiff_affine(mess, a, b)</code></h2>
+    <ul>
+      <li><strong>Résolution mathématique dans $\mathbb{Z}/31\mathbb{Z}$ :</strong>
+        <br>Comme $31$ est un <span class="terme" data-def="premier">nombre premier</span>, $\mathbb{Z}/31\mathbb{Z}$ est un corps : tous les entiers $a \in \{1, \dots, 30\}$ sont premiers avec $31$ ($\operatorname{pgcd}(a, 31) = 1$) et admettent donc un <span class="terme" data-def="inverse">inverse modulaire</span> $a^{-1}$ modulo $31$.
+        <br>Pour retrouver la position initiale du caractère à partir de la position chiffrée $y$ :
+        $$a \times position(caractere) + b \equiv y \pmod{31}$$
+        $$a \times position(caractere) \equiv y - b \pmod{31}$$
+        $$position(caractere) \equiv a^{-1} \times (y - b) \pmod{31}$$
+      </li>
+      <li><strong>Code Python :</strong>
+<pre><code>def inverse_modulaire(a):
+    for i in range(31):
+        if (a * i) % 31 == 1:
+            return i
+    return None
+
+def dechiff_affine(mess, a, b):
+    res = ""
+    inverseA = inverse_modulaire(a)
+    for c in mess:
+        if c in dico.keys():
+            position = dico[c]
+            newIndice = (inverseA * (position - b)) % 31
+            res += dico_inverse[newIndice]
+    return res
+
+# Tests de vérification
+message2 = "ABCD"
+a = 2
+b = 1
+chiffre = chiff_affine(message2, a, b)
+assert chiffre != message2
+assert dechiff_affine(chiffre, a, b) == message2</code></pre>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 4.5. ÉCHANGE DE CLÉ SECRÈTE -->
+  <section class="loi-card">
+    <h2>4.5. Échange secret de la clé $(a, b)$ : protocole de Diffie-Hellman</h2>
+    <p>Pour échanger secrètement la clé $(a, b)$ sur un canal non sécurisé sans rencontre préalable, les deux correspondants (Alice et Bob) utilisent le <span class="terme" data-def="diffie-hellman">protocole d'échange de clés de Diffie-Hellman</span>, fondé sur la difficulté du <span class="terme" data-def="log-discret">logarithme discret</span> :</p>
+    <ol>
+      <li><strong>Paramètres publics :</strong> Alice et Bob conviennent publiquement d'un grand <span class="terme" data-def="premier">nombre premier</span> $p$ et d'un entier générateur $g$ tel que $1 &lt; g &lt; p$.</li>
+      <li><strong>Choix des secrets privés :</strong> Chacun choisit un entier secret qu'il conserve privé : $x$ pour Alice, $y$ pour Bob.</li>
+      <li><strong>Calcul et envoi des clés publiques :</strong>
+        <ul>
+          <li>Alice calcule $A = g^x \pmod{p}$ et l'envoie à Bob.</li>
+          <li>Bob calcule $B = g^y \pmod{p}$ et l'envoie à Alice.</li>
+        </ul>
+      </li>
+      <li><strong>Calcul du secret partagé :</strong> À réception, chacun élève la valeur reçue à la puissance de son propre secret :
+        <ul>
+          <li>Alice calcule : $S = B^x \pmod{p} = (g^y)^x \pmod{p} = g^{xy} \pmod{p}$</li>
+          <li>Bob calcule : $S = A^y \pmod{p} = (g^x)^y \pmod{p} = g^{xy} \pmod{p}$</li>
+        </ul>
+        Ils obtiennent le même secret <mark>$S$</mark> sans jamais l'avoir transmis sur le canal.
+      </li>
+      <li><strong>Dérivation du couple $(a, b)$ :</strong> Pour obtenir deux entiers dans $\mathbb{Z}/31\mathbb{Z}$, Alice et Bob exécutent le protocole deux fois (avec deux paires de secrets) ou dérivent deux valeurs à partir de $S$ (par fonction de hachage), en veillant à ce que $a \in \{1, \dots, 30\}$ (inversible modulo $31$) et $b \in \{0, \dots, 30\}$.</li>
+    </ol>
+    <div class="note-box">
+      <strong>Sécurité :</strong> Un espion interceptant $p$, $g$, $A$ et $B$ ne peut pas retrouver $x$ ni $y$ si $p$ est suffisamment grand, car résoudre $A \equiv g^x \pmod{p}$ (logarithme discret) est calculatoirement impraticable.
+    </div>
+  </section>
+
+  <!-- SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse de l'exercice</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>Fonction / Structure</th>
+          <th>Formule clé dans $\mathbb{Z}/31\mathbb{Z}$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>4.1</strong></td>
+          <td><code>dico</code> &amp; <code>dico_inverse</code></td>
+          <td>Bijection entre les $31$ caractères et $\{0, 1, \dots, 30\}$ (avec <code>':'</code> $\leftrightarrow 0$)</td>
+        </tr>
+        <tr>
+          <td><strong>4.2</strong></td>
+          <td><code>chiff_affine(mess, a, b)</code></td>
+          <td>$y \equiv a \cdot x + b \pmod{31}$</td>
+        </tr>
+        <tr>
+          <td><strong>4.3</strong></td>
+          <td><code>inverse_modulaire(a)</code> &amp; <code>dechiff_affine(mess, a, b)</code></td>
+          <td>$x \equiv a^{-1} \cdot (y - b) \pmod{31}$ (valide pour tout $a \not\equiv 0 \pmod{31}$)</td>
+        </tr>
+        <tr>
+          <td><strong>4.5</strong></td>
+          <td>Protocole de Diffie-Hellman</td>
+          <td>Secret partagé $S \equiv g^{xy} \pmod{p}$ pour dériver $(a, b)$</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INFOBULLE DES DÉFINITIONS -->
+  <div id="tooltip">
+    <div id="def-affine" class="def-bloc">
+      <h3>Chiffrement affine</h3>
+      <p>Méthode de chiffrement par substitution monoalphabétique où chaque lettre de rang $x$ est transformée via une fonction affine $f(x) = (ax + b)  mod n$, avec $\operatorname{pgcd}(a, n) = 1$.</p>
+    </div>
+
+    <div id="def-premier" class="def-bloc">
+      <h3>Nombre premier et $\mathbb{Z}/p\mathbb{Z}$</h3>
+      <p>Lorsque $p$ est premier (ici $p = 31$), tout entier non nul modulo $p$ est premier avec $p$. Ainsi, tous les éléments de $\{1, \dots, 30\}$ sont inversibles dans $\mathbb{Z}/31\mathbb{Z}$.</p>
+    </div>
+
+    <div id="def-inverse" class="def-bloc">
+      <h3>Inverse modulaire ($a^{-1}$)</h3>
+      <p>Un entier $u$ tel que $a \times u \equiv 1 \pmod{n}$. Il permet d'annuler la multiplication par $a$ lors du déchiffrement.</p>
+    </div>
+
+    <div id="def-diffie-hellman" class="def-bloc">
+      <h3>Protocole de Diffie-Hellman</h3>
+      <p>Méthode cryptographique inventée en 1976 permettant à deux personnes de générer un secret partagé sur un canal non sécurisé sans jamais transmettre ce secret directement.</p>
+    </div>
+
+    <div id="def-log-discret" class="def-bloc">
+      <h3>Problème du logarithme discret</h3>
+      <p>Étant donnés $g$, $p$ et $A \equiv g^x \pmod{p}$, il est facile de calculer $A$ à partir de $x$, mais extrêmement difficile de retrouver l'exposant $x$ à partir de $A$ lorsque $p$ est grand.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+
+      terme.addEventListener('mouseenter', () => {
+        if (tactile.matches) return;
+        afficher(cle);
+      });
+
+      terme.addEventListener('mousemove', (e) => {
+        if (tactile.matches) return;
+        const decalage = 15;
+        let x = e.pageX + decalage;
+        let y = e.pageY + decalage;
+
+        if (x + tooltip.offsetWidth > window.innerWidth - 20) {
+          x = e.pageX - tooltip.offsetWidth - decalage;
+        }
+        if (x < 10) x = 10;
+
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      });
+
+      terme.addEventListener('mouseleave', () => {
+        if (tactile.matches) return;
+        masquer();
+      });
+
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) {
+          masquer();
+          return;
+        }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => {
+      if (tactile.matches) masquer();
+    });
+  </script>
+
+</body>
+</html>

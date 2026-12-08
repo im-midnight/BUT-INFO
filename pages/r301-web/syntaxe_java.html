@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. JDK (R301) | BUT Info Nantes</title>
+  <meta name="description" content="Compilation et JVM, structure d'un programme, types, boucles, POO, collections comme ArrayList et HashMap, forEach, streams et exceptions.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r301-web/syntaxe_java.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="1. JDK (R301)">
+  <meta property="og:description" content="Compilation et JVM, structure d'un programme, types, boucles, POO, collections comme ArrayList et HashMap, forEach, streams et exceptions.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r301-web/syntaxe_java.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <style>
+    /* Spécifique à cette page */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); margin-top: 1rem; }
+    th, td { border: 1px solid var(--bordure-forte); padding: 0.75rem; text-align: left; }
+    th { background-color: var(--surface-2); }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R301 - Développement web", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/indexWeb.html"}, {"@type": "ListItem", "position": 3, "name": "Cours", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/cours.html"}, {"@type": "ListItem", "position": 4, "name": "1. JDK", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/syntaxe_java.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>1. JDK</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="jvm">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 0. COMPRENDRE LE PARADIGME : DE QUOI PARLE-T-ON ? -->
+  <section class="loi-card">
+    <h2>0. Le cycle de vie d'un programme</h2>
+    <ul>
+      <li><strong>Le fichier source :</strong> Un fichier texte contenant nos instructions (ex: <code>Main.java</code>).</li>
+      <li><strong>La <span class="terme" data-def="compilation">compilation</span> :</strong> Un outil nommé <code>javac</code> traduit ce code en <span class="terme" data-def="bytecode">bytecode</span> (un fichier <code>Main.class</code>).</li>
+      <li><strong>L'exécution par la <span class="terme" data-def="jvm">JVM</span> :</strong> Cette machine virtuelle lit ce bytecode et le traduit à la volée pour ton système (Windows, Mac ou Linux).</li>
+    </ul>
+  </section>
+
+  <!-- 1. LA STRUCTURE MINIMALE -->
+  <section class="loi-card">
+    <h2>1. La structure minimale</h2>
+    <ul>
+      <li><strong>Le principe :</strong> En Java, tout le code s'écrit dans une <span class="terme" data-def="classe">classe</span>.</li>
+      <li><strong>Le fichier modèle :</strong> Le fichier porte exactement le même nom que la classe publique (ici <code>Main.java</code>).</li>
+      <li><strong>Le code de démarrage :</strong>
+<pre><code>public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bonjour le monde !");
+    }
+}</code></pre>
+      </li>
+      <li><strong>Anatomie des mots-clés :</strong>
+        <ul>
+          <li><code>public</code> : accessible depuis n'importe quelle autre classe.</li>
+          <li><code>static</code> : la méthode s'appelle sans créer d'<span class="terme" data-def="objet">objet</span> avant.</li>
+          <li><code>void</code> : la méthode ne renvoie rien.</li>
+          <li><code>main(...)</code> : le nom de la méthode que la JVM cherche pour lancer le programme.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 2. LE TYPAGE DES DONNÉES -->
+  <section class="loi-card">
+    <h2>2. Les variables et le typage statique</h2>
+    <ul>
+      <li><strong>Le mécanisme :</strong> Java utilise un <span class="terme" data-def="typage">typage statique</span>. Chaque variable déclare à l'avance le type de ce qu'elle contient.</li>
+      <li><strong>Types primitifs (la valeur est stockée directement) :</strong>
+        <ul>
+          <li><code>int</code> : stocke un nombre entier sans virgule (ex: <code>int age = 25;</code>).</li>
+          <li><code>double</code> : stocke un nombre décimal à virgule (ex: <code>double prix = 19.99;</code>).</li>
+          <li><code>boolean</code> : vaut <code>true</code> ou <code>false</code>.</li>
+          <li><code>char</code> : un seul caractère, entre apostrophes (ex: <code>char note = 'A';</code>).</li>
+        </ul>
+      </li>
+      <li><strong>Types objets (la variable contient une référence vers l'objet) :</strong>
+        <ul>
+          <li><code>String</code> : une chaîne de caractères entre guillemets (ex: <code>String nom = "Alice";</code>). Elle est <span class="terme" data-def="immutabilite">immuable</span>.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 3. FLUX D'EXÉCUTION ET DÉCISIONS -->
+  <section class="loi-card">
+    <h2>3. Boucles et conditions</h2>
+    <ul>
+      <li><strong>Les conditions :</strong> 
+<pre><code>int score = 75;
+
+if (score >= 50) {
+    System.out.println("Réussi");
+} else {
+    System.out.println("Échoué");
+}</code></pre>
+      </li>
+      <li><strong>Les boucles :</strong>  
+        <ul>
+          <li><code>for</code> : utilisée lorsqu'on connaît à l'avance le nombre d'itérations à effectuer.
+<pre><code>for (int i = 0; i < 5; i++) {
+    System.out.println("Tour n° " + i);
+}</code></pre>
+          </li>
+          <li><code>while</code> : répète une tâche tant qu'une condition reste vraie.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 4. LA PROGRAMMATION ORIENTÉE OBJET -->
+  <section class="loi-card">
+    <h2>4. La programmation orientée objet (POO) : classes, héritage et interfaces</h2>
+    <ul>
+      <li><strong>Structure d'une classe :</strong> Une classe regroupe des <span class="terme" data-def="attribut">attributs</span> (variables) et des <span class="terme" data-def="methode">méthodes</span> (actions).
+<pre><code>public class Etudiant {
+    // 1. Attributs privés (Encapsulation)
+    private String nom;
+    private int taille;
+
+    // 2. Constructeur
+    public Etudiant(String nom, int taille) {
+        this.nom = nom;
+        this.taille = taille;
+    }
+
+    public void signeSowesign() {
+        System.out.println(this.nom + " a signé");
+    }
+}</code></pre>
+      </li>
+      <li><strong>Instanciation :</strong> On crée des objets à partir de la classe avec le mot-clé <code>new</code>.
+<pre><code>Etudiant g1 = new Etudiant("Bruce", 165);
+g1.signeSowesign();</code></pre>
+      </li>
+      <li><strong>L'<span class="terme" data-def="encapsulation">encapsulation</span> :</strong> Le mot <code>private</code> empêche le code des autres classes de modifier directement les données d'un objet.</li>
+      
+      <li><strong>L'héritage (<span class="terme" data-def="extends">extends</span>) :</strong> Permet à une classe fille de récupérer tous les attributs et méthodes d'une classe mère pour les étendre ou les modifier.
+<pre><code>// Classe Mère
+public class Personne {
+    protected String nom;
+    public void respirer() { System.out.println("Je respire"); }
+}
+
+// Classe Fille qui hérite de Personne
+public class Etudiant <span class="terme" data-def="extends">extends</span> Personne {
+    private int niveau;
+
+    public Etudiant(String nom, int niveau) {
+        this.nom = nom; // Hérité de Personne
+        this.niveau = niveau;
+    }
+}</code></pre>
+      </li>
+
+      <li><strong>Les contrats et interfaces (<span class="terme" data-def="implements">implements</span>) :</strong> Une interface est une liste de méthodes abstraites obligatoires. Une classe utilise <code>implements</code> pour s'engager à les coder.
+<pre><code>public interface Travailleur {
+    void travailler(); // Pas de corps, juste la signature
+}
+
+public class Developpeur <span class="terme" data-def="implements">implements</span> Travailleur {
+    @Override
+    public void travailler() {
+        System.out.println("Je code en Java !");
+    }
+}</code></pre>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 5. LES STRUCTURES DE DONNÉES -->
+  <section class="loi-card">
+    <h2>5. Les structures de données et leurs méthodes principales</h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Structure</th>
+          <th>Action / Méthode</th>
+          <th>Exemple d'utilisation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>T[]</code> (Tableau fixe)</td>
+          <td>Déclaration &amp; Lecture/Écriture par index</td>
+          <td><code>int[] notes = {10, 15, 12};</code><br><code>notes[0] = 18;</code> (Modifier)<br><code>int x = notes[1];</code> (Lire)</td>
+        </tr>
+        <tr>
+          <td><span class="terme" data-def="arraylist">ArrayList&lt;E&gt;</span></td>
+          <td><strong>Ajouter :</strong> <code>add(valeur)</code><br><strong>Lire :</strong> <code>get(index)</code><br><strong>Modifier :</strong> <code>set(index, valeur)</code><br><strong>Supprimer :</strong> <code>remove(index / objet)</code></td>
+          <td><code>List&lt;String&gt; f = new ArrayList&lt;&gt;();</code><br><code>f.add("Pomme");</code> (Ajout)<br><code>f.remove(0);</code> (Suppression)</td>
+        </tr>
+        <tr>
+          <td><code>HashSet&lt;E&gt;</code></td>
+          <td><strong>Ajouter :</strong> <code>add(valeur)</code><br><strong>Vérifier :</strong> <code>contains(valeur)</code><br><strong>Supprimer :</strong> <code>remove(valeur)</code></td>
+          <td><code>Set&lt;String&gt; set = new HashSet&lt;&gt;();</code><br><code>set.add("Rouge");</code><br><code>boolean existe = set.contains("Rouge");</code></td>
+        </tr>
+        <tr>
+          <td><span class="terme" data-def="hashmap">HashMap&lt;K, V&gt;</span></td>
+          <td><strong>Ajouter/Modifier :</strong> <code>put(clé, valeur)</code><br><strong>Lire :</strong> <code>get(clé)</code><br><strong>Supprimer :</strong> <code>remove(clé)</code><br><strong>Vérifier :</strong> <code>containsKey(clé)</code></td>
+          <td><code>Map&lt;Integer, String&gt; map = new HashMap&lt;&gt;();</code><br><code>map.put(1, "Alice");</code><br><code>String nom = map.get(1);</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Exemples de code complets :</h3>
+<pre><code>// 1. Les Tableaux
+int[] monTableau = new int[5]; // Crée un tableau de 5 entiers (valeur par défaut : 0)
+monTableau[0] = 10;            // Affectation de la première valeur
+int[] monTableau = { 1, 2, 3, 4 }; 
+String[] saisons = { "Printemps", "Été", "Automne", "Hiver" };
+int[][] matrice = new int[3][3];
+
+
+// 2. ArrayList : Ajout et suppression
+List&lt;String&gt; fruits = new ArrayList&lt;&gt;();
+fruits.add("Pomme");    // Ajoute à la fin
+fruits.add(0, "Banane"); // Insère à l'index 0
+fruits.remove("Pomme");  // Supprime par valeur (ou fruits.remove(0) par index)
+
+// 3. HashMap : Insertion et récupération par clé
+Map&lt;String, String&gt; capitales = new HashMap&lt;&gt;();
+capitales.put("France", "Paris");
+capitales.put("Italie", "Rome");
+String cap = capitales.get("France"); // Renvoie "Paris"
+capitales.remove("Italie");           // Supprime la paire liée à la clé "Italie"</code></pre>
+  </section>
+
+  <!-- 6. PARCOURIR LES COLLECTIONS -->
+  <section class="loi-card">
+    <h2>6. Parcourir une structure de données</h2>
+    
+    <h3>A. La boucle classique avec index</h3>
+    <p>On utilise un compteur <code>i</code>, de 0 jusqu'à la taille de la liste, pour récupérer chaque élément par sa position.</p>
+<pre><code>List&lt;String&gt; prenoms = List.of("Alice", "Bob", "Charlie");
+
+for (int i = 0; i &lt; prenoms.size(); i++) {
+    String prenom = prenoms.get(i); // Récupère l'élément à l'index i
+    System.out.println("À l'index " + i + " : " + prenom);
+}</code></pre>
+
+    <h3>B. La méthode <span class="terme" data-def="foreach">forEach</span> et les lambdas</h3>
+    <p>Elle applique une instruction à chaque élément de la collection, sans compteur.</p>
+<pre><code>prenoms.forEach(prenom -> System.out.println("Bonjour " + prenom));</code></pre>
+
+    <h3>C. forEach sur une HashMap (dictionnaire)</h3>
+    <p>Pour parcourir les paires clé/valeur :</p>
+<pre><code>Map&lt;String, Double&gt; prix = Map.of("Café", 1.50, "Thé", 2.00);
+
+prix.forEach((nom, tarif) -> {
+    System.out.println(nom + " coûte " + tarif + " €");
+});</code></pre>
+
+    <h3>D. Iterator et Streams</h3>
+    <ul>
+      <li><strong>L' <span class="terme" data-def="iterator">Iterator</span> :</strong> Utile si tu dois modifier ou supprimer des éléments pendant le parcours sans faire planter le programme.
+<pre><code>List&lt;Integer&gt; notes = new ArrayList&lt;&gt;(List.of(8, 12, 15, 5));
+Iterator&lt;Integer&gt; it = notes.iterator();
+
+while (it.hasNext()) {
+    if (it.next() &lt; 10) {
+        it.remove(); // Supprime proprement l'élément courant
+    }
+}</code></pre>
+      </li>
+      <li><strong>L'API <span class="terme" data-def="stream">Stream</span> :</strong> Style fonctionnel pour filtrer et transformer les données en une seule ligne.
+<pre><code>List&lt;String&gt; villes = List.of("Paris", "Lyon", "Marseille", "Lille");
+
+villes.stream()
+      .filter(v -&gt; v.startsWith("L"))
+      .forEach(System.out::println); // Affiche Lyon puis Lille</code></pre>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 7. GESTION DES EXCEPTIONS -->
+  <section class="loi-card">
+    <h2>7. La gestion des erreurs (<span class="terme" data-def="exception">Exceptions</span>)</h2>
+    <p>Pour éviter qu'un programme ne plante brutalement lors d'un imprévu (fichier introuvable, division par zéro, etc.).</p>
+<pre><code>try {
+    int resultat = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println("Erreur : Division par zéro impossible !");
+} finally {
+    System.out.println("Ce bloc s'exécute toujours (nettoyage, fermeture de fichier...).");
+}</code></pre>
+  </section>
+
+  <!-- INFOBULLE CONTENANT LES DÉFINITIONS PRÉ-CHARGÉES -->
+  <div id="tooltip">
+    <div id="def-jvm" class="def-bloc">
+      <h3>JVM (Java Virtual Machine)</h3>
+      <p>Le logiciel qui exécute le bytecode Java, quel que soit le système d'exploitation (Windows, macOS, Linux).</p>
+      <ul>
+        <li>C'est ce qui rend Java portable : pas besoin de réécrire le code selon la machine.</li>
+      </ul>
+    </div>
+
+    <div id="def-compilation" class="def-bloc">
+      <h3>Compilation</h3>
+      <p>La traduction du code source écrit par un humain en un format que la machine sait exécuter.</p>
+      <ul>
+        <li>En Java, c'est le compilateur <code>javac</code> qui fait cette traduction.</li>
+      </ul>
+    </div>
+
+    <div id="def-bytecode" class="def-bloc">
+      <h3>Bytecode</h3>
+      <p>Le langage intermédiaire produit par le compilateur Java (les fichiers d'extension <code>.class</code>).</p>
+      <ul>
+        <li>Ni un humain ni le processeur ne le lisent directement : c'est la JVM qui l'exécute.</li>
+      </ul>
+    </div>
+
+    <div id="def-classe" class="def-bloc">
+      <h3>Classe</h3>
+      <p>Le moule qui décrit ce que les objets auront (attributs) et sauront faire (méthodes).</p>
+      <ul>
+        <li>Sans classe, impossible de fabriquer des objets ni d'écrire des instructions en Java.</li>
+      </ul>
+    </div>
+
+    <div id="def-objet" class="def-bloc">
+      <h3>Objet (ou instance)</h3>
+      <p>Un exemplaire créé en mémoire à partir d'une classe.</p>
+      <ul>
+        <li>Chaque objet possède ses propres valeurs pour ses attributs (ex: deux guerriers distincts avec des noms différents).</li>
+      </ul>
+    </div>
+
+    <div id="def-typage" class="def-bloc">
+      <h3>Typage statique</h3>
+      <p>Le programmeur doit indiquer à l'avance le type de chaque variable.</p>
+      <ul>
+        <li>Empêche par exemple de mettre du texte dans une variable prévue pour des nombres, ce qui évite beaucoup de bugs.</li>
+      </ul>
+    </div>
+
+    <div id="def-immutabilite" class="def-bloc">
+      <h3>Immutabilité</h3>
+      <p>Caractéristique d'une donnée qui ne peut plus être modifiée une fois écrite en mémoire.</p>
+      <ul>
+        <li>Quand on manipule un <code>String</code>, Java crée un nouveau texte sans toucher à l'original.</li>
+      </ul>
+    </div>
+
+    <div id="def-attribut" class="def-bloc">
+      <h3>Attribut (ou champ)</h3>
+      <p>Une caractéristique ou variable interne qui décrit l'état d'un objet.</p>
+      <ul>
+        <li>Exemple : la couleur d'une voiture, l'âge d'un utilisateur ou le solde d'un compte bancaire.</li>
+      </ul>
+    </div>
+
+    <div id="def-methode" class="def-bloc">
+      <h3>Méthode</h3>
+      <p>Une action ou fonction qu'un objet est capable d'accomplir sur commande.</p>
+      <ul>
+        <li>Exemple : freiner, calculer un résultat, ou afficher un message à l'écran.</li>
+      </ul>
+    </div>
+
+    <div id="def-encapsulation" class="def-bloc">
+      <h3>Encapsulation</h3>
+      <p>Le principe qui consiste à bloquer l'accès direct aux attributs d'un objet (avec <code>private</code>).</p>
+      <ul>
+        <li>Oblige le reste du programme à passer par des méthodes contrôlées pour consulter ou modifier une donnée.</li>
+      </ul>
+    </div>
+
+    <div id="def-extends" class="def-bloc">
+      <h3>Héritage (extends)</h3>
+      <p>Permet à une classe fille de récupérer automatiquement les attributs et méthodes d'une classe mère pour éviter de dupliquer le code.</p>
+    </div>
+
+    <div id="def-implements" class="def-bloc">
+      <h3>Interface (implements)</h3>
+      <p>Un contrat : la classe qui l'implémente doit écrire toutes les méthodes définies par l'interface.</p>
+    </div>
+
+    <div id="def-arraylist" class="def-bloc">
+      <h3>ArrayList</h3>
+      <p>Un tableau dynamique qui agrandit ou réduit automatiquement sa taille selon les besoins.</p>
+      <ul>
+        <li>On ajoute et on supprime des éléments sans fixer de taille au départ.</li>
+      </ul>
+    </div>
+
+    <div id="def-hashmap" class="def-bloc">
+      <h3>HashMap</h3>
+      <p>Une structure en paires clé-valeur (comme un annuaire où le nom est la clé et le numéro la valeur).</p>
+      <ul>
+        <li>On retrouve une valeur directement par sa clé, sans parcourir toute la liste.</li>
+      </ul>
+    </div>
+
+    <div id="def-foreach" class="def-bloc">
+      <h3>Méthode forEach()</h3>
+      <p>Une méthode des collections Java qui applique une action (exprimée sous forme de fonction lambda) à chaque élément.</p>
+      <ul>
+        <li>La boucle tient en une ligne.</li>
+      </ul>
+    </div>
+
+    <div id="def-iterator" class="def-bloc">
+      <h3>Iterator</h3>
+      <p>Un pointeur de parcours qui se déplace élément par élément dans une collection.</p>
+      <ul>
+        <li>Permet de supprimer des éléments pendant la lecture sans faire planter le programme.</li>
+      </ul>
+    </div>
+
+    <div id="def-stream" class="def-bloc">
+      <h3>Stream (API)</h3>
+      <p>Un tapis roulant de données sur lequel on applique des filtres et des transformations en chaîne.</p>
+      <ul>
+        <li>Le traitement tient en quelques lignes.</li>
+      </ul>
+    </div>
+
+    <div id="def-exception" class="def-bloc">
+      <h3>Exception</h3>
+      <p>Un événement d'erreur émis par le programme lorsqu'une situation anormale se produit.</p>
+      <ul>
+        <li>Si elle n'est pas "attrapée" (catch), elle interrompt immédiatement l'exécution de l'application.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+
+    termes.forEach(terme => {
+      // 1. Affichage au survol
+      terme.addEventListener('mouseenter', () => {
+        const cle = terme.getAttribute('data-def');
+
+        // Masquer tous les blocs puis afficher le bon
+        blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+        const cible = document.getElementById('def-' + cle);
+        if (cible) {
+          cible.classList.add('actif');
+          tooltip.style.display = 'block';
+        }
+      });
+
+      // 2. Positionnement dynamique suivant la souris
+      terme.addEventListener('mousemove', (e) => {
+        const decalage = 15;
+        const marge = 12; // Marge minimale par rapport aux bords de l'écran
+
+        // Largeur réelle de l'infobulle
+        const tipWidth = tooltip.offsetWidth;
+        
+        // Position initiale : à droite du curseur
+        let x = e.pageX + decalage;
+        let y = e.pageY + decalage;
+
+        // Calcul par rapport au viewport (fenêtre visible)
+        const clientX = e.clientX;
+
+        // 1. Si ça dépasse à droite, on la met à gauche du curseur
+        if (clientX + decalage + tipWidth > window.innerWidth - marge) {
+          x = e.pageX - tipWidth - decalage;
+        }
+
+        // 2. Sécurité bord gauche
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+        if (x < scrollX + marge) {
+          x = scrollX + marge;
+        }
+
+        // 3. Sécurité verticale : si elle dépasse en bas de l'écran
+        const tipHeight = tooltip.offsetHeight;
+        if (e.clientY + decalage + tipHeight > window.innerHeight - marge) {
+          y = e.pageY - tipHeight - decalage;
+        }
+
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      });
+
+      // 3. Masquage à la sortie
+      terme.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+    });
+  </script>
+
+</body>
+</html>

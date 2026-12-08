@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agents conversationnels et anthropomorphisme (R310) | BUT Info Nantes</title>
+  <meta name="description" content="Pourquoi on prête des qualités humaines aux chatbots : déterminants, indices d'identité, verbaux et non verbaux, résultats de l'article étudié.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/anthropomorphisme.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Agents conversationnels et anthropomorphisme (R310)">
+  <meta property="og:description" content="Pourquoi on prête des qualités humaines aux chatbots : déterminants, indices d'identité, verbaux et non verbaux, résultats de l'article étudié.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/anthropomorphisme.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R310 - Initiation à l'IA générative", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/indexIaGenerative.html"}, {"@type": "ListItem", "position": 3, "name": "Cours", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/cours.html"}, {"@type": "ListItem", "position": 4, "name": "4. Agents conversationnels et anthropomorphisme", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/anthropomorphisme.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>4. Agents conversationnels et anthropomorphisme</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="anthropomorphisme" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <section class="loi-card">
+    <h2>1. De quoi parle l'article ?</h2>
+    <p>Cette fiche résume l'article étudié en TD : <em>Texting with Humanlike Conversational Agents: Designing for Anthropomorphism</em> (Seeger, Pfeiffer et Heinzl, <em>Journal of the Association for Information Systems</em>, 2021). La question : <strong>qu'est-ce qui pousse les utilisateurs à voir un chatbot comme un humain ?</strong></p>
+    <p>Un <span class="terme" data-def="agent-conv" tabindex="0">agent conversationnel</span> (CA, ou chatbot) est une interface en langage naturel qui imite la communication entre humains. Parce qu'il imite, il pose forcément la question de l'<span class="terme" data-def="anthropomorphisme" tabindex="0">anthropomorphisme</span> : attribuer des qualités humaines (conscience, intentions, émotions) à quelque chose qui n'est pas humain.</p>
+    <h3>Pourquoi c'est important</h3>
+    <p>L'anthropomorphisme change la façon dont on perçoit l'agent et dont on se comporte avec lui :</p>
+    <ul>
+      <li>on lui prête des intentions et des motivations ;</li>
+      <li>on lui fait plus <strong>confiance</strong> et on se sent plus <strong>proche</strong> de lui ;</li>
+      <li>on a des réactions sociales : par exemple, face à un agent très « humain », on révèle moins d'informations peu flatteuses sur soi.</li>
+    </ul>
+    <div class="astuce">
+      <p>C'est le lien avec le cours 2 : l'anthropomorphisme fait monter la confiance, parfois de façon excessive (effet de halo, biais d'automatisation).</p>
+    </div>
+  </section>
+
+  <section class="loi-card">
+    <h2>2. Les 3 déterminants de l'anthropomorphisme</h2>
+    <p>L'article s'appuie sur la théorie psychologique de l'anthropomorphisme (Epley et al., 2007). Trois choses font qu'on anthropomorphise plus ou moins :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Déterminant</th><th>Ce que c'est</th><th>Dans un chatbot, ça correspond à…</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cognitif</strong></td><td>Plus l'objet ressemble à un humain (aspect, comportement), plus on mobilise nos connaissances sur les humains pour le comprendre.</td><td>la <strong>conception</strong> de l'agent : les indices humains qu'on lui donne</td></tr>
+          <tr><td><strong>Motivationnel</strong></td><td>Deux besoins : la <span class="terme" data-def="socialite" tabindex="0">motivation de socialité</span> (besoin de lien social) et la <span class="terme" data-def="effectance" tabindex="0">motivation d'effectance</span> (besoin de comprendre et de contrôler son environnement).</td><td>la <strong>tâche</strong> que fait l'agent : « humaine » ou « de machine »</td></tr>
+          <tr><td><strong>Dispositionnel</strong></td><td>Chaque personne a sa propre tendance à anthropomorphiser (culture, éducation, expériences, style de réflexion).</td><td>l'<strong>utilisateur</strong> lui-même</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les auteurs relient ces trois déterminants au modèle de conception centrée utilisateur PACT (<em>People, Activities, Contexts, Technologies</em>) : la technologie pour le cognitif, les activités et contextes pour le motivationnel, les personnes pour le dispositionnel.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3. Les indices anthropomorphes</h2>
+    <p>C'est le tableau à savoir (« Table 2 » de l'article, utilisé dans le TD). Les indices qu'un concepteur peut donner à un chatbot se rangent en trois dimensions :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Dimension</th><th>Indice</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2"><strong>Identité humaine</strong><br><small>stable, ce qu'il « est »</small></td><td>Représentation visuelle humaine</td><td>avatar humain, photo de visage, robot humanoïde</td></tr>
+          <tr><td>Informations démographiques</td><td>un prénom, un genre, un âge, une origine</td></tr>
+          <tr><td rowspan="4"><strong>Verbal</strong><br><small>ce qu'il dit et comment</small></td><td>Dialogue social</td><td>« Salut, ça va ? », anecdotes, questions hors sujet (« Il fait beau à Berlin ? »)</td></tr>
+          <tr><td>Expressions d'émotion</td><td>« Désolé », « Bravo ! », « Je suis inquiet »</td></tr>
+          <tr><td>Style verbal</td><td>parler de soi (« je », « moi »), voix active, varier les mots et les phrases</td></tr>
+          <tr><td>Réponses adaptées au contexte</td><td>ajuster la réponse à ce que l'utilisateur vient de dire</td></tr>
+          <tr><td rowspan="3"><strong>Non verbal</strong><br><small>tout ce qui n'est pas des mots</small></td><td>Émoticônes</td><td>😊 😉 👍</td></tr>
+          <tr><td>Indices temporels</td><td>répondre avec un délai, comme si on écrivait ou réfléchissait</td></tr>
+          <tr><td>Tour de parole</td><td>les trois petits points, « est en train d'écrire… »</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les indices verbaux et non verbaux montrent deux formes d'intelligence humaine : l'<strong>intelligence cognitive</strong> (répondre de façon adaptée au problème) et l'<strong>intelligence émotionnelle</strong> (réagir aux émotions de l'autre, par exemple avec un émoji bien placé).</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>4. Les hypothèses et les résultats</h2>
+    <p>Les auteurs ont fait une expérience en ligne avec près de 500 participants, en faisant varier les indices du chatbot, le type de tâche et en mesurant la tendance de chacun à anthropomorphiser.</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Hypothèse</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>H1a : des indices d'identité humaine, seuls, augmentent l'anthropomorphisme</td><td>Non confirmée</td></tr>
+          <tr><td>H1b : des indices verbaux, seuls, l'augmentent</td><td>Non confirmée</td></tr>
+          <tr><td>H1c : des indices non verbaux, seuls, l'augmentent</td><td>Non confirmée : ils le <strong>diminuent</strong></td></tr>
+          <tr><td>Combinaisons d'indices</td><td>Non verbal + verbal : positif. Non verbal + identité humaine : positif. Les trois ensemble : pas mieux.</td></tr>
+          <tr><td>H2 : un agent qui fait une tâche « humaine » est plus anthropomorphisé</td><td>Confirmée</td></tr>
+          <tr><td>H3 : plus on a tendance à anthropomorphiser, plus on perçoit l'agent comme humain</td><td>Confirmée</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ce qu'il faut en retenir</h3>
+    <ul>
+      <li><strong>Ajouter des indices ne suffit pas.</strong> Un chatbot qui met des émojis et des « … écrit » sans rien d'autre d'humain paraît <em>moins</em> humain. Les indices non verbaux ne sont pas propres à l'humain et accompagnent normalement la parole : seuls, ils sonnent faux.</li>
+      <li><strong>Tout mettre n'est pas optimal.</strong> Combiner les trois dimensions ne donne pas le meilleur score. Les auteurs y voient peut-être un effet de <span class="terme" data-def="vallee" tabindex="0">vallée de l'étrange</span> : trop humain pour un programme qu'on sait être un programme, ça dérange.</li>
+      <li><strong>La tâche compte.</strong> Une tâche « humaine » (conseil santé, réclamation au service client) déclenche le besoin de lien et de comprendre, donc plus d'anthropomorphisme. Une tâche « de machine » (piloter un appareil, chercher dans une base) n'en déclenche pas.</li>
+      <li><strong>L'utilisateur compte.</strong> À chatbot et tâche identiques, tout le monde ne réagit pas pareil.</li>
+    </ul>
+  </section>
+
+  <section class="loi-card">
+    <h2>5. Pourquoi c'est utile pour nous</h2>
+    <p>Les assistants d'IA générative sont conçus pour converser comme un humain : ils disent « je », s'excusent, félicitent, adaptent leurs réponses au contexte. Savoir repérer ces marques d'imitation permet de :</p>
+    <ul>
+      <li>garder une confiance proportionnée : l'agent n'a ni conscience ni intentions (principe <strong>Autonome</strong> de CRISTAL : ne pas lui prêter d'intentions humaines) ;</li>
+      <li>repérer aussi les comportements propres à la machine : réponses très structurées, listes systématiques, formulations prudentes répétées, absence d'opinion personnelle réelle ;</li>
+      <li>comprendre que ces marques sont des choix de conception (et d'alignement), faits pour rendre l'échange agréable.</li>
+    </ul>
+    <div class="a-retenir">
+      <p>Un agent paraît humain à cause de trois choses : <strong>comment il est conçu</strong> (indices), <strong>ce qu'on lui demande</strong> (tâche) et <strong>qui l'utilise</strong> (disposition). Les indices ne s'additionnent pas simplement.</p>
+    </div>
+  </section>
+
+  <!-- INFOBULLE CONTENANT LES DÉFINITIONS -->
+  <div id="tooltip">
+    <div id="def-anthropomorphisme" class="def-bloc">
+      <h3>Anthropomorphisme</h3>
+      <p>Attribuer des qualités humaines (conscience, intentions, émotions) à un agent qui n'est pas humain.</p>
+    </div>
+    <div id="def-agent-conv" class="def-bloc">
+      <h3>Agent conversationnel (CA)</h3>
+      <p>Une interface qui imite la conversation humaine en langage naturel, par écrit ou à l'oral. On dit aussi chatbot.</p>
+    </div>
+    <div id="def-socialite" class="def-bloc">
+      <h3>Motivation de socialité</h3>
+      <p>Le besoin d'être en lien avec les autres. Plus il est fort (solitude, besoin de soutien), plus on anthropomorphise.</p>
+    </div>
+    <div id="def-effectance" class="def-bloc">
+      <h3>Motivation d'effectance</h3>
+      <p>Le besoin de comprendre et de prévoir son environnement. Face à un agent nouveau et opaque, l'imaginer humain aide à se sentir en contrôle.</p>
+    </div>
+    <div id="def-vallee" class="def-bloc">
+      <h3>Vallée de l'étrange (uncanny valley)</h3>
+      <p>Quand quelque chose devient presque humain, sans l'être tout à fait, il met mal à l'aise au lieu de paraître plus humain.</p>
+    </div>
+  </div>
+
+  <script>
+    // Infobulles : survol à la souris, toucher sur téléphone, focus au clavier
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

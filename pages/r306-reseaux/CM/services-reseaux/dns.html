@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.4 DNS : nommage hiérarchique, résolution et BIND (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Domain Name Service (RFC 1032-1035) : arbre DNS, TLD, résolution récursive/itérative, zones et RR (SOA, NS, A, CNAME, MX, PTR), client Linux et serveur BIND.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/dns.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="5.4 DNS : nommage hiérarchique, résolution et BIND (R306)">
+  <meta property="og:description" content="Domain Name Service (RFC 1032-1035) : arbre DNS, TLD, résolution récursive/itérative, zones et RR (SOA, NS, A, CNAME, MX, PTR), client Linux et serveur BIND.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/dns.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 660px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 11.5px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 13px; }
+    .schema-svg .boite { fill: var(--surface-2); stroke: var(--bordure-forte); stroke-width: 1.5; }
+    .schema-svg .boite-accent { fill: var(--info-fond); stroke: var(--primaire); stroke-width: 1.5; }
+    .schema-svg .fleche { stroke: var(--primaire); stroke-width: 1.6; fill: none; }
+    .schema-svg .pointe { fill: var(--primaire); }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 10.5px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "5. Services réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/index.html"}, {"@type": "ListItem", "position": 5, "name": "5.4 DNS", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/dns.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>5.4 DNS (Domain Name Service)</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="dns" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. ROLE ET ESPACE DE NOMMAGE -->
+  <section class="loi-card">
+    <h2>1. Rôle et espace de nommage hiérarchique</h2>
+    <p>Les machines communiquent via des adresses IP (<code>193.52.104.60</code>), mais les humains préfèrent des noms (<code>www.univ-nantes.fr</code>). Historiquement gérée par un fichier centralisé <code>hosts.txt</code>, la croissance d'Internet a imposé le <span class="terme" data-def="dns" tabindex="0">DNS</span> (RFC 1032–1035) : une <strong>base de données mondiale, hiérarchique et répartie</strong> (port <strong>53</strong>, principalement UDP).</p>
+
+    <ul>
+      <li><strong>Racine (<code>.</code>) :</strong> gérée par l'InterNIC, desservie par <strong>13 serveurs racines</strong> (<code>A</code> à <code>M</code>, répliqués mondialement en <em>anycast</em>).</li>
+      <li><strong>TLD (<em>Top-Level Domain</em>) :</strong>
+        <ul>
+          <li><em>gTLD</em> génériques : <code>com</code>, <code>edu</code>, <code>org</code>, <code>net</code>, et nouveaux génériques (<code>bzh</code>, <code>info</code>, <code>sncf</code>…).</li>
+          <li><em>ccTLD</em> pays (ISO 3166) : <code>fr</code> (NIC France / AFNIC), <code>de</code>…</li>
+        </ul>
+      </li>
+      <li><strong>Délégation et <span class="terme" data-def="fqdn" tabindex="0">FQDN</span> :</strong> chaque niveau délègue ses sous-domaines (ex. <code>univ-nantes.fr</code>). Un nom de nœud fait moins de 63 caractères ; le chemin complet jusqu'à la racine forme le <em>Fully Qualified Domain Name</em> (<code>hostname + domain name</code>).</li>
+      <li><strong>Résolution inverse (<code>in-addr.arpa</code>) :</strong> sous-arbre dédié permettant de retrouver un nom à partir d'une IP en inversant les octets (ex. <code>60.104.52.193.in-addr.arpa</code>).</li>
+    </ul>
+  </section>
+
+  <!-- 2. RESOLUTION -->
+  <section class="loi-card">
+    <h2>2. Principe de résolution : récursive et itérative</h2>
+    <p>Lorsqu'un client cherche l'IP de <code>www.univ-nantes.fr</code> :</p>
+    <ol>
+      <li>Le client envoie une requête <span class="terme" data-def="recursive" tabindex="0">récursive</span> à son serveur DNS local (ex. DNS du FAI) : il attend la réponse finale (ou une erreur).</li>
+      <li>Si le DNS local n'a pas la réponse en cache, il effectue des requêtes <span class="terme" data-def="iterative" tabindex="0">itératives</span> de proche en proche :
+        <ul>
+          <li>il interroge un <strong>serveur racine (<code>.</code>)</strong> → qui lui renvoie les serveurs NS de <code>.fr</code> (<code>d.nic.fr</code>) ;</li>
+          <li>il interroge le serveur de <strong><code>.fr</code></strong> → qui lui renvoie les serveurs NS de <code>univ-nantes.fr</code> (<code>dns1.univ-nantes.fr</code>) ;</li>
+          <li>il interroge le serveur autoritaire de <strong><code>univ-nantes.fr</code></strong> → qui lui renvoie l'adresse IP <code>193.52.104.60</code>.</li>
+        </ul>
+      </li>
+      <li>Le DNS du FAI met la réponse en cache (selon son TTL) et la retourne au client.</li>
+    </ol>
+
+    <svg class="schema-svg" viewBox="0 0 650 175" role="img" aria-label="Résolution DNS récursive entre le client et le DNS FAI puis itérative vers la racine, .fr et univ-nantes.fr">
+      <defs>
+        <marker id="arr-dns" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" class="pointe"/>
+        </marker>
+      </defs>
+      <rect class="boite" x="15" y="102" width="85" height="46" rx="5"/><text class="titre-svg" x="57" y="129" text-anchor="middle">Client</text>
+      <rect class="boite-accent" x="195" y="102" width="110" height="46" rx="5"/><text class="titre-svg" x="250" y="124" text-anchor="middle">DNS FAI</text><text class="etiquette" x="250" y="139" text-anchor="middle">(résolveur)</text>
+
+      <rect class="boite" x="195" y="14" width="110" height="40" rx="5"/><text class="titre-svg" x="250" y="38" text-anchor="middle">Racine (.)</text>
+      <rect class="boite" x="395" y="14" width="110" height="40" rx="5"/><text class="titre-svg" x="450" y="38" text-anchor="middle">TLD (.fr)</text>
+      <rect class="boite" x="485" y="102" width="145" height="46" rx="5"/><text class="titre-svg" x="557" y="124" text-anchor="middle">univ-nantes.fr</text><text class="etiquette" x="557" y="139" text-anchor="middle">(autoritaire)</text>
+
+      <!-- Récursive -->
+      <line class="fleche" x1="100" y1="115" x2="191" y2="115" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="145" y="108" text-anchor="middle">1. A ? (récursive)</text>
+      <line class="fleche" x1="195" y1="136" x2="104" y2="136" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="145" y="152" text-anchor="middle">8. 193.52.104.60</text>
+
+      <!-- Itératives -->
+      <line class="fleche" x1="236" y1="102" x2="236" y2="58" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="210" y="82" text-anchor="end">2. ?</text>
+      <line class="fleche" x1="264" y1="54" x2="264" y2="98" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="272" y="82">3. NS .fr</text>
+
+      <line class="fleche" x1="295" y1="104" x2="412" y2="56" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="345" y="72" text-anchor="middle">4. ?</text>
+      <line class="fleche" x1="436" y1="54" x2="309" y2="108" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="392" y="92" text-anchor="middle">5. NS univ-nantes</text>
+
+      <line class="fleche" x1="305" y1="116" x2="481" y2="116" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="395" y="110" text-anchor="middle">6. www.univ-nantes.fr A ?</text>
+      <line class="fleche" x1="485" y1="136" x2="309" y2="136" marker-end="url(#arr-dns)"/>
+      <text class="etiquette" x="395" y="152" text-anchor="middle">7. 193.52.104.60</text>
+    </svg>
+  </section>
+
+  <!-- 3. ZONES, RR ET MESSAGES -->
+  <section class="loi-card">
+    <h2>3. Zones, enregistrements (RR) et messages DNS</h2>
+    <p>Un <strong>domaine</strong> est partitionné en <span class="terme" data-def="zone" tabindex="0">zones</span> (points de délégation). Les données d'une zone sont stockées sous forme d'enregistrements de ressource (<strong>RR</strong>, <em>Resource Record</em>) :</p>
+<pre data-lang="aucun"><code>&lt;name&gt; [&lt;ttl&gt;] [&lt;class&gt;] &lt;type&gt; &lt;data&gt;</code></pre>
+    <ul>
+      <li><code>name</code> : nom concerné (si laissé blanc, reprend celui du RR précédent ; <code>@</code> abrège <code>$ORIGIN</code>).</li>
+      <li><code>ttl</code> : durée de conservation en cache (secondes, ou <code>1D</code>, <code>3H</code>…).</li>
+      <li><code>class</code> : groupe de protocole (<code>IN</code> pour Internet).</li>
+    </ul>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Type RR</th><th>Nom complet</th><th>Rôle et exemple</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SOA</code></td><td><em>Start Of Authority</em></td><td>Un seul par zone ; indique le serveur maître, le mail admin (<code>@</code> remplacé par <code>.</code>) et les timers esclaves (<code>serial</code>, <code>refresh</code>, <code>retry</code>, <code>expire</code>, <code>minimum</code>).</td></tr>
+          <tr><td><code>NS</code></td><td><em>Name Server</em></td><td>Déclare les serveurs de noms autoritaires de la zone (ou d'une délégation ; nécessite un <em>glue record</em> <code>A</code> si le NS est dans le sous-domaine délégué).</td></tr>
+          <tr><td><code>A</code> / <code>AAAA</code></td><td><em>Address</em></td><td>Associe un nom d'hôte à une adresse IPv4 (<code>A</code>) ou IPv6 (<code>AAAA</code>).</td></tr>
+          <tr><td><code>CNAME</code></td><td><em>Canonical Name</em></td><td>Alias vers un autre nom canonique (ex. <code>www IN CNAME unemachine</code>).</td></tr>
+          <tr><td><code>MX</code></td><td><em>Mail eXchanger</em></td><td>Serveur de messagerie du domaine avec priorité croissante (<code>MX 10 smtp.domaine.fr.</code>).</td></tr>
+          <tr><td><code>PTR</code></td><td><em>Pointer</em></td><td>Résolution inverse IP → nom dans les zones <code>in-addr.arpa</code>.</td></tr>
+          <tr><td><code>SRV</code></td><td><em>Service</em></td><td>Généralisation de <code>MX</code> pour localiser des services.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Format d'un message DNS</h3>
+    <p>Chaque message DNS comporte un en-tête (<code>Transaction ID</code> sur 16 bits, indicateurs <code>QR</code> requête/réponse, <code>AA</code> réponse autoritaire, <code>TC</code> tronqué, <code>RD</code>/<code>RA</code> récursion demandée/disponible, <code>RCode</code> erreur 0–5) suivi de 4 sections : <strong>Questions</strong>, <strong>Réponses</strong>, <strong>Enregistrements NS (autorité)</strong> et <strong>Enregistrements additionnels</strong>.</p>
+  </section>
+
+  <!-- 4. CONFIGURATION CLIENT -->
+  <section class="loi-card">
+    <h2>4. Configuration client DNS sous Linux</h2>
+    <p>Trois fichiers principaux pilotent la résolution côté client :</p>
+<pre data-lang="aucun"><code># 1. /etc/nsswitch.conf : ordre de consultation des sources
+hosts: files dns
+
+# 2. /etc/hosts : table locale statique (prioritaire si "files" est avant "dns")
+127.0.0.1       localhost
+192.168.1.10    toto.mondomaine.org   toto
+
+# 3. /etc/resolv.conf : serveurs DNS interrogés et domaine de recherche
+search univ-nantes.fr
+nameserver 192.52.109.10
+nameserver 172.20.12.11
+nameserver 8.8.8.8</code></pre>
+  </section>
+
+  <!-- 5. SERVEUR BIND -->
+  <section class="loi-card">
+    <h2>5. Configuration d'un serveur BIND (named)</h2>
+    <p>Un serveur DNS peut être configuré en <strong>serveur cache</strong> (pas de zone officielle, met en cache les réponses), en <strong>serveur primaire (<code>master</code>)</strong> (détient les fichiers de zone) ou en <strong>serveur secondaire (<code>slave</code>)</strong> (récupère la zone depuis le primaire). Seuls les primaires et secondaires font autorité.</p>
+    <p>L'implémentation de référence est <strong>BIND</strong> (<code>named</code>), configurée par <code>named.conf</code> et les fichiers de zones (RFC 1035).</p>
+
+<pre data-lang="aucun"><code>// Extrait de named.conf
+options {
+    directory "/var/named";
+    pid-file "/var/run/named/named.pid";
+};
+
+zone "." in { type hint; file "db.cache"; };
+
+zone "mazone.fr" in {
+    type master;
+    file "mazone.zone";
+};
+
+zone "autre.fr" in {
+    type slave;
+    file "autre.zone";
+    masters { 195.15.12.10; };
+};
+
+// Zone inverse pour 192.168.18.0/24
+zone "18.168.192.in-addr.arpa" in {
+    type master;
+    file "192.168.18.rev";
+};</code></pre>
+
+    <h3>Exemple de zone directe et de zone inverse</h3>
+<pre data-lang="aucun"><code>; --- Zone directe : mazone.zone ---
+$TTL 38400
+@   IN  SOA  ns1.mazone.fr. adr-mail.mazone.fr. (
+             2026112002 ; Numéro de série (AAAAMMJJnn)
+             3H         ; Rafraîchissement (esclaves)
+             30M        ; Nouvel essai
+             1W         ; Expiration
+             1D )       ; TTL minimum
+
+    IN  NS   ns1.mazone.fr.
+    IN  NS   ns2
+    IN  MX   10 smtp
+
+; Délégation d'un sous-domaine avec glue record
+sous.mazone.fr.  IN  NS   ns.sous.mazone.fr.
+ns.sous          IN  A    192.18.12.12
+
+ns1      IN  A      192.168.18.1
+ns2      IN  A      192.168.18.2
+asterix  IN  A      192.168.18.100
+smtp     IN  CNAME  asterix</code></pre>
+
+<pre data-lang="aucun"><code>; --- Zone inverse : 192.168.18.rev ---
+$TTL 38400
+$ORIGIN 18.168.192.in-addr.arpa.
+@   IN  SOA  ns1.mazone.fr. postmaster.mazone.fr. (
+             2026112001 3H 30M 1W 1D )
+    IN  NS   ns1.mazone.fr.
+    IN  NS   ns2.mazone.fr.
+
+1    IN  PTR  ns1.mazone.fr.
+2    IN  PTR  ns2.mazone.fr.
+100  IN  PTR  asterix.mazone.fr.</code></pre>
+
+    <div class="piege">
+      <p>Dans un fichier de zone, un nom terminé par un <strong>point final</strong> (<code>ns1.mazone.fr.</code>) est absolu ; sans point final (<code>ns2</code>, <code>asterix</code>), BIND ajoute automatiquement <code>$ORIGIN</code> à la fin (soit <code>ns2.mazone.fr.</code>). Oublier le point final sur un FQDN provoque un doublement du domaine !</p>
+    </div>
+  </section>
+
+  <!-- 6. CONFIGURATION AVANCEE ET OUTILS -->
+  <section class="loi-card">
+    <h2>6. Configuration avancée (ACL, vues, cache) et outils</h2>
+    <ul>
+      <li><strong>ACL (<em>Access Control List</em>) :</strong> regroupe des plages IP pour définir des politiques d'accès (<code>acl "trusted" { 172.16.0.0/16; localhost; };</code>, <code>acl "xfer"</code> pour les serveurs autorisés au transfert de zone, <code>acl bogusnets</code> pour bloquer les réseaux invalides).</li>
+      <li><strong>Options de sécurité :</strong> <code>allow-query { trusted; };</code>, <code>allow-transfer { xfer; };</code>, <code>blackhole { bogusnets; };</code>, <code>transfer-format many-answers;</code>.</li>
+      <li><strong>Vues (<code>view</code>) :</strong> permet au même serveur BIND de renvoyer des zones différentes selon l'IP du client (ex. une vue <code>"interne"</code> avec récursion activée pour <code>trusted</code>, et une vue <code>"externe"</code> sans récursion pour <code>any</code>).</li>
+    </ul>
+
+    <h3>Outils de diagnostic DNS</h3>
+    <ul>
+      <li><strong><code>nslookup</code> :</strong> outil historique d'interrogation DNS.</li>
+      <li><strong><code>dig</code> :</strong> sortie détaillée idéale pour le débogage (ex. <code>dig @192.36.148.17 www.univ-nantes.fr +trace</code> pour suivre toute la chaîne depuis les serveurs racines).</li>
+      <li><strong><code>host</code> :</strong> sortie synthétique et lisible.</li>
+      <li><strong>Zonecheck (AFNIC) :</strong> outil de vérification de cohérence d'une zone DNS.</li>
+    </ul>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><strong>Résolution :</strong> le client fait une requête <strong>récursive</strong> vers son résolveur (FAI), qui effectue des requêtes <strong>itératives</strong> (<code>.</code> → TLD → autoritaire).</li>
+        <li><strong>RR essentiels :</strong> <code>SOA</code> (autorité + timers), <code>NS</code> (serveurs de noms), <code>A</code>/<code>AAAA</code> (nom → IP), <code>PTR</code> (IP → nom), <code>CNAME</code> (alias), <code>MX</code> (mail).</li>
+        <li><strong>BIND :</strong> configuré via <code>named.conf</code> (<code>hint</code>, <code>master</code>, <code>slave</code>, <code>acl</code>, <code>view</code>) et des fichiers de zone (attention au point final sur les FQDN !).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-dns" class="def-bloc">
+      <h3>DNS (Domain Name Service)</h3>
+      <p>Service annuaire hiérarchique et distribué traduisant les noms de domaine en adresses IP (et inversement via <code>in-addr.arpa</code>).</p>
+    </div>
+    <div id="def-fqdn" class="def-bloc">
+      <h3>FQDN (Fully Qualified Domain Name)</h3>
+      <p>Nom pleinement qualifié identifiant sans ambiguïté un hôte depuis la racine (ex. <code>www.univ-nantes.fr.</code>).</p>
+    </div>
+    <div id="def-recursive" class="def-bloc">
+      <h3>Requête récursive</h3>
+      <p>Le demandeur exige du serveur interrogé qu'il lui fournisse la réponse finale complète (quitte à interroger d'autres serveurs).</p>
+    </div>
+    <div id="def-iterative" class="def-bloc">
+      <h3>Requête itérative</h3>
+      <p>Le serveur interrogé répond avec ce qu'il sait directement, ou renvoie l'adresse d'un autre serveur plus proche de la réponse (délégation).</p>
+    </div>
+    <div id="def-zone" class="def-bloc">
+      <h3>Zone DNS</h3>
+      <p>Portion administrative d'un domaine gérée par un serveur de noms autoritaire (hors sous-domaines délégués ailleurs).</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

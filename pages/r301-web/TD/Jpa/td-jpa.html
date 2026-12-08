@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD JPA : Java Persistence API (R301) | BUT Info Nantes</title>
+  <meta name="description" content="Énoncé et code du TD JPA de R301 : projet Hibernate, EntityManager, dépôt de produits, associations OneToMany et ManyToMany.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r301-web/TD/Jpa/td-jpa.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD JPA : Java Persistence API (R301)">
+  <meta property="og:description" content="Énoncé et code du TD JPA de R301 : projet Hibernate, EntityManager, dépôt de produits, associations OneToMany et ManyToMany.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r301-web/TD/Jpa/td-jpa.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R301 - Développement web", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/indexWeb.html"}, {"@type": "ListItem", "position": 3, "name": "TD", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/TD/td.html"}, {"@type": "ListItem", "position": 4, "name": "Java Persistence API", "item": "https://butinfo-iutnantes.vercel.app/pages/r301-web/TD/Jpa/td-jpa.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Java Persistence API</h1>
+
+  <section class="loi-card">
+    <h2>1. La structure du projet</h2>
+    <p>Nous allons utiliser Hibernate est un framework open source pour Java qui implémente la spécification JPA (Jakarta Persistence API) et sert d'ORM (Object-Relational Mapping). Vous pouvez trouver ici la documentation officielle : <code>https://docs.hibernate.org/orm/3.5/reference/fr/pdf/hibernate_reference.pdf</code>. Deux approches sont possibles soit via des sessions, soit via des gestionnaires d'entité (EntityManager), nous allons utiliser cette seconde approche car l'EntityManager est l'interface centrale de la spécification JPA (Jakarta Persistence API), il est une enveloppe standardisée autour de la Session d'Hibernate.</p>
+    <p>Nous allons créer un projet JDK classique, mais en ajoutant un plugin pour hibernate :</p>
+    <pre><code>plugins {
+    id 'java'
+    id("org.hibernate.orm") version "8.0.0.Beta2"
+}</code></pre>
+    <p>Pour les tests nous utiliserons JUnit et Mockito et comme moteur de base de données h2 :</p>
+    <pre><code>dependencies {
+    implementation 'com.h2database:h2:2.4.240'
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+
+    testImplementation 'org.mockito:mockito-core:5.15.2'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.15.2'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+}</code></pre>
+  </section>
+
+  <section class="loi-card">
+    <h2>2. Une première découverte</h2>
+    <p>Il est possible de travailler avec des sessions ou avec un gestionnaire d'entité. Nous favoriserons la seconde approche plus proche de celle choisie par spring boot.</p>
+
+    <h3>L'entité produit</h3>
+    <p>Nous allons utilise l'entité suivante :</p>
+    <pre><code>package iut.nantes.hibernate.entities;
+import java.util.Objects;
+import jakarta.persistence.*;
+
+@Entity
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_name", nullable = false, length = 150,unique=true)
+    private String name;
+    @Column(name = "product_price", nullable = false)
+    private Double price;
+    @Column(name = "product_quantity", nullable = false)
+    private Integer quantity;
+
+    public Product() {
+
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public Product(String name, Double price, Integer quantity) {
+        if (price &lt;0 ||  quantity &lt; 0) {
+            throw new IllegalArgumentException("price 
+              and/or quantity cannot be negative");
+        }
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return Objects.equals(id, product.id) &amp;&amp; 
+          Objects.equals(name, product.name) &amp;&amp; 
+          Objects.equals(price, product.price) &amp;&amp; 
+          Objects.equals(quantity, product.quantity);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, price, quantity);
+    }
+}</code></pre>
+    <p>A quoi servent les annotation, qu'est ce qu'un "JavaBean" ?.</p>
+
+    <h3>Utilisation d'une session</h3>
+    <p>Pour utiliser des sessions, il nous faut définir dans ressources, un fichier <code>hibernate.cfg.xml</code> :</p>
+    <pre><code>&lt;?xml version='1.0' encoding='utf-8'?&gt;
+&lt;!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd"&gt;
+&lt;hibernate-configuration&gt;
+
+    &lt;session-factory&gt;
+        &lt;property name="connection.url"&gt;jdbc:h2:~/test&lt;/property&gt;
+        &lt;property name="connection.driver_class"&gt;org.h2.Driver&lt;/property&gt;
+        &lt;property name="hibernate.dialect"&gt;org.hibernate.dialect.H2Dialect &lt;/property&gt;
+        &lt;property name="connection.username"&gt;sa&lt;/property&gt;
+        &lt;property name="connection.password"&gt;&lt;/property&gt;
+        &lt;property name="show_sql"&gt;true&lt;/property&gt;
+        &lt;property name="format_sql"&gt;true&lt;/property&gt;
+
+        &lt;!-- DB schema will be updated if needed --&gt;
+        &lt;property name="hibernate.hbm2ddl.auto"&gt;create&lt;/property&gt;
+        &lt;mapping class="iut.nantes.hibernate.entities.Product"/&gt;
+    &lt;/session-factory&gt;
+&lt;/hibernate-configuration&gt;</code></pre>
+    <p>Quelle sera l'entité gérée ? Où seront sauvées nos données ?</p>
+    <p>Tester le main suivant :</p>
+    <pre><code>package iut.nantes.hibernate;
+import iut.nantes.hibernate.entities.Product;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.TypedQuery;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
+
+import java.io.IOException;
+import java.util.List;
+
+public class MainSession {
+    public static void main(String[] args) throws IOException {
+//Avec des sessions hibernate.cfg.xml
+        Configuration config = new Configuration();
+        config.addAnnotatedClass(iut.nantes.hibernate.entities.Product.class);
+        config.configure();
+
+
+
+
+        // local SessionFactory bean created
+        SessionFactory sessionFactory = config.buildSessionFactory();
+        Session session = sessionFactory.openSession();
+
+        try {
+            session.beginTransaction();
+
+            Product product1 = new Product("Test1",10.0,2);
+            Product product2 = new Product("Test2",220.0,20);
+            session.persist(product1);
+            session.persist(product2);
+            session.getTransaction().commit();
+            List&lt;Product&gt; products;
+            products= session.createQuery("SELECT p 
+              FROM Product p", Product.class).getResultList();
+            System.out.println(products);
+//TODO Supprimer les produits créés et afficher les produits
+
+        } finally{
+            session.close();
+            sessionFactory.close();
+        }
+    }
+}</code></pre>
+    <p>Supprimer product1 et product2 puis afficher les produits.</p>
+
+    <h3>Utilisation d'un gestionnaire d'entités</h3>
+    <p>Cette fois-ci, nous allons devoir créer dans ressources, un répertoire META-INF qui contient le fichier persistence.xml :</p>
+    <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             version="3.0"&gt;
+
+    &lt;persistence-unit name="myPersistenceUnit"&gt;
+        &lt;provider&gt;org.hibernate.jpa.HibernatePersistenceProvider&lt;/provider&gt;
+
+        &lt;class&gt;iut.nantes.hibernate.entities.Product&lt;/class&gt;
+        &lt;properties&gt;
+            &lt;property name="jakarta.persistence.jdbc.driver"
+                      value="org.h2.Driver"/&gt;
+            &lt;property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/&gt;
+            &lt;!-- Travail sur disque
+            &lt;property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:~/test"/&gt;
+                      --&gt;
+            &lt;property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:mem:test"/&gt;
+            &lt;property name="jakarta.persistence.jdbc.user"
+                      value="sa"/&gt;
+            &lt;property name="jakarta.persistence.jdbc.password"
+                      value=""/&gt;
+
+            &lt;property name="hibernate.hbm2ddl.auto"
+                      value="update"/&gt;
+            &lt;property name="hibernate.show_sql"
+                      value="true"/&gt;
+            &lt;property name="show_sql" value="true" /&gt;
+            &lt;property name="format_sql" value="true" /&gt;
+        &lt;/properties&gt;
+
+    &lt;/persistence-unit&gt;
+&lt;/persistence&gt;</code></pre>
+    <p>Quelle est le nom de l'unité de persistance et où sont sauvegardées les données ?</p>
+    <p>Tester le main suivant :</p>
+    <pre><code>package iut.nantes.hibernate;
+import iut.nantes.hibernate.entities.Product;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.TypedQuery;
+
+import java.io.IOException;
+import java.util.List;
+
+public class MainEntityManager {
+    public static void main(String[] args) throws IOException {
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            // Ne pas fournir d'ID : Hibernate le génère automatiquement
+            Product product1 = new Product("Test1",10.0,2);
+            Product product2 = new Product("Test2",220.0,20);
+            //Persistance
+            em.persist(product1);
+            em.persist(product2);
+
+            List&lt;Product&gt; products;
+            //Requête
+            TypedQuery&lt;Product&gt; query = em.createQuery("from Product", Product.class);
+            products= query.getResultList();
+            System.out.println(products);
+
+            //Modification
+            product1.setPrice(1000.5);
+            em.persist(product1);
+            products= query.getResultList();
+            System.out.println(products);
+
+            //Suppression
+            em.remove(product1);
+            products= query.getResultList();
+            System.out.println(products);
+
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            em.close();
+            emf.close();
+        }
+
+    }
+}</code></pre>
+    <p>En utilisant createStatement (<code>https://javadoc.io/doc/jakarta.persistence/jakarta.persistence-api/latest/jakarta.persistence/jakarta/persistence/EntityManager.html</code>), supprimer tous les produits puis les afficher.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3. Un dépôt simple</h2>
+    <p>Nous allons créer un dépôt pour les produits en implémentant l'interface CrudRepository dans la classe ProductRepository. Les tests ProductRepositoryTest sont fournis.</p>
+    <p>Vous devrez sutiliser des transactions pour les opérations en écriture :</p>
+    <pre><code>EntityTransaction transaction = entityManager.getTransaction();
+
+        try {
+            transaction.begin();
+            entityManager.createStatement("DELETE FROM Product").execute();
+            transaction.commit();
+
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        }</code></pre>
+    <p><code>public &lt;S extends Product&gt; S save(S entity)</code><br>
+    Si l'entité est déjà présente, il vous faudra la fusionner avec la méthode merge de EntityManager</p>
+    <p><code>public &lt;S extends Product&gt; Iterable&lt;S&gt; saveAll(Iterable&lt;S&gt; entities)</code><br>
+    Vous pouvez réutiliser save(S entity)</p>
+    <p><code>public Optional&lt;Product&gt; findById(Integer id)</code><br>
+    Vous pouvez utiliser la méthode find de entity manager.</p>
+    <p><code>public boolean existsById(Integer id)</code><br>
+    Vous pouvez réutiliser "findById(Integer id)"</p>
+    <p><code>public Iterable&lt;Product&gt; findAll()</code><br>
+    Vous pouvez utiliser une TypedQuery.</p>
+    <p><code>public Iterable&lt;Product&gt; findAllById(Iterable&lt;Integer&gt; ids)</code><br>
+    Vous pouvez réutiliser "findById(Integer id)" ou mieux une TypedQuery avec "SELECT p FROM Product p WHERE p.id IN :ids".</p>
+    <p><code>public long count()</code><br>
+    Vous pouvez utiliser une TypedQuery</p>
+    <p><code>public void deleteById(Integer id)</code><br>
+    Vous devrez utiliser "entityManager.remove(Entity e)".</p>
+    <p><code>public void delete(Product entity)</code><br>
+    Vous pouvez réutiliser "deleteById(Integer id)"</p>
+    <p><code>public void deleteAllById(Iterable&lt;? extends Integer&gt; ids)</code><br>
+    Vous pouvez réutiliser "deleteById(Integer id)".</p>
+    <p><code>public void deleteAll(Iterable&lt;? extends Product&gt; entities)</code><br>
+    Vous pouvez réutiliser "delete(Product product)".</p>
+    <p><code>public void deleteAll()</code><br>
+    Vous devrez utiliser un "Statement".</p>
+    <p>Quelques indications :</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>4. Associations OneToMany</h2>
+    <p>Dans le paquetage iut.nantes.hibernate.entities.onetomany créer une entité Product et une Entité User de telle sorte d'un User (OneToMany) puisse avoir plusieurs produits mais qu'un produit ne puisse avoir au plus qu'un seul user (@ManyToOne). Deux entités ne pouvant avoir le même nom vous pouvez le redéfinir comme suit :</p>
+    <pre><code>@Entity(name = "iut.nantes.hibernate.entities.onetomany.Product")</code></pre>
+    <p>Le main suivant doit fonctionner :</p>
+    <pre><code>package iut.nantes.hibernate;
+
+import iut.nantes.hibernate.entities.onetomany.Product;
+import iut.nantes.hibernate.entities.onetomany.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            // 1. Création d'un utilisateur
+            User user = new User("amine");
+
+            // 2. Création des produits
+            Product p1 = new Product("PC", 1200.0, 5);
+            Product p2 = new Product("Clavier", 50.0, 10);
+            Product p3 = new Product("Souris", 25.0, 15);
+
+            // 3. Association des produits à l'utilisateur
+            user.addProduct(p1);
+            user.addProduct(p2);
+            user.addProduct(p3);
+
+            // 4. Enregistrement en base de données
+            em.getTransaction().begin();
+
+            em.persist(user);
+
+            em.getTransaction().commit();
+
+            System.out.println("Utilisateur et produits enregistrés !");
+
+            // 5. Récupération de l'utilisateur
+            em.clear();
+
+            User foundUser = em.find(User.class, user.getId());
+
+            System.out.println("\nUtilisateur : " + foundUser.getUsername());
+
+            // 6. Affichage des produits
+            System.out.println("Liste des produits :");
+            for (Product product : foundUser.getProducts()) {
+                System.out.println(product);
+            }
+
+            // 7. Suppression d'un produit
+            em.getTransaction().begin();
+
+            Product productToRemove = foundUser.getProducts().get(0);
+            foundUser.removeProduct(productToRemove);
+
+            em.getTransaction().commit();
+
+            System.out.println("\nProduit supprimé !");
+
+            // 8. Vérification
+            System.out.println("Produits restants :");
+
+            for (Product product : foundUser.getProducts()) {
+                System.out.println(product);
+            }
+
+        } catch (Exception e) {
+
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            e.printStackTrace();
+
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+}</code></pre>
+  </section>
+
+  <section class="loi-card">
+    <h2>5. Associations ManyToMany</h2>
+    <p>Cette fois ci nous souhaitons qu'un utilisateur puisse posséder plusieurs produit et qu'un produit puisse être possédé par plusieurs utilisateurs. Le main suivant doit fonctionner.</p>
+    <pre><code>package iut.nantes.hibernate.entities.manytomany;
+
+import iut.nantes.hibernate.entities.manytomany.Product;
+import iut.nantes.hibernate.entities.manytomany.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            // Création des utilisateurs
+            User user1 = new User("Alice");
+            User user2 = new User("Bob");
+
+            // Création des produits
+            Product product1 = new Product("Ordinateur", 899.99, 10);
+            Product product2 = new Product("Clavier", 49.99, 25);
+            Product product3 = new Product("Souris", 19.99, 50);
+
+            // Association ManyToMany
+            product1.addUser(user1);
+            product1.addUser(user2);
+
+            product2.addUser(user1);
+
+            product3.addUser(user2);
+
+            // Persistance
+            em.persist(user1);
+            em.persist(user2);
+
+            em.persist(product1);
+            em.persist(product2);
+            em.persist(product3);
+
+            em.getTransaction().commit();
+
+            // Affichage des associations
+            System.out.println("Produits de Alice :");
+
+            User alice = em.find(User.class, user1.getId());
+
+            for (Product product : alice.getProducts()) {
+                System.out.println(
+                        product.getName() + " - " + product.getPrice() + " €"
+                );
+            }
+
+            System.out.println("\nUtilisateurs du produit Ordinateur :");
+
+            Product ordinateur = em.find(Product.class, product1.getId());
+
+            for (User user : ordinateur.getUsers()) {
+                System.out.println(user.getUsername());
+            }
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+}</code></pre>
+  </section>
+
+  <section class="loi-card">
+    <h2>6. ManyToMany avec des paramètres</h2>
+    <p>Nous souhaitons maintenant qu'un User possède des produits avec une quantité choisie, un qu'un produit puisse être possédé par plusieurs users. Il existe deux approche, la plus "élégante" d'un point de vue objet est d'avoir une classe imbriquée UserProdut dans la classe Produit :</p>
+    <pre><code>// Nested class
+    @Entity
+    @Table(name = "user_product")
+    public static class UserProduct {
+
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Integer id;
+
+        @ManyToOne
+        @JoinColumn(name = "user_id")
+        private User user;
+        @ManyToOne
+        @JoinColumn(name = "product_id")
+        private Product product;
+
+        private Integer quantity;
+
+        public UserProduct() {}
+
+        public UserProduct(User user, Product product, Integer quantity) {
+            this.user = user;
+            this.product = product;
+            this.quantity = quantity;
+        }
+    }</code></pre>
+    <p>La recommandation d'hibernate est de passer par une entité externe UserProduct :</p>
+    <pre><code>package iut.nantes.hibernate.entities.manytomanywithparameter;
+
+import jakarta.persistence.*;
+
+@Entity(name="iut.nantes.hibernate.entities.manytomanywithparameter.UserProduct")
+@Table(name = "user_product")
+public class UserProduct {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    public UserProduct() {}
+
+    public UserProduct(User user, Product product, Integer quantity) {
+        if (quantity &lt; 0) {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative"
+            );
+        }
+
+        this.user = user;
+        this.product = product;
+        this.quantity = quantity;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        if (quantity &lt; 0) {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative"
+            );
+        }
+        this.quantity = quantity;
+    }
+}</code></pre>
+    <p>Coder User et Product qui seront en OneToMany avec UserProduct. Créer un main pour tester.</p>
+  </section>
+
+</body>
+</html>

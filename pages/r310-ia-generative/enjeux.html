@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enjeux et défis de l'IA générative (R310) | BUT Info Nantes</title>
+  <meta name="description" content="Hallucinations, biais, coût environnemental, transparence, anthropomorphisme, RGPD, AI Act, souveraineté et démarche CRISTAL.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/enjeux.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Enjeux et défis de l'IA générative (R310)">
+  <meta property="og:description" content="Hallucinations, biais, coût environnemental, transparence, anthropomorphisme, RGPD, AI Act, souveraineté et démarche CRISTAL.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/enjeux.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R310 - Initiation à l'IA générative", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/indexIaGenerative.html"}, {"@type": "ListItem", "position": 3, "name": "Cours", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/cours.html"}, {"@type": "ListItem", "position": 4, "name": "2. Enjeux et défis", "item": "https://butinfo-iutnantes.vercel.app/pages/r310-ia-generative/enjeux.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>2. Enjeux et défis de l'IA générative</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="hallucination" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 0. LES 7 DÉFIS -->
+  <section class="loi-card">
+    <h2>Les 7 défis à connaître</h2>
+    <p>Le cours liste sept défis, à la fois techniques et humains. Retiens la liste dans l'ordre, chaque partie ci-dessous en détaille un :</p>
+    <ol class="etapes">
+      <li><strong>Qualité</strong><small>validité du contenu généré, hallucinations</small></li>
+      <li><strong>Équité et inclusion</strong><small>groupes sous-représentés, stéréotypes</small></li>
+      <li><strong>Coût</strong><small>énergie, carbone, eau</small></li>
+      <li><strong>Transparence</strong><small>boîte noire, explicabilité</small></li>
+      <li><strong>Agentivité</strong><small>IA contre humains</small></li>
+      <li><strong>Sécurité</strong><small>personnes, données perso, droit d'auteur</small></li>
+      <li><strong>Ouverture</strong><small>et souveraineté</small></li>
+    </ol>
+  </section>
+
+  <!-- 1. QUALITÉ -->
+  <section class="loi-card">
+    <h2>1. Qualité et validité du contenu généré</h2>
+    <h3>Deux faces du problème</h3>
+    <ul>
+      <li><strong><span class="terme" data-def="hallucination" tabindex="0">Hallucination</span> :</strong> le modèle génère une information fausse, déformée ou imaginaire.</li>
+      <li><strong><span class="terme" data-def="fabulation" tabindex="0">Fabulation</span> :</strong> le modèle invente des faits et les présente comme vrais.</li>
+    </ul>
+    <p>Le risque est la désinformation. Sa gravité dépend de l'usage : dans la santé ou les sciences, une erreur coûte cher. Les chatbots sont entraînés à être convaincants, pas à vérifier les faits.</p>
+    <div class="a-retenir">
+      <p>ChatGPT n'est pas un moteur de recherche d'information. Pour mieux contrôler ce qu'il génère, on peut l'utiliser dans un <strong>RAG</strong> : un moteur de recherche trouve les documents, le LLM reformule à partir d'eux.</p>
+    </div>
+
+    <h3>Les biais du LLM-as-a-judge</h3>
+    <p>Déjà vus au cours 1 : auto-valorisation, position, longueur, style/sentiment, concrétisation. Ils viennent surtout des données d'entraînement et de la distribution de la langue apprise.</p>
+
+    <h3>La flagornerie (sycophancy)</h3>
+    <p>La <span class="terme" data-def="sycophancy" tabindex="0">flagornerie</span> est la tendance du modèle à <strong>donner raison à l'utilisateur</strong>, même quand celui-ci se trompe ou argumente mal. Le modèle préfère être agréable et conforter l'avis de l'utilisateur plutôt que dire ce qui est vrai.</p>
+    <p>Elle vient de l'<strong>alignement</strong> : on a récompensé les réponses que les humains préféraient, et les humains préfèrent souvent qu'on soit d'accord avec eux.</p>
+
+    <h3>Le stock de données</h3>
+    <ul>
+      <li>Le stock de textes publics pourrait être épuisé entre 2028 et 2030.</li>
+      <li>Risque d'<strong>auto-empoisonnement</strong> : des modèles qui apprennent sur des textes générés par d'autres IA (données synthétiques) se dégradent.</li>
+      <li>D'où un autre défi : détecter, attribuer et caractériser les contenus générés par IA.</li>
+    </ul>
+
+    <h3>Comparer les modèles</h3>
+    <p>Des « arènes » font voter les gens entre deux réponses anonymes : compar:IA (outil public français), LLM Arena, ChatHub. Le benchmark Phare évalue de son côté les hallucinations, les biais, la nocivité et la vulnérabilité des LLM.</p>
+  </section>
+
+  <!-- 2. ÉQUITÉ -->
+  <section class="loi-card">
+    <h2>2. Équité et inclusion</h2>
+    <p>Dans les données d'entraînement, certains groupes sont <strong>sur-représentés</strong> et d'autres <strong>sous-représentés</strong> (nationalité, genre, âge, langue, religion, origine, catégorie socio-professionnelle…). Le modèle apprend donc une image déformée de la réalité : c'est un <span class="terme" data-def="biais" tabindex="0">biais</span>.</p>
+    <h3>Les risques</h3>
+    <ul>
+      <li>diffuser des normes implicites ;</li>
+      <li>perpétuer des stéréotypes sociaux ;</li>
+      <li>générer des contenus discriminants.</li>
+    </ul>
+    <p>Exemples : en 2023, un générateur d'images représentait systématiquement les métiers selon des stéréotypes de genre et d'origine (« un médecin », « une femme de ménage »). En 2024, Google a suspendu la génération d'images de personnes de Gemini après des corrections excessives. Il existe aussi des <strong>biais culturels</strong> : proposer une boisson alcoolisée à une personne musulmane, par exemple.</p>
+    <div class="piege">
+      <p>Corriger les biais est difficile : qui est responsable (fournisseurs de données, entraîneurs du modèle, utilisateurs) ? Faut-il filtrer, rééquilibrer les données ? Une correction maladroite crée d'autres erreurs.</p>
+    </div>
+  </section>
+
+  <!-- 3. COÛT -->
+  <section class="loi-card">
+    <h2>3. Coût et développement durable</h2>
+    <p>L'impact environnemental se mesure en électricité, en émissions de carbone et en eau. Il y a quatre postes :</p>
+    <ol>
+      <li>extraire les matériaux et fabriquer le matériel (GPU, serveurs) ;</li>
+      <li>la puissance de calcul pour <strong>entraîner</strong> le modèle ;</li>
+      <li>la puissance de calcul pour l'<strong>inférence</strong>, à chaque utilisation ;</li>
+      <li>l'eau pour refroidir les datacenters.</li>
+    </ol>
+
+    <h3>L'entraînement : l'exemple de LLaMA 1 (2023)</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Paramètres</th><th>Mots d'entraînement</th><th>GPU</th><th>Énergie</th><th>Carbone</th></tr></thead>
+        <tbody>
+          <tr><td>65 milliards</td><td>1 000 milliards</td><td>2 048 A100 pendant 21 jours</td><td>449 MWh (≈ 90 000 €)</td><td>173 t CO₂eq</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>173 t CO₂eq, c'est environ 757 000 km en voiture ou une maison chauffée au gaz pendant 173 ans. Les GPU à eux seuls valent environ 31 millions d'euros.</p>
+
+    <h3>L'inférence</h3>
+    <p>Mesurer la consommation d'une requête n'est pas simple : certaines méthodes <strong>estiment</strong> (matériel, taille du modèle, complexité du prompt, longueur de la réponse), d'autres <strong>mesurent</strong> pendant l'exécution. Ordres de grandeur donnés en cours :</p>
+    <ul>
+      <li>une requête sur compar:IA : en moyenne 2,5 Wh et 1 à 2 g de CO₂ ;</li>
+      <li>une recherche web (2010) : environ 0,2 g de CO₂eq ;</li>
+      <li>une question-réponse ChatGPT (2024) : plus de 4 g de CO₂eq.</li>
+    </ul>
+    <p>Les datacenters consommaient 4 % de l'électricité des États-Unis en 2024. Selon l'Agence internationale de l'énergie, leur part de l'électricité mondiale doublera d'ici 2030, et intégrer l'IA aux moteurs de recherche pourrait multiplier par dix leur demande. Les géants du secteur misent sur du matériel plus efficace et de l'énergie bas carbone, jusqu'à investir dans le nucléaire.</p>
+    <div class="a-retenir">
+      <p>Le coût n'est pas seulement l'entraînement : chaque requête consomme. Un gros modèle pour une petite tâche, c'est du gaspillage (principe « sobre » de CRISTAL).</p>
+    </div>
+  </section>
+
+  <!-- 4. TRANSPARENCE -->
+  <section class="loi-card">
+    <h2>4. Transparence et explicabilité</h2>
+    <ul>
+      <li>Les LLM stockent des connaissances dans leurs paramètres. Y accéder, les modifier ou les tracer reste un sujet de recherche.</li>
+      <li>Un réseau de neurones est une <span class="terme" data-def="boite-noire" tabindex="0">boîte noire</span>. Or certaines décisions doivent être justifiées (décision de justice, examen médical) : comment et avec quelles données ce contenu a-t-il été généré ?</li>
+    </ul>
+  </section>
+
+  <!-- 5. AGENTIVITÉ -->
+  <section class="loi-card">
+    <h2>5. Agentivité de l'IA et des humains</h2>
+    <p>L'<span class="terme" data-def="agentivite" tabindex="0">agentivité</span>, c'est la capacité à décider et à agir de façon autonome sur son environnement.</p>
+    <h3>Risque 1 : les humains perdent de l'agentivité</h3>
+    <p>Le but affiché des entreprises du secteur est l'<strong>AGI</strong> (intelligence artificielle générale), capable d'apprendre et de faire n'importe quelle tâche humaine. Il y a des espoirs (productivité, recherche plus rapide) et des peurs (chômage de masse, manipulation, objectifs divergents). Les questions à se poser :</p>
+    <ul>
+      <li>que devient le temps gagné si la productivité augmente ?</li>
+      <li>plus de productivité veut-il dire plus de compétences ?</li>
+      <li>qui tire le mieux parti de ces outils ?</li>
+    </ul>
+    <h3>Risque 2 : l'anthropomorphisme</h3>
+    <p>On a tendance à prêter des intentions, des émotions ou une conscience à un agent qui a l'air autonome ou qui se comporte comme un humain. Deux biais cognitifs aggravent ça :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Biais</th><th>Ce que c'est</th></tr></thead>
+        <tbody>
+          <tr><td><span class="terme" data-def="halo" tabindex="0">Effet de halo</span></td><td>Se laisser influencer par sa première impression d'une « personne » (ses performances, sa personnalité).</td></tr>
+          <tr><td><span class="terme" data-def="automatisation" tabindex="0">Biais d'automatisation</span></td><td>Préférer les suggestions d'un système automatique et ignorer des informations contraires, même quand elles sont justes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="piege">
+      <p>Le danger est une confiance excessive et mal placée. L'IA n'a ni conscience, ni capacité de jugement, ni valeurs morales : elle ne peut pas penser à la place d'un humain.</p>
+    </div>
+  </section>
+
+  <!-- 6. SÉCURITÉ ET DONNÉES -->
+  <section class="loi-card">
+    <h2>6. Sécurité des personnes, données personnelles et droit d'auteur</h2>
+    <p>En Europe, deux textes encadrent le sujet : le <strong>RGPD</strong> pour les données personnelles et l'<strong>AI Act</strong> (règlement IA, RIA) pour la construction et l'usage des IA.</p>
+    <h3>Responsabilité et droit d'auteur</h3>
+    <ul>
+      <li>L'IA n'est pas une personne juridique : elle n'est responsable de rien. Les droits d'usage de ce qu'elle produit dépendent de l'outil, et les conditions d'utilisation changent souvent (et ne sont pas toujours respectées pour les mineurs).</li>
+      <li>En général, l'utilisateur est propriétaire de ses prompts. Mais si son texte se retrouve dans une réponse « générée », à qui est-il ?</li>
+      <li>En France, le droit d'auteur prime. Le droit diffère entre l'Union européenne et les États-Unis.</li>
+    </ul>
+
+    <h3>Le RGPD</h3>
+    <p>Règlement européen 2016/679, appliqué depuis 2018. Il fixe les règles de collecte et d'usage des données personnelles. Ses objectifs : renforcer les droits des personnes, rendre les <span class="terme" data-def="responsable-traitement" tabindex="0">responsables de traitement</span> plus responsables, et faire coopérer les autorités de protection des données (la CNIL en France).</p>
+    <ul>
+      <li><strong><span class="terme" data-def="donnee-perso" tabindex="0">Donnée personnelle</span> :</strong> toute information liée à une personne identifiable, directement ou en croisant des informations : nom, mail, localisation, voix, image, cookies, opinions…</li>
+      <li><strong>Traitement :</strong> toute action sur ces données (collecter, enregistrer, stocker, utiliser, effacer…), automatique ou manuelle. Il doit avoir un but légal et légitime.</li>
+    </ul>
+    <p>Une base marketing « sans nom » avec la localisation, l'âge et les achats est quand même un traitement de données personnelles si on peut retrouver les personnes.</p>
+    <h3>Les 6 + 1 principes du RGPD</h3>
+    <ol>
+      <li><strong>Licéité, loyauté, transparence</strong> : informer la personne de l'usage de ses données et de ses droits.</li>
+      <li><strong>Limitation des finalités</strong> : n'utiliser les données que pour le but annoncé à la collecte.</li>
+      <li><strong>Minimisation</strong> : ne collecter que le strict nécessaire.</li>
+      <li><strong>Exactitude</strong> et exercice des droits : accès, rectification, effacement, portabilité, opposition…</li>
+      <li><strong>Limitation de la conservation</strong> : garder les données le temps nécessaire, puis les détruire, les anonymiser ou les archiver.</li>
+      <li><strong>Intégrité et confidentialité</strong> : sécurité physique et informatique adaptée.</li>
+      <li>+1 <strong>Responsabilité</strong> (<em>accountability</em>) : pouvoir prouver qu'on respecte tout ça.</li>
+    </ol>
+
+    <h3>L'AI Act</h3>
+    <p>Règlement européen adopté en 2024. L'IA peut présenter des risques pour la santé, la sécurité, les droits fondamentaux, la démocratie ou l'environnement. Le but est un cadre sûr qui crée la confiance. Il classe les usages par <strong>niveau de risque</strong> :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Niveau</th><th>Exemples</th><th>Conséquence</th></tr></thead>
+        <tbody>
+          <tr><td>Risque inacceptable</td><td>notation sociale, police prédictive, reconnaissance des émotions au travail ou en formation, identification biométrique à distance en temps réel dans l'espace public</td><td>Interdit</td></tr>
+          <tr><td>Haut risque</td><td>infrastructures critiques (eau, gaz, trafic), éducation (évaluation, orientation), emploi (tri des candidatures), services essentiels (solvabilité bancaire, assurance vie), police, contrôle aux frontières</td><td>Obligations fortes : prouver la conformité, analyser les impacts</td></tr>
+          <tr><td>Modèles à usage général</td><td>grands modèles d'IA générative</td><td>Attention particulière, exigences de transparence</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Le fournisseur d'un système d'IA doit démontrer sa conformité (transparence, équité, sécurité, droits humains). Des organismes de contrôle nationaux et européens se mettent en place entre 2025 et 2027.</p>
+  </section>
+
+  <!-- 7. OUVERTURE -->
+  <section class="loi-card">
+    <h2>7. Ouverture et souveraineté</h2>
+    <ul>
+      <li>Un petit groupe d'acteurs fournit les données, construit les modèles et vend les services, souvent les trois à la fois.</li>
+      <li>Un modèle « ouvert » ne veut pas forcément dire que ses données d'entraînement ou sa méthode d'entraînement sont disponibles.</li>
+    </ul>
+  </section>
+
+  <!-- ÉTHIQUE ET CRISTAL -->
+  <section class="loi-card">
+    <h2>Comment se comporter : éthique et démarche CRISTAL</h2>
+    <p>L'<strong>éthique</strong>, c'est une réflexion sur les valeurs morales (qu'est-ce qui est bien, qu'est-ce qui est mal ?) qui mène à des principes pour guider nos actions.</p>
+    <h3>Le code de l'ACM</h3>
+    <p>L'ACM, la plus grande société savante en informatique, a un code d'éthique (2018). Ses principes généraux : contribuer au bien-être de la société, éviter de nuire, être honnête et digne de confiance, être juste et ne pas discriminer, respecter le travail créatif des autres, respecter la vie privée, respecter la confidentialité. Il ajoute des responsabilités professionnelles : qualité, compétence, respect des règles, évaluer les risques des systèmes, ne travailler que dans son domaine de compétence, concevoir des systèmes sûrs.</p>
+
+    <h3>La démarche CRISTAL</h3>
+    <p>Proposée par la trousse initIAtion (cégep de Saint-Laurent et UQAM), c'est la posture à adopter quand on utilise une IA générative. Un mot par lettre :</p>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th></th><th>Principe</th><th>Concrètement</th></tr></thead>
+        <tbody>
+          <tr><td><strong>C</strong></td><td>Critique</td><td>Je questionne les réponses et je vérifie les faits avec des sources fiables (risque d'hallucination).</td></tr>
+          <tr><td><strong>R</strong></td><td>Responsable</td><td>Je fais attention aux biais, je formule des requêtes neutres, je protège ma vie privée et celle des autres, j'assume le contenu final.</td></tr>
+          <tr><td><strong>I</strong></td><td>Intègre</td><td>Je respecte les règles fixées par l'enseignant, je ne délègue pas mon travail à l'IA, je respecte le droit d'auteur.</td></tr>
+          <tr><td><strong>S</strong></td><td>Sobre</td><td>Je réfléchis avant d'utiliser l'IA, je choisis l'outil adapté, je fais des requêtes claires et j'évite les usages inutiles.</td></tr>
+          <tr><td><strong>T</strong></td><td>Transparent</td><td>Je dis quand j'ai utilisé l'IA, je distingue ce qu'elle a produit de ce que j'ai fait, je garde des traces, je ne la considère pas comme auteure.</td></tr>
+          <tr><td><strong>A</strong></td><td>Autonome</td><td>Je garde le contrôle de mes décisions, j'utilise l'IA pour des tâches précises, sans lui prêter d'intentions humaines.</td></tr>
+          <tr><td><strong>L</strong></td><td>Libre (et créatif)</td><td>Je m'en sers pour explorer, j'ajuste ou je rejette ce qu'elle propose, et je garde des moments sans IA pour réfléchir seul.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Défi</th><th>Le problème</th><th>Le mot-clé à placer</th></tr></thead>
+        <tbody>
+          <tr><td>1. Qualité</td><td>Contenu faux présenté comme vrai</td><td>hallucination, fabulation, flagornerie, RAG</td></tr>
+          <tr><td>2. Équité</td><td>Groupes mal représentés dans les données</td><td>biais, stéréotypes, normes implicites</td></tr>
+          <tr><td>3. Coût</td><td>Énergie, carbone, eau, à l'entraînement et à chaque requête</td><td>inférence, sobriété</td></tr>
+          <tr><td>4. Transparence</td><td>On ne sait pas pourquoi le modèle répond ça</td><td>boîte noire, explicabilité</td></tr>
+          <tr><td>5. Agentivité</td><td>On délègue trop et on fait trop confiance</td><td>anthropomorphisme, effet de halo, biais d'automatisation</td></tr>
+          <tr><td>6. Sécurité</td><td>Données personnelles, droits, responsabilité</td><td>RGPD (6 + 1 principes), AI Act (niveaux de risque)</td></tr>
+          <tr><td>7. Ouverture</td><td>Peu d'acteurs maîtrisent tout</td><td>souveraineté, modèle ouvert ≠ données ouvertes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="a-retenir">
+      <p>Ces défis se règlent par l'innovation technique, mais aussi par la formation des humains. L'éthique doit guider les choix.</p>
+    </div>
+  </section>
+
+  <!-- INFOBULLE CONTENANT LES DÉFINITIONS -->
+  <div id="tooltip">
+    <div id="def-hallucination" class="def-bloc">
+      <h3>Hallucination</h3>
+      <p>Une information fausse, déformée ou imaginaire générée par le modèle.</p>
+    </div>
+    <div id="def-fabulation" class="def-bloc">
+      <h3>Fabulation</h3>
+      <p>Le modèle invente des faits et les présente comme vrais, avec assurance.</p>
+    </div>
+    <div id="def-sycophancy" class="def-bloc">
+      <h3>Flagornerie (sycophancy)</h3>
+      <p>La tendance du modèle à être d'accord avec l'utilisateur, même quand il a tort. Elle vient de l'alignement sur les préférences humaines.</p>
+    </div>
+    <div id="def-biais" class="def-bloc">
+      <h3>Biais d'un modèle de langue</h3>
+      <p>Le modèle traite différemment des personnes selon leur groupe (genre, âge, origine, religion…), parce que ses données d'entraînement représentent mal la réalité.</p>
+    </div>
+    <div id="def-boite-noire" class="def-bloc">
+      <h3>Boîte noire</h3>
+      <p>Un système dont on voit l'entrée et la sortie, mais dont on ne peut pas expliquer simplement le fonctionnement interne.</p>
+    </div>
+    <div id="def-agentivite" class="def-bloc">
+      <h3>Agentivité</h3>
+      <p>La capacité à décider et à agir de façon autonome sur son environnement.</p>
+    </div>
+    <div id="def-halo" class="def-bloc">
+      <h3>Effet de halo</h3>
+      <p>Se laisser influencer par sa première impression. Un chatbot qui répond bien à la première question paraît fiable pour la suite.</p>
+    </div>
+    <div id="def-automatisation" class="def-bloc">
+      <h3>Biais d'automatisation</h3>
+      <p>Faire plus confiance à une machine qu'aux autres sources, même quand celles-ci ont raison.</p>
+    </div>
+    <div id="def-responsable-traitement" class="def-bloc">
+      <h3>Responsable de traitement</h3>
+      <p>La personne ou l'organisme qui décide pourquoi et comment les données personnelles sont traitées.</p>
+    </div>
+    <div id="def-donnee-perso" class="def-bloc">
+      <h3>Donnée personnelle</h3>
+      <p>Toute information qui permet d'identifier une personne, directement (nom) ou en croisant plusieurs informations (âge + ville + achats).</p>
+    </div>
+  </div>
+
+  <script>
+    // Infobulles : survol à la souris, toucher sur téléphone, focus au clavier
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

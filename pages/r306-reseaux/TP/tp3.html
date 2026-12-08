@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TP3 : DNS avec BIND (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Configurer un client DNS puis un serveur BIND : zone maître, enregistrements A et CNAME, serveur esclave, transfert de zone et délégation.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp3.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TP3 : DNS avec BIND (R306)">
+  <meta property="og:description" content="Configurer un client DNS puis un serveur BIND : zone maître, enregistrements A et CNAME, serveur esclave, transfert de zone et délégation.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp3.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-img { display: block; max-width: 100%; height: auto; margin: 1rem auto 0; background: #fff; border-radius: 8px; padding: 0.5rem; }
+    td code, th code { white-space: nowrap; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp.html"}, {"@type": "ListItem", "position": 4, "name": "TP3 : DNS", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp3.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>R306 - TP3 : DNS</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="dns" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <section class="loi-card">
+    <h2>Préambule : les machines</h2>
+    <p>Chaque étudiant joue un fournisseur d'accès : sa machine <code>nsX</code> sera serveur maître de la zone <code>faiX.com</code>. Dans mes essais, <code>X = 1</code> (<code>ns1</code>, <code>fai1.com</code>, <code>192.168.1.1</code>).</p>
+    <pre data-lang="aucun"><code>vm-tp-add ro-dns
+vm-run ro-dns
+
+ip link set up eth0
+ip a a 192.168.1.1/24 dev eth0
+ip route add 192.168.0.0/16 dev eth0
+ping 192.168.0.254
+
+apt-get update
+apt install bind9</code></pre>
+    <p>La machine <code>192.168.0.254</code> est le serveur racine : elle gère aussi la zone <code>com</code> et a déjà délégué les zones <code>faiX.com</code>.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>1. Principes du DNS</h2>
+    <ul><li>Le <span class='terme' data-def='dns' tabindex='0'>DNS</span> est une base de données distribuée, organisée en arbre avec la racine <code>.</code> puis les domaines de haut niveau.</li><li>Le <span class='terme' data-def='resolveur' tabindex='0'>résolveur</span> envoie un paquet UDP au serveur configuré. Si le nom n'est pas dans sa base, il fait une requête <span class='terme' data-def='recursive' tabindex='0'>récursive</span> (le serveur va chercher la réponse finale), <span class='terme' data-def='iterative' tabindex='0'>itérative</span> (le serveur renvoie les serveurs suivants à interroger) ou passe par un <em>forwarder</em>.</li><li>Une <span class='terme' data-def='zone' tabindex='0'>zone</span> est la partie d'un domaine gérée par un serveur ; la <span class='terme' data-def='delegation' tabindex='0'>délégation</span> transfère un sous-domaine à un autre serveur.</li><li>Un serveur <strong>maître</strong> lit ses données dans un fichier ; un <strong>esclave</strong> les télécharge depuis le maître (transfert de zone).</li><li>La résolution inverse (adresse vers nom) utilise le domaine <code>in-addr.arpa</code>.</li></ul>
+    <div class="table-wrapper"><table><thead><tr><th>Type</th><th>Rôle</th></tr></thead><tbody><tr><td><code>SOA</code></td><td>autorité de la zone (un seul par zone)</td></tr><tr><td><code>NS</code></td><td>serveurs de noms de la zone (un par serveur)</td></tr><tr><td><code>A</code></td><td>nom vers adresse IP</td></tr><tr><td><code>PTR</code></td><td>adresse IP vers nom (zone inverse)</td></tr><tr><td><code>CNAME</code></td><td>alias</td></tr><tr><td><code>MX</code></td><td>relais de messagerie</td></tr></tbody></table></div>
+    <p>Un enregistrement de ressource est un quintuplet : <code>Nom_de_domaine  Durée_de_vie  Classe  Type  Valeur</code> (la classe <code>IN</code> peut être omise).</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>2. Configurer le client</h2>
+    <p>Trois fichiers contrôlent la résolution sur une machine :</p>
+    <ul><li><code>/etc/nsswitch.conf</code> : l'ordre des sources, par exemple <code>hosts: files dns</code>.</li><li><code>/etc/hosts</code> : les hôtes locaux (<code>127.0.0.1 localhost</code>).</li><li><code>/etc/resolv.conf</code> : <code>nameserver</code> (serveur à interroger) et <code>search</code> (domaines ajoutés aux noms non qualifiés).</li></ul>
+    <pre data-lang="aucun"><code># /etc/resolv.conf
+nameserver 192.168.0.254
+search tp.com</code></pre>
+    <ul><li>Avant la configuration : <code>host ns1.tp.com</code> échoue.</li><li>Après : la résolution fonctionne, car <code>192.168.0.254</code> est serveur de noms de la zone <code>tp.com</code>. Grâce à <code>search tp.com</code>, <code>host ns1</code> suffit.</li></ul>
+  </section>
+
+  <section class="loi-card">
+    <h2>3. Serveur maître de fai1.com</h2>
+    <h3>Les fichiers à modifier</h3>
+    <ul><li><code>/etc/resolv.conf</code> : <code>nameserver 192.168.1.1</code> (le serveur par défaut, c'est moi).</li><li><code>/etc/bind/named.conf.local</code> : déclarer la zone.</li><li><code>/usr/share/dns/root.hints</code> : à remplacer par le fichier du TP, qui désigne le serveur racine interne.</li><li><code>/etc/bind/named.conf.options</code> : passer <code>dnssec-validation</code> de <code>auto</code> à <code>no</code>.</li></ul>
+    <pre data-lang="aucun"><code>// /etc/bind/named.conf.local
+zone "fai1.com" in {
+    type master;
+    file "/etc/bind/db.fai1";
+};</code></pre>
+    <pre data-lang="aucun"><code>; /usr/share/dns/root.hints
+.                        3600000  IN  NS    A.ROOT-SERVERS.NET.
+A.ROOT-SERVERS.NET.      3600000      A     192.168.0.254</code></pre>
+    <h3>Le fichier de zone /etc/bind/db.fai1</h3>
+    <pre data-lang="aucun"><code>$TTL 38400
+@       IN      SOA     ns1.fai1.com. postmaster.ns1.fai1.com. (
+                1       ; Numéro de série, à incrémenter à chaque modification
+                10800   ; Rafraîchissement
+                3600    ; Nouvel essai après 1 heure
+                604800  ; Obsolescence après 1 semaine
+                86400 ) ; TTL minimal de 1 jour
+
+        IN      NS      ns1.fai1.com.
+ns1     IN      A       192.168.1.1
+cequevousvoulez IN A    192.168.1.100</code></pre>
+    <ul><li>Un seul <span class='terme' data-def='soa' tabindex='0'>SOA</span>, un <code>NS</code> par serveur de noms, un <code>A</code> par hôte. Les noms terminés par un point sont absolus.</li><li>Penser à incrémenter le numéro de série après chaque modification, sinon un esclave ne retransfère pas la zone.</li></ul>
+    <h3>Démarrer et tester</h3>
+    <pre data-lang="aucun"><code>systemctl restart bind9
+journalctl -u named -f
+
+host ns1.fai1.com
+host cequevousvoulez.fai1.com</code></pre>
+    <p>Dans les logs, une ligne <code>zone fai1.com/IN: loaded serial 1</code> puis <code>all zones loaded</code> et <code>running</code> confirment le bon démarrage.</p>
+    <h3>Un alias pour le serveur web</h3>
+    <p>Piste d'après l'énoncé, pas dans mes notes : ajouter dans la zone un <span class='terme' data-def='cname' tabindex='0'>CNAME</span>, puis redémarrer et tester avec <code>host www.fai1.com</code>.</p>
+    <pre data-lang="aucun"><code>www     IN      CNAME   ns1.fai1.com.</code></pre>
+    <div class="astuce"><p>Une zone inverse (<code>192.168.db</code>, fournie) contient les enregistrements <code>PTR</code>, par exemple <code>1  IN  PTR  ns1.fai1.com.</code>.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>4. Serveur esclave</h2>
+    <p>Une deuxième VM <code>nsY</code> devient serveur secondaire de <code>fai1.com</code>. Pour que la délégation du serveur racine fonctionne, on lui ajoute l'IP <code>192.168.1.2/24</code> sur <code>eth0</code>. Piste d'après l'énoncé, pas dans mes notes :</p>
+    <pre data-lang="aucun"><code>// sur nsY, named.conf.local
+zone "fai1.com" in {
+    type slave;
+    file "db.fai1";
+    masterfile-format text;
+    masters { 192.168.1.1; };
+};</code></pre>
+    <pre data-lang="aucun"><code>; sur nsX, dans la zone fai1.com : deux serveurs de noms
+        IN      NS      ns1.fai1.com.
+        IN      NS      nsY.fai1.com.
+nsY     IN      A       192.168.1.2</code></pre>
+    <ul><li>Le serveur esclave télécharge la zone : c'est un <strong>transfert de zone</strong>. On le voit dans les logs (<code>Transfer status: success</code>) et le fichier <code>db.fai1</code> apparaît sur <code>nsY</code>.</li><li>Un chemin relatif part de <code>/var/cache/bind</code>, qui a les bons droits pour l'utilisateur <code>bind</code>.</li><li>L'enregistrement <code>NS</code> ne dit pas si un serveur est maître ou esclave : les deux font autorité.</li></ul>
+  </section>
+
+  <section class="loi-card">
+    <h2>5. Délégation d'un sous-domaine</h2>
+    <p><code>nsX</code> délègue <code>sous.fai1.com</code> à <code>nsY</code>. Piste d'après l'énoncé, pas dans mes notes :</p>
+    <pre data-lang="aucun"><code>; sur nsX, dans la zone fai1.com
+sous    IN      NS      nsY.fai1.com.
+
+// sur nsY, named.conf.local
+zone "sous.fai1.com" in {
+    type master;
+    file "/etc/bind/db.sous";
+};</code></pre>
+    <p>Il reste à écrire <code>db.sous</code> sur <code>nsY</code> (SOA, NS, enregistrements A), à redémarrer les deux serveurs et à tester.</p>
+    <div class="a-retenir"><p><strong>Domaine</strong> et <strong>zone</strong> sont différents : la zone <code>fai1.com</code> ne contient plus que l'information de délégation vers <code>sous.fai1.com</code>, mais le domaine <code>fai1.com</code> les recouvre toutes les deux.</p></div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-cname" class="def-bloc">
+      <h3>Enregistrement CNAME</h3>
+      <p>Alias : le nom canonique est le correspondant de l'alias (par exemple <code>www</code> pour la machine <code>ns1</code>).</p>
+    </div>
+    <div id="def-delegation" class="def-bloc">
+      <h3>Délégation de zone</h3>
+      <p>Transfert de l'autorité sur un sous-domaine à un autre serveur de noms, déclaré par un enregistrement <code>NS</code> dans la zone parente.</p>
+    </div>
+    <div id="def-dns" class="def-bloc">
+      <h3>DNS (Domain Name Service)</h3>
+      <p>Service annuaire hiérarchique et distribué traduisant les noms de domaine en adresses IP (et inversement via <code>in-addr.arpa</code>).</p>
+    </div>
+    <div id="def-iterative" class="def-bloc">
+      <h3>Requête itérative</h3>
+      <p>Le serveur interrogé répond avec ce qu'il sait directement, ou renvoie l'adresse d'un autre serveur plus proche de la réponse (délégation).</p>
+    </div>
+    <div id="def-recursive" class="def-bloc">
+      <h3>Requête récursive</h3>
+      <p>Le demandeur exige du serveur interrogé qu'il lui fournisse la réponse finale complète (quitte à interroger d'autres serveurs).</p>
+    </div>
+    <div id="def-resolveur" class="def-bloc">
+      <h3>Résolveur (resolver)</h3>
+      <p>Partie cliente du DNS : le programme qui envoie la question au serveur de noms configuré (par <code>nameserver</code> dans <code>/etc/resolv.conf</code>) et rend l'adresse IP à l'application.</p>
+    </div>
+    <div id="def-soa" class="def-bloc">
+      <h3>Enregistrement SOA</h3>
+      <p><em>Start Of Authority</em> : un seul par zone. Il désigne le serveur maître, le contact et les durées (numéro de série, rafraîchissement, nouvel essai, expiration, TTL minimal).</p>
+    </div>
+    <div id="def-zone" class="def-bloc">
+      <h3>Zone DNS</h3>
+      <p>Portion administrative d'un domaine gérée par un serveur de noms autoritaire (hors sous-domaines délégués ailleurs).</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

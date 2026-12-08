@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TP1 : Serveur web Apache (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Configurer Apache : sites par nom, adresse et port, alias, userdir, PHP, .htaccess, pages d'erreur et réécriture d'URL.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TP1 : Serveur web Apache (R306)">
+  <meta property="og:description" content="Configurer Apache : sites par nom, adresse et port, alias, userdir, PHP, .htaccess, pages d'erreur et réécriture d'URL.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp1.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-img { display: block; max-width: 100%; height: auto; margin: 1rem auto 0; background: #fff; border-radius: 8px; padding: 0.5rem; }
+    td code, th code { white-space: nowrap; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "TP", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp.html"}, {"@type": "ListItem", "position": 4, "name": "TP1 : Serveur web Apache", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/TP/tp1.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>R306 - TP1 : Serveur web Apache</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="virtualhost" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <section class="loi-card">
+    <h2>Préambule : VM, DNS et connectivité</h2>
+    <p>Plusieurs sites vont tourner sur une même VM debian. Dans mes essais, <code>X = 1</code> : la VM a <code>192.168.1.1</code> (noms <code>www1.fai.com</code> et <code>w1.fai.com</code>) et <code>192.168.1.2</code> (nom <code>ww1.fai.com</code>).</p>
+    <pre data-lang="aucun"><code>vm-tp-add ro-dns
+vm-run ro-dns
+
+ip link set up eth0
+ip a a 192.168.1.1/24 dev eth0
+ip a a 192.168.1.2/24 dev eth0
+
+apt-get update
+apt-get install apache2
+
+# /etc/resolv.conf : une seule ligne
+nameserver 192.168.0.254
+
+ip route add 192.168.0.0/16 dev eth0
+ping 192.168.0.254</code></pre>
+    <p>Le serveur <code>192.168.0.254</code> répond pour la zone <code>fai.com</code>. Test de la résolution des trois noms :</p>
+    <pre data-lang="aucun"><code>root@1[~]# host www1.fai.com
+www1.fai.com has address 192.168.1.1
+root@1[~]# host ww1.fai.com
+ww1.fai.com has address 192.168.1.2
+root@1[~]# host w1.fai.com
+w1.fai.com is an alias for www1.fai.com.
+www1.fai.com has address 192.168.1.1</code></pre>
+    <p>Pour voir les sites, seule la commande <code>vm-browser</code> atteint la VM depuis le poste : <code>vm-browser 1</code> (le nom de la VM).</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>Organisation de la configuration d'Apache</h2>
+    <img class='schema-img' src='img/site.webp' width='2156' height='1921' loading='lazy' decoding='async' alt='Organisation de /etc/apache2 : sites-available, sites-enabled, mods-available, mods-enabled'>
+    <div class="table-wrapper"><table><thead><tr><th>Besoin</th><th>Commande ou fichier</th></tr></thead><tbody><tr><td>Configuration principale</td><td><code>/etc/apache2/apache2.conf</code>, qui inclut les autres répertoires</td></tr><tr><td>Activer / désactiver un site</td><td><code>a2ensite</code> / <code>a2dissite</code> (fichiers dans <code>sites-available</code>)</td></tr><tr><td>Activer / désactiver un module</td><td><code>a2enmod</code> / <code>a2dismod</code> (fichiers dans <code>mods-available</code>)</td></tr><tr><td>Vérifier la syntaxe</td><td><code>apachectl configtest</code> (doit répondre <code>Syntax OK</code>)</td></tr><tr><td>Appliquer un changement</td><td><code>systemctl reload apache2</code> (ou <code>restart</code>)</td></tr><tr><td>En cas de problème</td><td><code>/var/log/apache2/error.log</code> et <code>access.log</code>, <code>systemctl status apache2</code></td></tr></tbody></table></div>
+    <p>Une directive vaut pour un <em>contexte</em> : <code>server config</code> (global), <span class='terme' data-def='virtualhost' tabindex='0'>VirtualHost</span> (un site), <code>directory</code> (une partie du site) ou <code>.htaccess</code> (un répertoire, si <code>AllowOverride</code> l'autorise).</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.1 Premier site : www1.fai.com</h2>
+    <p>On récupère le contenu des sites, on désactive le site par défaut, puis on écrit <code>/etc/apache2/sites-available/web.conf</code>.</p>
+    <pre data-lang="aucun"><code>wget https://gitlab.univ-nantes.fr/iut.info2.r3_06/r3_06.tp1/-/raw/main/r3_06.tp1.tgz --output-document=- | tar xz -C /var/www/html
+a2dissite 000-default.conf
+nano /etc/apache2/sites-available/web.conf
+a2ensite web.conf
+systemctl reload apache2</code></pre>
+    <pre data-lang="aucun"><code>&lt;VirtualHost 192.168.1.1:80&gt;
+    ServerAdmin webmaster1@fai.com
+    ServerName www1.fai.com
+    DocumentRoot /var/www/html/web
+
+    &lt;Directory /var/www/html/web&gt;
+        Options Indexes FollowSymLinks
+        AllowOverride None
+        Require all granted
+    &lt;/Directory&gt;
+
+    # listing toujours affiché
+    &lt;Directory /var/www/html/web/listing&gt;
+        Options +Indexes FollowSymLinks
+        AllowOverride None
+        Require all granted
+    &lt;/Directory&gt;
+
+    # pas de listing, default.html prioritaire sur index.html
+    &lt;Directory /var/www/html/web/bizarre&gt;
+        Options -Indexes FollowSymLinks
+        DirectoryIndex default.html index.html
+        AllowOverride None
+        Require all granted
+    &lt;/Directory&gt;
+
+    # ni listing ni fichier par défaut
+    &lt;Directory /var/www/html/web/rien&gt;
+        Options -Indexes FollowSymLinks
+        DirectoryIndex disabled
+        AllowOverride None
+        Require all granted
+    &lt;/Directory&gt;
+
+    ErrorLog ${APACHE_LOG_DIR}/web_error.log
+    CustomLog ${APACHE_LOG_DIR}/web_access.log combined
+&lt;/VirtualHost&gt;</code></pre>
+    <p>Quand on demande un répertoire, Apache fait trois choses dans cet ordre :</p>
+    <ul><li>il cherche un fichier de la directive <span class='terme' data-def='directoryindex' tabindex='0'>DirectoryIndex</span> et le renvoie ;</li><li>sinon, si <code>Indexes</code> est actif dans <code>Options</code>, il renvoie la liste des fichiers ;</li><li>sinon il renvoie une erreur <code>403</code>.</li></ul>
+    <p>Le <span class='terme' data-def='documentroot' tabindex='0'>DocumentRoot</span> est la racine du site. Un sous-répertoire hérite des directives de ses parents, sauf s'il les redéfinit dans son propre <code>&lt;Directory&gt;</code>.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.2 Serveurs virtuels : par nom, par adresse, par port</h2>
+    <h3>Par nom : w1.fai.com</h3>
+    <pre data-lang="aucun"><code># /etc/apache2/sites-available/web2.conf
+&lt;VirtualHost *:80&gt;
+    ServerAdmin webmaster1@fai.com
+    ServerName w1.fai.com
+    DocumentRoot /var/www/html/web2
+
+    &lt;Directory /var/www/html/web2&gt;
+        Options Indexes FollowSymLinks
+        AllowOverride None
+        Require all granted
+    &lt;/Directory&gt;
+
+    ErrorLog ${APACHE_LOG_DIR}/web2_error.log
+    CustomLog ${APACHE_LOG_DIR}/web2_access.log combined
+&lt;/VirtualHost&gt;
+
+a2ensite web2.conf
+systemctl reload apache2</code></pre>
+    <div class="piege"><p>Si <code>web.conf</code> est déclaré sur <code>192.168.1.1:80</code> et <code>web2.conf</code> sur <code>*:80</code>, une requête arrivant sur <code>192.168.1.1</code> est servie par le premier site, quel que soit le nom demandé. Pour que <code>w1.fai.com</code> atteigne <code>web2</code>, les deux sites doivent être déclarés sur la même adresse (par exemple <code>*:80</code>).</p></div>
+    <h3>Par adresse : ww1.fai.com et 192.168.1.2</h3>
+    <p>Piste d'après l'énoncé, pas dans mes notes :</p>
+    <pre data-lang="aucun"><code>&lt;VirtualHost 192.168.1.2:80&gt;
+    ServerName ww1.fai.com
+    DocumentRoot /var/www/html/web3
+    ErrorLog ${APACHE_LOG_DIR}/web3_error.log
+    CustomLog ${APACHE_LOG_DIR}/web3_access.log combined
+&lt;/VirtualHost&gt;</code></pre>
+    <h3>Par port : www1.fai.com:8080 (subsidiaire)</h3>
+    <p>Piste d'après l'énoncé, pas dans mes notes : dans <code>ports.conf</code>, doubler la directive <code>Listen</code> (<code>Listen 8080</code>), puis ajouter un VirtualHost.</p>
+    <pre data-lang="aucun"><code>&lt;VirtualHost 192.168.1.1:8080&gt;
+    ServerName www1.fai.com
+    DocumentRoot /var/www/html/web4
+    ErrorLog ${APACHE_LOG_DIR}/web4_error.log
+    CustomLog ${APACHE_LOG_DIR}/web4_access.log combined
+&lt;/VirtualHost&gt;</code></pre>
+    <div class="a-retenir"><p>Les trois méthodes se distinguent par le <strong>nom</strong> (en-tête HTTP <code>Host</code>), l'<strong>IP</strong> ou le <strong>port</strong>, et peuvent se combiner. Chaque site a ses propres fichiers de log.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.3 Répertoires virtuels</h2>
+    <h3>Alias</h3>
+    <pre data-lang="aucun"><code>Alias /rep1 /var/www/html/rep1
+
+&lt;Directory /var/www/html/rep1&gt;
+    Options +Indexes +FollowSymLinks
+    AllowOverride None
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+    <ul><li><code>http://www1.fai.com/rep1/</code> affiche <code>/var/www/html/rep1</code>, qui est hors du <code>DocumentRoot</code>.</li><li><code>http://www1.fai.com/rep2/</code> affiche naturellement <code>/var/www/html/web/rep2</code>.</li></ul>
+    <h3>Répertoires des utilisateurs (<code>~foo</code>)</h3>
+    <pre data-lang="aucun"><code>a2enmod userdir
+useradd -m foo
+mkdir -p /home/foo/public_html
+nano /home/foo/public_html/index.html
+chmod 755 /home/foo
+chmod 755 /home/foo/public_html
+chmod 644 /home/foo/public_html/index.html
+systemctl restart apache2</code></pre>
+    <p>Test : <code>http://www1.fai.com/~foo/</code>. Les droits <code>755</code> sur le home et <code>public_html</code> laissent Apache y accéder.</p>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.4 PHP</h2>
+    <pre data-lang="aucun"><code>apt update
+apt install php
+apt install php-{sqlite3,zip,bz2,mbstring,curl}
+systemctl restart apache2</code></pre>
+    <ul><li>Vérifier que le module php est dans <code>mods-enabled</code>.</li><li><code>http://www1.fai.com/php/phpinfo.php</code> : la liste des modules s'allonge après l'installation des extensions.</li><li><code>http://www1.fai.com/php/erreur.php</code> : le code d'erreur est à lire dans la réponse du navigateur et dans <code>error.log</code>.</li></ul>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.5 .htaccess et 3.6 pages d'erreur</h2>
+    <p>Pour utiliser les <span class='terme' data-def='htaccess' tabindex='0'>.htaccess</span>, la racine du site doit autoriser <code>AllowOverride All</code>. Dans mon <code>web.conf</code> final :</p>
+    <pre data-lang="aucun"><code>&lt;Directory /var/www/html/web&gt;
+    Options +Indexes +FollowSymLinks
+    AllowOverride All
+    Require all granted
+&lt;/Directory&gt;
+
+&lt;Directory /var/www/html/web/erreurs&gt;
+    Options -Indexes +FollowSymLinks
+    DirectoryIndex disabled
+    AllowOverride None
+    Require all granted
+&lt;/Directory&gt;
+
+# Messages d'erreur personnalisés
+ErrorDocument 403 /erreurs/403.html
+ErrorDocument 404 https://httpd.apache.org/docs/2.4</code></pre>
+    <ul><li>Le répertoire <code>erreurs</code> est configuré comme <code>rien</code> : un accès donne une erreur <code>403</code>, ce qui permet de tester la page <code>403.html</code>.</li><li>Une erreur <code>404</code> redirige vers la documentation d'Apache (une page distante).</li></ul>
+    <p>Piste pour les trois répertoires avec des fichiers <code>.htaccess</code> (même effet que les <code>&lt;Directory&gt;</code>, sans recharger Apache) :</p>
+    <pre data-lang="aucun"><code># listing/.htaccess
+Options +Indexes
+
+# bizarre/.htaccess
+Options -Indexes
+DirectoryIndex default.html index.html
+
+# rien/.htaccess
+Options -Indexes
+DirectoryIndex disabled</code></pre>
+    <div class="piege"><p>Une erreur dans un seul <code>.htaccess</code> fait dysfonctionner tout le site (pas le serveur), et Apache relit ces fichiers à chaque accès : c'est plus lent.</p></div>
+  </section>
+
+  <section class="loi-card">
+    <h2>3.7 Réécriture d'URL (subsidiaire)</h2>
+    <p>Transformer <code>http://www1.fai.com/bd/9782723477055</code> en <code>http://www1.fai.com/test.php?cat=bd&amp;isbn=9782723477055</code>. Piste d'après l'énoncé, pas dans mes notes :</p>
+    <pre data-lang="aucun"><code>a2enmod rewrite
+
+# dans le VirtualHost ou un .htaccess
+RewriteEngine On
+RewriteRule ^([a-z]+)/([0-9]+)$ /test.php?cat=$1&amp;isbn=$2 [L]</code></pre>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-directoryindex" class="def-bloc">
+      <h3>DirectoryIndex</h3>
+      <p>Liste des fichiers cherchés, dans l'ordre, quand on demande un répertoire (par exemple <code>index.html</code>). S'il n'y en a aucun, Apache liste le répertoire si <code>Indexes</code> est actif, sinon il renvoie une erreur 403.</p>
+    </div>
+    <div id="def-documentroot" class="def-bloc">
+      <h3>DocumentRoot</h3>
+      <p>Répertoire du disque qui sert de racine à un site : l'URL <code>/</code> correspond à ce répertoire.</p>
+    </div>
+    <div id="def-htaccess" class="def-bloc">
+      <h3>.htaccess</h3>
+      <p>Fichier de configuration décentralisé placé dans un dossier Web pour appliquer des directives Apache sans modifier la configuration principale.</p>
+    </div>
+    <div id="def-virtualhost" class="def-bloc">
+      <h3>VirtualHost</h3>
+      <p>Bloc de configuration Apache qui définit un site. Plusieurs sites peuvent cohabiter sur un même serveur, distingués par le nom, l'adresse IP ou le port.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

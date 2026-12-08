@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Métadonnées JDBC et Réflexion Kotlin (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Cours R307 (complément TD5) : écrire un DAO générique pour toutes les tables grâce à ResultSetMetaData, DatabaseMetaData et la réflexion Kotlin.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/metadonnees.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="4. Métadonnées JDBC et Réflexion Kotlin (R307)">
+  <meta property="og:description" content="Cours R307 (complément TD5) : écrire un DAO générique pour toutes les tables grâce à ResultSetMetaData, DatabaseMetaData et la réflexion Kotlin.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/metadonnees.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "4. Métadonnées JDBC et Réflexion", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/CM/metadonnees.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>4. Métadonnées JDBC et Réflexion Kotlin</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="metadonnees" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. OBJECTIF D'UN DAO GÉNÉRIQUE -->
+  <section class="loi-card">
+    <h2>1. Pourquoi un DAO générique ?</h2>
+    <p>Dans une application à 5 tables (<code>Employe</code>, <code>Service</code>, <code>Projet</code>, <code>Travail</code>, <code>Concerne</code>), ou 50 tables en entreprise, écrire une classe DAO par table (<code>DAOProjet</code>, <code>DAOEmploye</code>, etc.) produit beaucoup de code répétitif.</p>
+    <p>Pour écrire un <strong>seul DAO générique</strong> (<code>DAOStatement</code> / <code>DAOPreparedStatement</code>) capable de faire du CRUD sur <code>obj: Any</code> ou <code>tableName: String</code> sans connaître la structure des tables à l'avance, il faut combiner deux mécanismes d'<span class="terme" data-def="introspection" tabindex="0">introspection</span> :</p>
+    <ol>
+      <li><strong>Côté SGBD (JDBC) :</strong> les <span class="terme" data-def="metadonnees" tabindex="0">métadonnées</span> (<code>ResultSetMetaData</code> et <code>DatabaseMetaData</code>) décrivent les colonnes, les types et les clés primaires de la base.</li>
+      <li><strong>Côté Kotlin :</strong> la <span class="terme" data-def="reflexion" tabindex="0">réflexion</span> inspecte le nom de la classe et les champs de l'objet reçu en paramètre.</li>
+    </ol>
+  </section>
+
+  <!-- 2. RESULTSETMETADATA -->
+  <section class="loi-card">
+    <h2>2. Explorer un résultat avec <code>ResultSetMetaData</code></h2>
+    <p>Après un <code>SELECT * FROM $tableName</code>, l'objet <code>rs.metaData</code> renvoie un <code>ResultSetMetaData</code> décrivant les colonnes retournées (toujours indexées de <code>1</code> à <code>columnCount</code> inclus) :</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Méthode / Propriété</th><th>Rôle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>rsmd.columnCount</code></td><td>Nombre total de colonnes dans le <code>ResultSet</code>.</td></tr>
+          <tr><td><code>rsmd.getColumnName(i)</code></td><td>Nom SQL de la colonne <code>i</code> (ex. <code>NUEMPL</code>).</td></tr>
+          <tr><td><code>rsmd.getColumnType(i)</code></td><td>Code entier <code>java.sql.Types</code> (ex. <code>Types.NUMERIC</code>, <code>Types.VARCHAR</code>).</td></tr>
+          <tr><td><code>rsmd.getColumnTypeName(i)</code></td><td>Nom du type natif Oracle (ex. <code>NUMBER</code>, <code>VARCHAR2</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre data-lang="java"><code>val rs = stmt.executeQuery("SELECT * FROM $nomTableSql")
+val rsmd = rs.metaData
+val nbColonnes = rsmd.columnCount
+
+// 1. En-tête : noms et types des colonnes
+for (i in 1..nbColonnes) {
+    print("${rsmd.getColumnName(i)} (${rsmd.getColumnTypeName(i)}) | ")
+}
+println()
+
+// 2. Lignes : lecture typée selon java.sql.Types
+while (rs.next()) {
+    for (i in 1..nbColonnes) {
+        val valeur: Any? = when (rsmd.getColumnType(i)) {
+            Types.INTEGER, Types.NUMERIC, Types.DECIMAL -&gt; {
+                val n = rs.getInt(i)
+                if (rs.wasNull()) null else n
+            }
+            Types.VARCHAR, Types.CHAR -&gt; rs.getString(i)
+            else -&gt; rs.getObject(i)
+        }
+        print("$valeur | ")
+    }
+    println()
+}</code></pre>
+
+    <div class="piege">
+      <p><strong>Attention aux bornes en Kotlin :</strong> les indices JDBC commencent à <strong>1</strong> et vont jusqu'à <code>columnCount</code> inclus. Écris donc <code>1..columnCount</code>, et jamais <code>1..&lt;columnCount</code>, qui oublie la dernière colonne.</p>
+    </div>
+  </section>
+
+  <!-- 3. DATABASEMETADATA -->
+  <section class="loi-card">
+    <h2>3. Découvrir les clés primaires avec <code>DatabaseMetaData</code></h2>
+    <p>Pour construire dynamiquement un <code>DELETE</code> ou un <code>UPDATE ... WHERE ...</code>, il faut connaître la ou les colonnes constituant la clé primaire (PK simple comme <code>NUEMPL</code>, ou <strong>PK composite</strong> comme <code>(NUEMPL, NUPROJ)</code> dans <code>TRAVAIL</code>). C'est le rôle de <code>conn.metaData</code> :</p>
+
+<pre data-lang="java"><code>fun recupererClesPrimaires(conn: Connection, tableName: String): List&lt;String&gt; {
+    val pks = mutableListOf&lt;String&gt;()
+    // Sous Oracle, passer le schéma (conn.metaData.userName.uppercase())
+    // accélère la requête et évite les collisions avec d'autres schémas.
+    val schema = conn.metaData.userName?.uppercase()
+    val rsPk = conn.metaData.getPrimaryKeys(null, schema, tableName.uppercase())
+    while (rsPk.next()) {
+        pks.add(rsPk.getString("COLUMN_NAME"))
+    }
+    rsPk.close()
+    return pks
+}</code></pre>
+
+    <div class="a-retenir">
+      <p>Sous Oracle, deux précautions :</p>
+      <ul>
+        <li><strong>Toujours boucler avec <code>while (rsPk.next())</code> :</strong> un simple <code>rsPk.next()</code> ne récupère que la 1<sup>re</sup> colonne et casse les tables à clé composite (<code>TRAVAIL</code>, <code>CONCERNE</code>).</li>
+        <li><strong>Respecter la casse dans le dictionnaire Oracle :</strong> par défaut Oracle stocke les noms de tables en MAJUSCULES (<code>tableName.uppercase()</code>), mais si la table a été créée entre guillemets en minuscules (<code>"service"</code>), <code>getPrimaryKeys</code> attend la casse exacte enregistrée dans le dictionnaire.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. RÉFLEXION KOTLIN -->
+  <section class="loi-card">
+    <h2>4. Réflexion Kotlin sur un Bean (<code>obj: Any</code>)</h2>
+    <p>Quand on reçoit une instance quelconque (<code>Employe(99, "Dupont", 35, 1, 2000)</code>), la réflexion Java/Kotlin permet d'en extraire le nom de table et chaque couple <code>(nomAttribut, valeur)</code> :</p>
+
+<pre data-lang="java"><code>val tableName = obj::class.simpleName ?: error("Classe anonyme")
+val fields = obj::class.java.declaredFields
+
+val nomsColonnes = fields.map { it.name }
+val valeurs = fields.map { field -&gt;
+    field.isAccessible = true // indispensable car les champs JVM sont private
+    field.get(obj)            // retourne Any? (Int, String, null...)
+}</code></pre>
+
+    <div class="astuce">
+      <p><strong>Convention de nommage Bean ↔ Table :</strong> pour que le mapping générique fonctionne sans configuration supplémentaire, chaque <code>data class</code> du package <code>Bean</code> doit porter exactement le même nom que la table SQL et déclarer ses attributs avec les mêmes noms (et dans le même ordre pour <code>INSERT INTO table VALUES (...)</code>) que les colonnes de la table.</p>
+    </div>
+  </section>
+
+  <!-- 5. CONSTRUCTION DYNAMIQUE : STATEMENT VS PREPAREDSTATEMENT -->
+  <section class="loi-card">
+    <h2>5. Générer <code>CREATE</code>, <code>UPDATE</code> et <code>DELETE</code> dynamiquement</h2>
+    <p>La comparaison entre <code>DAOStatement</code> et <code>DAOPreparedStatement</code> montre pourquoi on préfère <code>PreparedStatement</code> en production :</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th><code>DAOStatement</code></th><th><code>DAOPreparedStatement</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Chaînes de caractères</strong></td><td>Concaténer avec <code>'...'</code> et doubler les apostrophes (<code>replace("'", "''")</code>).</td><td>Laisser <code>?</code> et appeler <code>ps.setString(idx, val)</code>.</td></tr>
+          <tr><td><strong>Valeurs <code>null</code></strong></td><td>Produire le mot-clé SQL <code>NULL</code>.</td><td>Appeler <code>ps.setObject(idx, null)</code> ou <code>ps.setNull(...)</code>.</td></tr>
+          <tr><td><strong><code>UPDATE</code></strong></td><td>Séparer les champs hors PK (clause <code>SET</code>) des champs PK (clause <code>WHERE</code>).</td><td>Idem avec des <code>?</code> puis lier d'abord les valeurs du <code>SET</code>, ensuite celles du <code>WHERE</code>.</td></tr>
+          <tr><td><strong>Sécurité / perf</strong></td><td>Risque d'injection SQL, pas de cache de plan.</td><td>Protégé contre l'injection SQL, requête précompilée.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. SYNTHÈSE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><code>ResultSetMetaData</code> donne la structure d'un résultat SQL (<code>columnCount</code>, <code>getColumnName(i)</code>, <code>getColumnType(i)</code>, indices de <code>1</code> à <code>N</code>).</li>
+        <li><code>DatabaseMetaData.getPrimaryKeys(...)</code> permet d'identifier dynamiquement les clés primaires simples et composites.</li>
+        <li><code>obj::class.simpleName</code> et <code>obj::class.java.declaredFields</code> (avec <code>isAccessible = true</code>) extraient les colonnes et valeurs d'un Bean pour générer <code>INSERT</code>, <code>UPDATE</code> et <code>DELETE</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="tooltip">
+    <div class="def-bloc" id="def-metadonnees">
+      <h3>Métadonnées</h3>
+      <p>« Données sur les données » : description de la structure des tables (noms de colonnes, types, clés primaires) stockée dans le dictionnaire du SGBD.</p>
+    </div>
+    <div class="def-bloc" id="def-introspection">
+      <h3>Introspection</h3>
+      <p>Capacité d'un programme à examiner dynamiquement à l'exécution la structure d'une base de données ou d'un objet.</p>
+    </div>
+    <div class="def-bloc" id="def-reflexion">
+      <h3>Réflexion</h3>
+      <p>API permettant en Kotlin/Java d'inspecter une classe à l'exécution (nom, attributs, méthodes) et de lire ou modifier ses champs.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

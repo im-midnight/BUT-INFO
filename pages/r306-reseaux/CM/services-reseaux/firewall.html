@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.2 Firewall : pare-feu, DMZ et iptables (R306) | BUT Info Nantes</title>
+  <meta name="description" content="Rôle des pare-feux, filtrage stateless/stateful/applicatif, architectures avec DMZ, attaques réseau, Netfilter et règles iptables avec conntrack.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/firewall.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="5.2 Firewall : pare-feu, DMZ et iptables (R306)">
+  <meta property="og:description" content="Rôle des pare-feux, filtrage stateless/stateful/applicatif, architectures avec DMZ, attaques réseau, Netfilter et règles iptables avec conntrack.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/firewall.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../../assets/css/style.css">
+  <script>
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../assets/js/script.js" defer></script>
+  <style>
+    .schema-svg { display: block; width: 100%; max-width: 660px; height: auto; margin: 1.25rem auto 0; font-family: var(--police); }
+    .schema-svg text { fill: var(--texte); font-size: 12px; }
+    .schema-svg .titre-svg { fill: var(--titre); font-weight: 700; font-size: 13px; }
+    .schema-svg .boite { fill: var(--surface-2); stroke: var(--bordure-forte); stroke-width: 1.5; }
+    .schema-svg .boite-accent { fill: var(--info-fond); stroke: var(--primaire); stroke-width: 1.5; }
+    .schema-svg .cercle { fill: var(--surface); stroke: var(--primaire); stroke-width: 1.6; }
+    .schema-svg .fleche { stroke: var(--primaire); stroke-width: 1.8; fill: none; }
+    .schema-svg .pointe { fill: var(--primaire); }
+    .schema-svg .etiquette { fill: var(--texte-doux); font-size: 11px; }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R306 - Architecture des réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/indexReseaux.html"}, {"@type": "ListItem", "position": 3, "name": "CM", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/cours.html"}, {"@type": "ListItem", "position": 4, "name": "5. Services réseaux", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/index.html"}, {"@type": "ListItem", "position": 5, "name": "5.2 Firewall", "item": "https://butinfo-iutnantes.vercel.app/pages/r306-reseaux/CM/services-reseaux/firewall.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>5.2 Firewall (Pare-feu)</h1>
+  <p class="consigne">
+    <em><span class="astuce-souris">Passe la souris sur</span><span class="astuce-tactile">Touche</span> les <span class="terme" data-def="firewall" tabindex="0">termes soulignés en pointillé</span> pour afficher leur définition.</em>
+  </p>
+
+  <!-- 1. ROLE ET INSPECTION -->
+  <section class="loi-card">
+    <h2>1. Rôle du pare-feu et inspection des paquets</h2>
+    <p>Les protocoles d'Internet ont été conçus pour un transport robuste, pas pour la sécurité. Un <span class="terme" data-def="firewall" tabindex="0">firewall</span> (pare-feu, logiciel ou matériel) contrôle et autorise sélectivement les flux entre deux réseaux :</p>
+    <ul>
+      <li><strong>En entrée :</strong> protéger le réseau interne contre les intrusions et scans provenant de l'extérieur.</li>
+      <li><strong>En sortie :</strong> limiter les accès autorisés depuis le réseau interne.</li>
+    </ul>
+    <p>Il peut aussi embarquer des services complémentaires : filtrage IP/transport, NAT/PAT et proxy.</p>
+
+    <h3>Critères d'inspection des paquets</h3>
+    <p>Le filtrage s'appuie sur des règles examinant :</p>
+    <ul>
+      <li>l'origine ou la destination (interfaces réseau, adresses IP, ports TCP/UDP) ;</li>
+      <li>les options et en-têtes (flags TCP, fragmentation, validité) ;</li>
+      <li>éventuellement le contenu des données (taille, motif).</li>
+    </ul>
+    <div class="piege">
+      <p><strong>Problème de la fragmentation :</strong> si un paquet IP est fragmenté, seul le premier fragment contient l'en-tête TCP/UDP (et donc les numéros de ports). Les fragments suivants n'ont que l'en-tête IP, ce qui complique le filtrage de niveau 4 sans réassemblage préalable.</p>
+    </div>
+  </section>
+
+  <!-- 2. CATEGORIES -->
+  <section class="loi-card">
+    <h2>2. Catégories de pare-feux</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Catégorie</th><th>Principe</th><th>Exemples / Limites</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><span class="terme" data-def="stateless" tabindex="0">Sans état</span> (<em>stateless</em>)</strong></td><td>Filtrage statique : analyse chaque paquet indépendamment des autres.</td><td><code>ipchains</code>, règles <code>iptables</code> simples (ne vérifie pas si une réponse correspond à une demande).</td></tr>
+          <tr><td><strong><span class="terme" data-def="stateful" tabindex="0">À états</span> (<em>stateful</em>)</strong></td><td>Suit l'état des connexions : vérifie qu'un paquet appartient à une communication légitime.</td><td><code>conntrack</code> (module de suivi de connexion de Netfilter).</td></tr>
+          <tr><td><strong>Applicatif</strong></td><td>Utilise des proxys spécialisés dans un protocole pour inspecter les échanges de couche 7.</td><td><code>l7 Filter</code> ; gourmand en CPU et bloqué par le chiffrement HTTPS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. ARCHITECTURES, DMZ ET ATTAQUES -->
+  <section class="loi-card">
+    <h2>3. Architectures réseau, DMZ et attaques</h2>
+    <p>Selon le besoin de sécurité, on déploie :</p>
+    <ul>
+      <li><strong>Firewall de machine :</strong> protège un poste isolé.</li>
+      <li><strong>Firewall de périmètre :</strong> protège l'ensemble du réseau interne face à Internet.</li>
+      <li><strong>Firewall avec <span class="terme" data-def="dmz" tabindex="0">DMZ</span> (zone démilitarisée) :</strong> sous-réseau intermédiaire isolé à la fois d'Internet et du réseau interne, hébergeant les serveurs accessibles depuis l'extérieur (Web, DNS, mail…). On peut utiliser un pare-feu à 3 pattes (périmètre avec DMZ) ou <strong>deux pare-feux</strong> (firewall avant et firewall arrière).</li>
+    </ul>
+
+    <svg class="schema-svg" viewBox="0 0 640 120" role="img" aria-label="Architecture à double pare-feu encadrant une DMZ">
+      <rect class="boite" x="15" y="30" width="120" height="58" rx="6"/><text class="titre-svg" x="75" y="57" text-anchor="middle">Réseau interne</text><text class="etiquette" x="75" y="75" text-anchor="middle">(protégé)</text>
+      <rect class="boite-accent" x="175" y="22" width="84" height="74" rx="6"/><text class="titre-svg" x="217" y="55" text-anchor="middle">Firewall</text><text class="etiquette" x="217" y="73" text-anchor="middle">arrière</text>
+      <rect class="boite" x="295" y="22" width="110" height="74" rx="6"/><text class="titre-svg" x="350" y="52" text-anchor="middle">DMZ</text><text class="etiquette" x="350" y="70" text-anchor="middle">Serveurs publics</text>
+      <rect class="boite-accent" x="441" y="22" width="84" height="74" rx="6"/><text class="titre-svg" x="483" y="55" text-anchor="middle">Firewall</text><text class="etiquette" x="483" y="73" text-anchor="middle">avant</text>
+      <rect class="boite" x="560" y="30" width="70" height="58" rx="6"/><text class="titre-svg" x="595" y="63" text-anchor="middle">Internet</text>
+      <line class="fleche" x1="135" y1="59" x2="175" y2="59"/>
+      <line class="fleche" x1="259" y1="59" x2="295" y2="59"/>
+      <line class="fleche" x1="405" y1="59" x2="441" y2="59"/>
+      <line class="fleche" x1="525" y1="59" x2="560" y2="59"/>
+    </svg>
+
+    <div class="a-retenir">
+      <p>La compromission d'un serveur dans la DMZ ⇏ compromission du réseau local : le pare-feu arrière bloque les connexions depuis la DMZ vers l'intranet.</p>
+    </div>
+
+    <h3>Panorama des attaques évoquées</h3>
+    <ul>
+      <li><strong>Exploitation de faille :</strong> sondage, identification, intrusion, exploit, rootkit.</li>
+      <li><strong>Déni de service (DoS) :</strong> <code>SYN flood</code>, <code>UDP flood</code>…</li>
+      <li><strong>Détournement de flux :</strong> <code>ARP poisoning</code>, désynchronisation TCP, <em>Man-in-the-Middle</em> (MITM).</li>
+    </ul>
+  </section>
+
+  <!-- 4. NETFILTER ET IPTABLES -->
+  <section class="loi-card">
+    <h2>4. Netfilter et iptables : tables et chaînes</h2>
+    <p><span class="terme" data-def="netfilter" tabindex="0">Netfilter</span> est le pare-feu intégré directement dans le noyau Linux (il n'a pas de fichier de configuration dans <code>/etc</code>). Il assure le filtrage de paquets, le NAT et le marquage, et se pilote avec la commande <code>iptables</code>.</p>
+    <p><code>iptables</code> organise les règles dans des <strong>tables</strong> contenant des <strong>chaînes</strong> :</p>
+
+    <svg class="schema-svg" viewBox="0 0 650 190" role="img" aria-label="Parcours d'un paquet dans les chaînes Netfilter iptables">
+      <defs>
+        <marker id="arr-fw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" class="pointe"/>
+        </marker>
+      </defs>
+      <rect class="boite-accent" x="45" y="22" width="106" height="32" rx="4"/><text x="98" y="42" text-anchor="middle">PREROUTING</text>
+      <circle class="cercle" cx="210" cy="38" r="24"/><text class="etiquette" x="210" y="36" text-anchor="middle">Décision</text><text class="etiquette" x="210" y="48" text-anchor="middle">routage</text>
+      <rect class="boite-accent" x="275" y="22" width="100" height="32" rx="4"/><text x="325" y="42" text-anchor="middle">FORWARD</text>
+      <circle class="cercle" cx="435" cy="38" r="24"/><text class="etiquette" x="435" y="36" text-anchor="middle">Point</text><text class="etiquette" x="435" y="48" text-anchor="middle">sortie</text>
+      <rect class="boite-accent" x="495" y="22" width="110" height="32" rx="4"/><text x="550" y="42" text-anchor="middle">POSTROUTING</text>
+
+      <rect class="boite" x="160" y="88" width="100" height="30" rx="4"/><text x="210" y="107" text-anchor="middle">INPUT</text>
+      <rect class="boite" x="385" y="88" width="100" height="30" rx="4"/><text x="435" y="107" text-anchor="middle">OUTPUT</text>
+      <ellipse class="boite" cx="322" cy="156" rx="145" ry="22"/><text class="titre-svg" x="322" y="160" text-anchor="middle">Processus locaux (machine)</text>
+
+      <line class="fleche" x1="10" y1="38" x2="43" y2="38" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="151" y1="38" x2="184" y2="38" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="234" y1="38" x2="273" y2="38" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="375" y1="38" x2="409" y2="38" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="459" y1="38" x2="493" y2="38" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="605" y1="38" x2="640" y2="38" marker-end="url(#arr-fw)"/>
+
+      <line class="fleche" x1="210" y1="62" x2="210" y2="86" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="210" y1="118" x2="210" y2="137" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="435" y1="137" x2="435" y2="120" marker-end="url(#arr-fw)"/>
+      <line class="fleche" x1="435" y1="88" x2="435" y2="64" marker-end="url(#arr-fw)"/>
+    </svg>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Rôle</th><th>Chaînes disponibles</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>filter</code> (défaut)</td><td>Filtrage des paquets</td><td><code>INPUT</code>, <code>OUTPUT</code>, <code>FORWARD</code></td></tr>
+          <tr><td><code>nat</code></td><td>Traduction d'adresses et ports (SNAT/DNAT)</td><td><code>PREROUTING</code>, <code>POSTROUTING</code>, <code>OUTPUT</code></td></tr>
+          <tr><td><code>mangle</code></td><td>Modification / marquage de paquets</td><td><code>PREROUTING</code>, <code>INPUT</code>, <code>FORWARD</code>, <code>OUTPUT</code>, <code>POSTROUTING</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. REGLES ET CONNTRACK -->
+  <section class="loi-card">
+    <h2>5. Règles iptables et suivi de connexion (conntrack)</h2>
+    <p>La syntaxe générale d'une règle est :</p>
+<pre data-lang="aucun"><code>iptables [-t table] commande [correspondance] [cible]</code></pre>
+    <ul>
+      <li><strong>Commandes :</strong> <code>-F</code> (vider), <code>-P</code> (politique par défaut), <code>-A</code> (ajouter en fin), <code>-L</code> (lister), <code>-D</code> (supprimer).</li>
+      <li><strong>Critères de correspondance :</strong> <code>-s</code> / <code>-d</code> (IP source/destination), <code>-p</code> (<code>tcp</code>, <code>udp</code>, <code>icmp</code>), <code>-i</code> / <code>-o</code> (interface d'entrée/sortie), <code>--sport</code> / <code>--dport</code> (ports).</li>
+      <li><strong>Cibles (<code>-j</code>) :</strong> dans <code>filter</code> : <code>DROP</code> (détruit silencieusement), <code>ACCEPT</code>, <code>REJECT</code> (détruit en prévenant l'émetteur) ; dans <code>nat</code> : <code>DNAT</code>, <code>SNAT</code>, <code>MASQUERADE</code> ; dans <code>mangle</code> : <code>MARK</code>.</li>
+    </ul>
+
+<pre data-lang="aucun"><code># Remise à zéro et politique par défaut restrictive (tout bloquer)
+iptables -t filter -F
+iptables -t filter -P INPUT DROP
+iptables -t filter -P OUTPUT DROP
+iptables -t filter -P FORWARD DROP
+
+# Autoriser le loopback et le réseau local eth1
+iptables -t filter -A OUTPUT -o lo -s 127.0.0.0/8 -d 127.0.0.0/8 -j ACCEPT
+iptables -t filter -A INPUT  -i lo -s 127.0.0.0/8 -d 127.0.0.0/8 -j ACCEPT
+
+# Autoriser SSH entrant sur eth0
+iptables -A INPUT  -p tcp --dport ssh -i eth0 -j ACCEPT
+iptables -A OUTPUT -p tcp --sport ssh -o eth0 -j ACCEPT
+
+# Autoriser le NAT en sortie (table nat)
+iptables -t nat -A POSTROUTING -s 192.168.0.0/24 -o eth1 -j MASQUERADE</code></pre>
+
+    <h3>Suivi de connexion (<code>conntrack</code>)</h3>
+    <p>Une règle statique sur <code>--sport 80</code> laisserait entrer n'importe quel paquet forgé avec le port source 80. Le module <code>conntrack</code> (filtrage <em>stateful</em>) distingue l'état de la connexion (<code>NEW</code>, <code>ESTABLISHED</code>, <code>RELATED</code>) :</p>
+<pre data-lang="aucun"><code># Connexions LAN -&gt; Internet autorisées (nouvelles ou déjà établies)
+iptables -A FORWARD -i eth0 -o eth1 -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
+
+# Retours Internet -&gt; LAN autorisés uniquement si déjà établis ou liés
+iptables -A FORWARD -i eth1 -o eth0 -m state --state ESTABLISHED,RELATED -j ACCEPT</code></pre>
+  </section>
+
+  <!-- SYNTHESE -->
+  <section class="loi-card">
+    <h2>Synthèse</h2>
+    <div class="a-retenir">
+      <ul>
+        <li><strong>Chaînes <code>filter</code> :</strong> <code>INPUT</code> (vers la machine), <code>OUTPUT</code> (émis par la machine), <code>FORWARD</code> (traversant le routeur).</li>
+        <li><strong>Bonne pratique :</strong> définir une politique par défaut à <code>DROP</code> puis ouvrir explicitement les flux nécessaires avec <code>conntrack</code> (<code>ESTABLISHED,RELATED</code> en retour).</li>
+        <li><strong>DMZ :</strong> isole les serveurs exposés à Internet pour protéger le réseau interne.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INFOBULLE -->
+  <div id="tooltip">
+    <div id="def-firewall" class="def-bloc">
+      <h3>Firewall (Pare-feu)</h3>
+      <p>Dispositif logiciel ou matériel qui filtre les paquets transitant entre deux réseaux selon une politique de sécurité.</p>
+    </div>
+    <div id="def-stateless" class="def-bloc">
+      <h3>Pare-feu sans état (Stateless)</h3>
+      <p>Examine chaque paquet isolément d'après ses en-têtes IP/TCP/UDP, sans mémoriser les connexions en cours.</p>
+    </div>
+    <div id="def-stateful" class="def-bloc">
+      <h3>Pare-feu à états (Stateful)</h3>
+      <p>Maintient une table des connexions actives (<code>conntrack</code>) pour n'accepter en retour que les paquets appartenant à une session légitime.</p>
+    </div>
+    <div id="def-dmz" class="def-bloc">
+      <h3>DMZ (Zone démilitarisée)</h3>
+      <p>Sous-réseau isolé par pare-feu entre Internet et le réseau interne, contenant les serveurs publics.</p>
+    </div>
+    <div id="def-netfilter" class="def-bloc">
+      <h3>Netfilter</h3>
+      <p>Sous-système de filtrage et de NAT intégré au noyau Linux, piloté depuis l'espace utilisateur par <code>iptables</code>.</p>
+    </div>
+  </div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const termes = document.querySelectorAll('.terme');
+    const blocsDef = document.querySelectorAll('.def-bloc');
+    const tactile = window.matchMedia('(hover: none)');
+    let termeOuvert = null;
+
+    function afficher(cle) {
+      blocsDef.forEach(bloc => bloc.classList.remove('actif'));
+      const cible = document.getElementById('def-' + cle);
+      if (cible) {
+        cible.classList.add('actif');
+        tooltip.style.display = 'block';
+      }
+    }
+
+    function masquer() {
+      tooltip.style.display = 'none';
+      termeOuvert = null;
+    }
+
+    function placer(x, y) {
+      const decalage = 15;
+      let gauche = x + decalage;
+      if (gauche + tooltip.offsetWidth > window.scrollX + window.innerWidth - 20) {
+        gauche = x - tooltip.offsetWidth - decalage;
+      }
+      if (gauche < window.scrollX + 10) gauche = window.scrollX + 10;
+      tooltip.style.left = gauche + 'px';
+      tooltip.style.top = (y + decalage) + 'px';
+    }
+
+    termes.forEach(terme => {
+      const cle = terme.getAttribute('data-def');
+      terme.addEventListener('mouseenter', () => { if (!tactile.matches) afficher(cle); });
+      terme.addEventListener('mousemove', (e) => { if (!tactile.matches) placer(e.pageX, e.pageY); });
+      terme.addEventListener('mouseleave', () => { if (!tactile.matches) masquer(); });
+      terme.addEventListener('focus', () => {
+        afficher(cle);
+        if (!tactile.matches) {
+          const r = terme.getBoundingClientRect();
+          placer(r.left + window.scrollX, r.bottom + window.scrollY);
+        }
+      });
+      terme.addEventListener('blur', masquer);
+      terme.addEventListener('click', (e) => {
+        if (!tactile.matches) return;
+        e.stopPropagation();
+        if (termeOuvert === terme) { masquer(); return; }
+        termeOuvert = terme;
+        afficher(cle);
+      });
+    });
+
+    document.addEventListener('click', () => { if (tactile.matches) masquer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') masquer(); });
+  </script>
+
+</body>
+</html>

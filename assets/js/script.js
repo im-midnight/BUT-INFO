@@ -9,70 +9,70 @@ const matieres = [
     id: "dev-web",
     titre: "R301 - Développement web",
     description: "JDK, Servlet, JSP, JPA, Spring Boot.",
-    lien: "pages/web/indexWeb.html",
+    lien: "pages/r301-web/indexWeb.html",
     semestre: "S3",
   },
   {
     id: "dev-efficace",
     titre: "R302 - Algos corrects et efficaces",
     description: "Complexité, triplets de Hoare, invariants de boucle.",
-    lien: "pages/algos_corrects_efficaces/cours.html",
+    lien: "pages/r302-algos/cours.html",
     semestre: "S3",
   },
   {
     id: "analyse",
     titre: "R303 - Analyse",
     description: "Résumé du cours + TD 1 à 5 : énoncés et corrigés",
-    lien: "pages/analyse/indexAnalyse.html",
+    lien: "pages/r303-analyse/indexAnalyse.html",
     semestre: "S3",
   },
   {
     id: "qualite-dev",
     titre: "R304 - Qualité de développement",
     description: "Design patterns en Kotlin, avec leurs diagrammes UML.",
-    lien: "pages/designPattern/DP.html",
+    lien: "pages/r304-qualite-dev/DP.html",
     semestre: "S3",
   },
   {
     id: "prog-systeme",
     titre: "R305 - Programmation système",
     description: "Processus et goroutines, ordonnancement, accès concurrents et verrous.",
-    lien: "pages/progSysteme/indexProgSysteme.html",
+    lien: "pages/r305-prog-systeme/indexProgSysteme.html",
     semestre: "S3",
   },
   {
     id: "reseaux",
     titre: "R306 - Architecture des réseaux",
     description: "Modèles OSI/TCP-IP, IPv4 et routage, TCP/UDP, Web, Firewall, NAT et DNS.",
-    lien: "pages/reseaux/indexReseaux.html",
+    lien: "pages/r306-reseaux/indexReseaux.html",
     semestre: "S3",
   },
   {
     id: "sql",
     titre: "R307 - SQL dans un langage de programmation",
     description: "Contraintes d'intégrité, triggers, PL/SQL, packages, JDBC et métadonnées en Kotlin.",
-    lien: "pages/sql/indexSql.html",
+    lien: "pages/r307-sql/indexSql.html",
     semestre: "S3",
   },
   {
     id: "probabilites",
     titre: "R308 - Probabilités",
     description: "Dénombrement, probabilités conditionnelles, lois usuelles.",
-    lien: "pages/math/proba/indexProba.html",
+    lien: "pages/r308-probabilites/indexProba.html",
     semestre: "S3",
   },
   {
     id: "crypto",
     titre: "R309 - Cryptographie et sécurité",
     description: "Arithmétique modulaire et TP de chiffrement.",
-    lien: "pages/math/crypto/indexCrypto.html",
+    lien: "pages/r309-crypto/indexCrypto.html",
     semestre: "S3",
   },
   {
     id: "ia-generative",
     titre: "R310 - Initiation à l'IA générative",
     description: "LLM, enjeux et éthique, ingénierie du prompt, anthropomorphisme, et une page de révision de l'éval.",
-    lien: "pages/iaGenerative/indexIaGenerative.html",
+    lien: "pages/r310-ia-generative/indexIaGenerative.html",
     semestre: "S3",
   },
 ];
@@ -90,13 +90,13 @@ const semestres = ["S3", "S4"];
 // L'ordre du tableau donne l'ordre « précédent / suivant » dans une matière.
 const pages = [
   // R301
-  { titre: "Cours", lien: "pages/web/cours.html", matiere: "dev-web", type: "Cours", sommaire: true },
+  { titre: "Cours", lien: "pages/r301-web/cours.html", matiere: "dev-web", type: "Cours", sommaire: true },
   {
     titre: "1. JDK",
-    lien: "pages/web/syntaxe_java.html",
+    lien: "pages/r301-web/syntaxe_java.html",
     matiere: "dev-web",
     type: "Cours",
-    parent: "pages/web/cours.html",
+    parent: "pages/r301-web/cours.html",
     sections: [
       "Le cycle de vie d'un programme", "La structure minimale",
       "Les variables et le typage statique", "Boucles et conditions",
@@ -107,10 +107,10 @@ const pages = [
   },
   {
     titre: "2. Servlet",
-    lien: "pages/web/servlet.html",
+    lien: "pages/r301-web/servlet.html",
     matiere: "dev-web",
     type: "Cours",
-    parent: "pages/web/cours.html",
+    parent: "pages/r301-web/cours.html",
     sections: [
       "Qu'est-ce qu'une servlet ?", "Pourquoi la servlet ne parle pas directement au client ?",
       "Le cycle de vie d'une servlet", "Que produit une servlet ?",
@@ -118,10 +118,10 @@ const pages = [
   },
   {
     titre: "3. JSP",
-    lien: "pages/web/jsp.html",
+    lien: "pages/r301-web/jsp.html",
     matiere: "dev-web",
     type: "Cours",
-    parent: "pages/web/cours.html",
+    parent: "pages/r301-web/cours.html",
     sections: [
       "Pourquoi les JSP ?", "Cycle de vie : une JSP est une servlet",
       "Les balises JSP essentielles", "Objets implicites et portées (scopes)",
@@ -132,10 +132,10 @@ const pages = [
   },
   {
     titre: "4. JPA",
-    lien: "pages/web/jpa.html",
+    lien: "pages/r301-web/jpa.html",
     matiere: "dev-web",
     type: "Cours",
-    parent: "pages/web/cours.html",
+    parent: "pages/r301-web/cours.html",
     sections: [
       "Persistance, JDBC et approche ORM", "Architecture et configuration (persistence.xml)",
       "Définir une Entité JPA", "Les relations (cardinalités) et Lazy vs Eager",
@@ -145,10 +145,10 @@ const pages = [
   },
   {
     titre: "5. Spring Boot",
-    lien: "pages/web/springboot.html",
+    lien: "pages/r301-web/springboot.html",
     matiere: "dev-web",
     type: "Cours",
-    parent: "pages/web/cours.html",
+    parent: "pages/r301-web/cours.html",
     sections: [
       "Pourquoi Spring Boot ?", "Injection de dépendances et architecture en couches",
       "Créer une API web avec @RestController", "Persistance sans effort : Spring Data JPA",
@@ -156,13 +156,13 @@ const pages = [
       "Synthèse",
     ],
   },
-  { titre: "TD", lien: "pages/web/TD/td.html", matiere: "dev-web", type: "TD", sommaire: true },
+  { titre: "TD", lien: "pages/r301-web/TD/td.html", matiere: "dev-web", type: "TD", sommaire: true },
   {
     titre: "Révision Java et pattern DAO",
-    lien: "pages/web/TD/Java/td-java.html",
+    lien: "pages/r301-web/TD/Java/td-java.html",
     matiere: "dev-web",
     type: "TD",
-    parent: "pages/web/TD/td.html",
+    parent: "pages/r301-web/TD/td.html",
     sections: [
       "Gestion des étudiants", "Pattern DAO : approche classique",
       "Pattern DAO : approche Optional", "Synthèse",
@@ -170,10 +170,10 @@ const pages = [
   },
   {
     titre: "Les servlets",
-    lien: "pages/web/TD/servelet/td-servelet.html",
+    lien: "pages/r301-web/TD/servelet/td-servelet.html",
     matiere: "dev-web",
     type: "TD",
-    parent: "pages/web/TD/td.html",
+    parent: "pages/r301-web/TD/td.html",
     sections: [
       "Les annotations @WebServlet et @WebInitParam", "Où ranger quoi : l'arborescence du projet",
       "Le cycle de vie : CycleServlet", "Les annotations : TestWebServlet",
@@ -183,20 +183,20 @@ const pages = [
   },
   {
     titre: "Les JSP",
-    lien: "pages/web/TD/Jsp/td-jsp.html",
+    lien: "pages/r301-web/TD/Jsp/td-jsp.html",
     matiere: "dev-web",
     type: "TD",
-    parent: "pages/web/TD/td.html",
+    parent: "pages/r301-web/TD/td.html",
     sections: [
       "Toutes les balises d'une page JSP", "Les objets implicites utilisables dans les scriptlets",
     ],
   },
   {
     titre: "Java Persistence API",
-    lien: "pages/web/TD/Jpa/td-jpa.html",
+    lien: "pages/r301-web/TD/Jpa/td-jpa.html",
     matiere: "dev-web",
     type: "TD",
-    parent: "pages/web/TD/td.html",
+    parent: "pages/r301-web/TD/td.html",
     sections: [
       "La structure du projet", "Une première découverte", "Un dépôt simple",
       "Associations OneToMany", "Associations ManyToMany", "ManyToMany avec des paramètres",
@@ -206,7 +206,7 @@ const pages = [
   // R302
   {
     titre: "Conception d'algorithmes corrects et efficaces",
-    lien: "pages/algos_corrects_efficaces/cours.html",
+    lien: "pages/r302-algos/cours.html",
     matiere: "dev-efficace",
     type: "Cours",
     sections: [
@@ -222,7 +222,7 @@ const pages = [
   // R303
   {
     titre: "Analyse et diagrammes UML",
-    lien: "pages/analyse/Revision-cours-et-TD/Cours-Analyse-UML.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/Cours-Analyse-UML.html",
     matiere: "analyse",
     type: "Cours",
     sections: [
@@ -238,7 +238,7 @@ const pages = [
   },
   {
     titre: "TD 1 : Trois diagrammes UML",
-    lien: "pages/analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -252,7 +252,7 @@ const pages = [
   },
   {
     titre: "TD 2 : Modèles fonctionnels et dynamiques",
-    lien: "pages/analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/TD2-Modeles-fonctionnels-et-dynamiques.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -263,7 +263,7 @@ const pages = [
   },
   {
     titre: "TD 3 : Diagrammes de classes",
-    lien: "pages/analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/TD3-Diagrammes-de-classes.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -284,7 +284,7 @@ const pages = [
   },
   {
     titre: "TD 4 : Évolution du système de bibliothèque",
-    lien: "pages/analyse/Revision-cours-et-TD/TD4-Evolution-bibliotheque.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/TD4-Evolution-bibliotheque.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -300,7 +300,7 @@ const pages = [
   },
   {
     titre: "TD 5 : Diagrammes de classes complets",
-    lien: "pages/analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html",
+    lien: "pages/r303-analyse/Revision-cours-et-TD/TD5-Diagrammes-de-classes-complets.html",
     matiere: "analyse",
     type: "TD",
     sections: [
@@ -320,7 +320,7 @@ const pages = [
   // R304
   {
     titre: "Design patterns en Kotlin",
-    lien: "pages/designPattern/DP.html",
+    lien: "pages/r304-qualite-dev/DP.html",
     matiere: "qualite-dev",
     type: "Cours",
     sections: [
@@ -337,13 +337,13 @@ const pages = [
   },
 
   // R305
-  { titre: "Cours", lien: "pages/progSysteme/cours.html", matiere: "prog-systeme", type: "Cours", sommaire: true },
+  { titre: "Cours", lien: "pages/r305-prog-systeme/cours.html", matiere: "prog-systeme", type: "Cours", sommaire: true },
   {
     titre: "Processus, threads et goroutines",
-    lien: "pages/progSysteme/processus.html",
+    lien: "pages/r305-prog-systeme/processus.html",
     matiere: "prog-systeme",
     type: "Cours",
-    parent: "pages/progSysteme/cours.html",
+    parent: "pages/r305-prog-systeme/cours.html",
     sections: [
       "Séquentiel ou concurrent", "Concurrence ou parallélisme ?", "Le processus",
       "L'organisation des processus", "Les threads", "Les goroutines",
@@ -352,10 +352,10 @@ const pages = [
   },
   {
     titre: "Ordonnancement",
-    lien: "pages/progSysteme/ordonnancement.html",
+    lien: "pages/r305-prog-systeme/ordonnancement.html",
     matiere: "prog-systeme",
     type: "Cours",
-    parent: "pages/progSysteme/cours.html",
+    parent: "pages/r305-prog-systeme/cours.html",
     sections: [
       "Le principe", "Les familles d'algorithmes", "Premier arrivé, premier servi (FCFS)",
       "Le plus court d'abord (SJF)", "Le plus court temps restant (SRT)", "Le tourniquet (Round Robin)",
@@ -364,23 +364,23 @@ const pages = [
   },
   {
     titre: "Accès concurrents et blocages",
-    lien: "pages/progSysteme/concurrence.html",
+    lien: "pages/r305-prog-systeme/concurrence.html",
     matiere: "prog-systeme",
     type: "Cours",
-    parent: "pages/progSysteme/cours.html",
+    parent: "pages/r305-prog-systeme/cours.html",
     sections: [
       "Deux goroutines, deux variables", "Les entrelacements", "Section critique et exclusion mutuelle",
       "La famine", "Les sémaphores", "Les erreurs classiques avec les verrous",
       "L'interblocage (deadlock)", "Et les map de Go ?", "Synthèse",
     ],
   },
-  { titre: "TD", lien: "pages/progSysteme/TD/td.html", matiere: "prog-systeme", type: "TD", sommaire: true },
+  { titre: "TD", lien: "pages/r305-prog-systeme/TD/td.html", matiere: "prog-systeme", type: "TD", sommaire: true },
   {
     titre: "TD1 : accès concurrents aux ressources",
-    lien: "pages/progSysteme/TD/td1.html",
+    lien: "pages/r305-prog-systeme/TD/td1.html",
     matiere: "prog-systeme",
     type: "TD",
-    parent: "pages/progSysteme/TD/td.html",
+    parent: "pages/r305-prog-systeme/TD/td.html",
     sections: [
       "Principe général et questions du TD1", "Analyse des codes ex0.go et ex1-1.go à ex1-5.go",
       "ex2.go : producteur, transmetteur, consommateur",
@@ -388,10 +388,10 @@ const pages = [
   },
   {
     titre: "TD3 : ordonnancement des tâches en Go",
-    lien: "pages/progSysteme/TD/td3.html",
+    lien: "pages/r305-prog-systeme/TD/td3.html",
     matiere: "prog-systeme",
     type: "TD",
-    parent: "pages/progSysteme/TD/td.html",
+    parent: "pages/r305-prog-systeme/TD/td.html",
     sections: [
       "Principe général et architecture du projet", "Le moteur de simulation (ordo.go) et les données (tasks.json)",
       "Les cinq fonctions d'ordonnancement implémentées", "Visualisation interactive des histogrammes (sur tasks.json)",
@@ -400,13 +400,13 @@ const pages = [
   },
 
   // R306
-  { titre: "CM", lien: "pages/reseaux/CM/cours.html", matiere: "reseaux", type: "Cours", sommaire: true },
+  { titre: "CM", lien: "pages/r306-reseaux/CM/cours.html", matiere: "reseaux", type: "Cours", sommaire: true },
   {
     titre: "1. Modèles",
-    lien: "pages/reseaux/CM/modeles.html",
+    lien: "pages/r306-reseaux/CM/modeles.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/cours.html",
+    parent: "pages/r306-reseaux/CM/cours.html",
     sections: [
       "1. Le modèle OSI (7 couches)", "2. Le modèle TCP/IP",
       "3. Encapsulation et désencapsulation", "4. Couche physique : canal, signal et transmission",
@@ -415,10 +415,10 @@ const pages = [
   },
   {
     titre: "2. Couches basses",
-    lien: "pages/reseaux/CM/couches-basses.html",
+    lien: "pages/r306-reseaux/CM/couches-basses.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/cours.html",
+    parent: "pages/r306-reseaux/CM/cours.html",
     sections: [
       "1. Équipements d'interconnexion par couche", "2. Le protocole ARP",
       "3. Configuration et lecture de l'adresse MAC", "Synthèse",
@@ -426,10 +426,10 @@ const pages = [
   },
   {
     titre: "3. Couche réseau",
-    lien: "pages/reseaux/CM/couche-reseau.html",
+    lien: "pages/r306-reseaux/CM/couche-reseau.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/cours.html",
+    parent: "pages/r306-reseaux/CM/cours.html",
     sections: [
       "1. Adressage IPv4 et plages privées (RFC 1918)", "2. Notation CIDR et utilisation du masque",
       "3. Découpage en sous-réseaux (subnetting) et méthode du nombre magique",
@@ -440,10 +440,10 @@ const pages = [
   },
   {
     titre: "4. Couche transport",
-    lien: "pages/reseaux/CM/couche-transport.html",
+    lien: "pages/r306-reseaux/CM/couche-transport.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/cours.html",
+    parent: "pages/r306-reseaux/CM/cours.html",
     sections: [
       "1. Rôle de la couche transport et modes de communication",
       "2. Transfert fiable (ARQ), contrôle de flux et contrôle de congestion",
@@ -453,18 +453,18 @@ const pages = [
   },
   {
     titre: "5. Services réseaux",
-    lien: "pages/reseaux/CM/services-reseaux/index.html",
+    lien: "pages/r306-reseaux/CM/services-reseaux/index.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/cours.html",
+    parent: "pages/r306-reseaux/CM/cours.html",
     sommaire: true,
   },
   {
     titre: "5.1 Web",
-    lien: "pages/reseaux/CM/services-reseaux/web.html",
+    lien: "pages/r306-reseaux/CM/services-reseaux/web.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/services-reseaux/index.html",
+    parent: "pages/r306-reseaux/CM/services-reseaux/index.html",
     sections: [
       "1. Architecture du Web et format des URL", "2. Le protocole HTTP",
       "3. Dialogues HTTP : succès, cache, redirection et erreurs",
@@ -474,10 +474,10 @@ const pages = [
   },
   {
     titre: "5.2 Firewall",
-    lien: "pages/reseaux/CM/services-reseaux/firewall.html",
+    lien: "pages/r306-reseaux/CM/services-reseaux/firewall.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/services-reseaux/index.html",
+    parent: "pages/r306-reseaux/CM/services-reseaux/index.html",
     sections: [
       "1. Rôle du pare-feu et inspection des paquets", "2. Catégories de pare-feux",
       "3. Architectures réseau, DMZ et attaques",
@@ -487,10 +487,10 @@ const pages = [
   },
   {
     titre: "5.3 NAT",
-    lien: "pages/reseaux/CM/services-reseaux/nat.html",
+    lien: "pages/r306-reseaux/CM/services-reseaux/nat.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/services-reseaux/index.html",
+    parent: "pages/r306-reseaux/CM/services-reseaux/index.html",
     sections: [
       "1. Principe et rôle du NAT (RFC 1631)", "2. NAT statique, NAT dynamique, SNAT et DNAT",
       "3. PAT (Port Address Translation)", "4. Port forwarding et port mapping", "Synthèse",
@@ -498,10 +498,10 @@ const pages = [
   },
   {
     titre: "5.4 DNS",
-    lien: "pages/reseaux/CM/services-reseaux/dns.html",
+    lien: "pages/r306-reseaux/CM/services-reseaux/dns.html",
     matiere: "reseaux",
     type: "Cours",
-    parent: "pages/reseaux/CM/services-reseaux/index.html",
+    parent: "pages/r306-reseaux/CM/services-reseaux/index.html",
     sections: [
       "1. Rôle et espace de nommage hiérarchique", "2. Principe de résolution : récursive et itérative",
       "3. Zones, enregistrements (RR) et messages DNS",
@@ -510,13 +510,13 @@ const pages = [
       "6. Configuration avancée (ACL, vues, cache) et outils", "Synthèse",
     ],
   },
-  { titre: "TP", lien: "pages/reseaux/TP/tp.html", matiere: "reseaux", type: "TP", sommaire: true },
+  { titre: "TP", lien: "pages/r306-reseaux/TP/tp.html", matiere: "reseaux", type: "TP", sommaire: true },
   {
     titre: "TP0 : Routage statique et dynamique",
-    lien: "pages/reseaux/TP/tp0.html",
+    lien: "pages/r306-reseaux/TP/tp0.html",
     matiere: "reseaux",
     type: "TP",
-    parent: "pages/reseaux/TP/tp.html",
+    parent: "pages/r306-reseaux/TP/tp.html",
     sections: [
       "Préambule : créer les machines",
       "1. Rappels",
@@ -528,10 +528,10 @@ const pages = [
   },
   {
     titre: "TP1 : Serveur web Apache",
-    lien: "pages/reseaux/TP/tp1.html",
+    lien: "pages/r306-reseaux/TP/tp1.html",
     matiere: "reseaux",
     type: "TP",
-    parent: "pages/reseaux/TP/tp.html",
+    parent: "pages/r306-reseaux/TP/tp.html",
     sections: [
       "Préambule : VM, DNS et connectivité",
       "Organisation de la configuration d'Apache",
@@ -545,10 +545,10 @@ const pages = [
   },
   {
     titre: "TP2 : Firewall, nmap et iptables",
-    lien: "pages/reseaux/TP/tp2.html",
+    lien: "pages/r306-reseaux/TP/tp2.html",
     matiere: "reseaux",
     type: "TP",
-    parent: "pages/reseaux/TP/tp.html",
+    parent: "pages/r306-reseaux/TP/tp.html",
     sections: [
       "Préambule : les machines",
       "1. Découvrir la cible avec nmap",
@@ -560,10 +560,10 @@ const pages = [
   },
   {
     titre: "TP3 : DNS avec BIND",
-    lien: "pages/reseaux/TP/tp3.html",
+    lien: "pages/r306-reseaux/TP/tp3.html",
     matiere: "reseaux",
     type: "TP",
-    parent: "pages/reseaux/TP/tp.html",
+    parent: "pages/r306-reseaux/TP/tp.html",
     sections: [
       "Préambule : les machines",
       "1. Principes du DNS",
@@ -575,13 +575,13 @@ const pages = [
   },
 
   // R307
-  { titre: "CM", lien: "pages/sql/CM/cours.html", matiere: "sql", type: "Cours", sommaire: true },
+  { titre: "CM", lien: "pages/r307-sql/CM/cours.html", matiere: "sql", type: "Cours", sommaire: true },
   {
     titre: "1. Contraintes et Triggers",
-    lien: "pages/sql/CM/triggers.html",
+    lien: "pages/r307-sql/CM/triggers.html",
     matiere: "sql",
     type: "Cours",
-    parent: "pages/sql/CM/cours.html",
+    parent: "pages/r307-sql/CM/cours.html",
     sections: [
       "1. Généralités et schéma fil rouge BASETD",
       "2. Description des contraintes et vérification différée",
@@ -592,10 +592,10 @@ const pages = [
   },
   {
     titre: "2. PL/SQL, Procédures et Packages",
-    lien: "pages/sql/CM/procedures-packages.html",
+    lien: "pages/r307-sql/CM/procedures-packages.html",
     matiere: "sql",
     type: "Cours",
-    parent: "pages/sql/CM/cours.html",
+    parent: "pages/r307-sql/CM/cours.html",
     sections: [
       "1. Les transactions",
       "2. Architecture en couches (3 tiers)",
@@ -607,10 +607,10 @@ const pages = [
   },
   {
     titre: "3. JDBC en Kotlin et Pattern DAO",
-    lien: "pages/sql/CM/jdbc-dao.html",
+    lien: "pages/r307-sql/CM/jdbc-dao.html",
     matiere: "sql",
     type: "Cours",
-    parent: "pages/sql/CM/cours.html",
+    parent: "pages/r307-sql/CM/cours.html",
     sections: [
       "1. Principe et architecture de JDBC",
       "2. Connexion à Oracle (SessionOracle)",
@@ -622,10 +622,10 @@ const pages = [
   },
   {
     titre: "4. Métadonnées JDBC et Réflexion",
-    lien: "pages/sql/CM/metadonnees.html",
+    lien: "pages/r307-sql/CM/metadonnees.html",
     matiere: "sql",
     type: "Cours",
-    parent: "pages/sql/CM/cours.html",
+    parent: "pages/r307-sql/CM/cours.html",
     sections: [
       "1. Pourquoi un DAO générique ?",
       "2. Explorer un résultat avec ResultSetMetaData",
@@ -635,13 +635,13 @@ const pages = [
       "Synthèse",
     ],
   },
-  { titre: "TD", lien: "pages/sql/TD/td.html", matiere: "sql", type: "TD", sommaire: true },
+  { titre: "TD", lien: "pages/r307-sql/TD/td.html", matiere: "sql", type: "TD", sommaire: true },
   {
     titre: "TD 1 : Contraintes d'intégrité",
-    lien: "pages/sql/TD/td1.html",
+    lien: "pages/r307-sql/TD/td1.html",
     matiere: "sql",
     type: "TD",
-    parent: "pages/sql/TD/td.html",
+    parent: "pages/r307-sql/TD/td.html",
     sections: [
       "1. Principe et copie du schéma basetd",
       "2. Exercice 1 : Contraintes d'intégrité et contraintes différées",
@@ -651,10 +651,10 @@ const pages = [
   },
   {
     titre: "TD 2 : Triggers PL/SQL",
-    lien: "pages/sql/TD/td2.html",
+    lien: "pages/r307-sql/TD/td2.html",
     matiere: "sql",
     type: "TD",
-    parent: "pages/sql/TD/td.html",
+    parent: "pages/r307-sql/TD/td.html",
     sections: [
       "1. Tableau récapitulatif des triggers",
       "2. Exercice 1 : Triggers ligne (:NEW et :OLD)",
@@ -666,10 +666,10 @@ const pages = [
   },
   {
     titre: "TD 3 : Procédures et Packages",
-    lien: "pages/sql/TD/td3.html",
+    lien: "pages/r307-sql/TD/td3.html",
     matiere: "sql",
     type: "TD",
-    parent: "pages/sql/TD/td.html",
+    parent: "pages/r307-sql/TD/td.html",
     sections: [
       "1. Exercice 1 : MAJ.CREER_EMPLOYE et table des erreurs",
       "2. Exercice 2 : Package MAJ complet (les 6 procédures)",
@@ -679,10 +679,10 @@ const pages = [
   },
   {
     titre: "TD 4 : JDBC et Pattern DAO",
-    lien: "pages/sql/TD/td4.html",
+    lien: "pages/r307-sql/TD/td4.html",
     matiere: "sql",
     type: "TD",
-    parent: "pages/sql/TD/td.html",
+    parent: "pages/r307-sql/TD/td.html",
     sections: [
       "1. Configuration du projet, SessionOracle et Beans",
       "2. DAOProjet avec Statement et transactions",
@@ -694,10 +694,10 @@ const pages = [
   },
   {
     titre: "TD 5 : JDBC et Métadonnées",
-    lien: "pages/sql/TD/td5.html",
+    lien: "pages/r307-sql/TD/td5.html",
     matiere: "sql",
     type: "TD",
-    parent: "pages/sql/TD/td.html",
+    parent: "pages/r307-sql/TD/td.html",
     sections: [
       "1. Les 5 Beans et les règles de correspondance",
       "2. DAOStatement complet (avec update et PK composites)",
@@ -708,7 +708,7 @@ const pages = [
   },
   {
     titre: "Révision : triggers, procédures, Kotlin",
-    lien: "pages/sql/pratique.html",
+    lien: "pages/r307-sql/pratique.html",
     matiere: "sql",
     type: "TD",
     sections: [
@@ -720,7 +720,7 @@ const pages = [
   // R308
   {
     titre: "Les 4 lois de probabilité",
-    lien: "pages/math/proba/cours.html",
+    lien: "pages/r308-probabilites/cours.html",
     matiere: "probabilites",
     type: "Cours",
     sections: [
@@ -729,13 +729,13 @@ const pages = [
   },
   {
     titre: "Quelle loi pour quel problème ?",
-    lien: "pages/math/proba/application.html",
+    lien: "pages/r308-probabilites/application.html",
     matiere: "probabilites",
     type: "TD",
   },
   {
     titre: "Dénombrement",
-    lien: "pages/math/proba/Dénombrement.html",
+    lien: "pages/r308-probabilites/Dénombrement.html",
     matiere: "probabilites",
     type: "Cours",
     sections: [
@@ -746,7 +746,7 @@ const pages = [
   },
   {
     titre: "Probabilités conditionnelles",
-    lien: "pages/math/proba/PobaCondi.html",
+    lien: "pages/r308-probabilites/PobaCondi.html",
     matiere: "probabilites",
     type: "Cours",
     sections: [
@@ -760,7 +760,7 @@ const pages = [
   // R309
   {
     titre: "Arithmétique et cryptographie",
-    lien: "pages/math/crypto/cours.html",
+    lien: "pages/r309-crypto/cours.html",
     matiere: "crypto",
     type: "Cours",
     sections: [
@@ -774,21 +774,21 @@ const pages = [
       "Exercices de fin de cours", "Synthèse",
     ],
   },
-  { titre: "TP", lien: "pages/math/crypto/tp.html", matiere: "crypto", type: "TP", sommaire: true },
+  { titre: "TP", lien: "pages/r309-crypto/tp.html", matiere: "crypto", type: "TP", sommaire: true },
   {
     titre: "Exercice 1 : nombres premiers",
-    lien: "pages/math/crypto/tp/ex1.html",
+    lien: "pages/r309-crypto/tp/ex1.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: ["Le test de primalité et la borne racine de n", "Liste, proportion et raréfaction", "Synthèse des méthodes"],
   },
   {
     titre: "Exercice 2 : Euclide et Bézout",
-    lien: "pages/math/crypto/tp/ex2.html",
+    lien: "pages/r309-crypto/tp/ex2.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: [
       "Algorithme d'Euclide et remontée de Bézout", "Inversibilité dans Z/3315Z",
       "Résolution de l'équation de congruence", "Algorithme d'Euclide étendu en Python", "Synthèse",
@@ -796,18 +796,18 @@ const pages = [
   },
   {
     titre: "Exercice 3 : congruences",
-    lien: "pages/math/crypto/tp/ex3.html",
+    lien: "pages/r309-crypto/tp/ex3.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: ["Divisibilité de 7^n + 1 par 8", "Reste de la division de 100^1000 par 13", "Synthèse"],
   },
   {
     titre: "Exercice 4 : chiffrement affine",
-    lien: "pages/math/crypto/tp/ex4.html",
+    lien: "pages/r309-crypto/tp/ex4.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: [
       "Dictionnaire de correspondance dans Z/31Z", "Fonction de chiffrement chiff_affine",
       "Fonction de déchiffrement dechiff_affine", "Échange de clé : Diffie-Hellman", "Synthèse",
@@ -815,10 +815,10 @@ const pages = [
   },
   {
     titre: "Exercice 5 : logarithme discret",
-    lien: "pages/math/crypto/tp/ex5.html",
+    lien: "pages/r309-crypto/tp/ex5.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: [
       "Principe général", "Trouver un générateur aléatoire", "Fonction log_discret",
       "Algorithme de Shanks : pas de bébé, pas de géant", "Exemple détaillé : bsgs(3, 11, 43)", "Synthèse",
@@ -826,10 +826,10 @@ const pages = [
   },
   {
     titre: "Exercice 6 : RSA et signature numérique",
-    lien: "pages/math/crypto/tp/ex6.html",
+    lien: "pages/r309-crypto/tp/ex6.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: [
       "Principe général", "Génération de la clé : key_creation()", "Les fonctions mathématiques de rsa_math.py",
       "Chiffrer et déchiffrer un entier", "Message long : découpage en paquets de 4 chiffres",
@@ -838,10 +838,10 @@ const pages = [
   },
   {
     titre: "Exercice 7 : code de Hamming, méthode sur papier",
-    lien: "pages/math/crypto/tp/ex7.html",
+    lien: "pages/r309-crypto/tp/ex7.html",
     matiere: "crypto",
     type: "TP",
-    parent: "pages/math/crypto/tp.html",
+    parent: "pages/r309-crypto/tp.html",
     sections: [
       "Principe général (rappel du cours)", "Ajouter les bits de parité au message",
       "Analyser un message reçu", "Démo : coder et contrôler", "Synthèse",
@@ -849,10 +849,10 @@ const pages = [
   },
   {
   titre: "Exercice 8 : implémentation du code de Hamming",
-  lien: "pages/math/crypto/tp/ex8.html",
+  lien: "pages/r309-crypto/tp/ex8.html",
   matiere: "crypto",
   type: "TP",
-  parent: "pages/math/crypto/tp.html",
+  parent: "pages/r309-crypto/tp.html",
   sections: [
     "Principe : le codage comme produit matriciel", "Conversion en binaire",
     "Nombre de bits de parité", "Matrice génératrice de Hamming",
@@ -861,13 +861,13 @@ const pages = [
 },
 
   // R310
-  { titre: "Cours", lien: "pages/iaGenerative/cours.html", matiere: "ia-generative", type: "Cours", sommaire: true },
+  { titre: "Cours", lien: "pages/r310-ia-generative/cours.html", matiere: "ia-generative", type: "Cours", sommaire: true },
   {
     titre: "1. Fondamentaux de l'IA générative",
-    lien: "pages/iaGenerative/fondamentaux.html",
+    lien: "pages/r310-ia-generative/fondamentaux.html",
     matiere: "ia-generative",
     type: "Cours",
-    parent: "pages/iaGenerative/cours.html",
+    parent: "pages/r310-ia-generative/cours.html",
     sections: [
       "1. Qu'est-ce que l'intelligence artificielle ?", "2. Brève histoire de l'IA",
       "3. Comment ça marche : du neurone au réseau", "4. Du modèle de langue à ChatGPT",
@@ -877,10 +877,10 @@ const pages = [
   },
   {
     titre: "2. Enjeux et défis",
-    lien: "pages/iaGenerative/enjeux.html",
+    lien: "pages/r310-ia-generative/enjeux.html",
     matiere: "ia-generative",
     type: "Cours",
-    parent: "pages/iaGenerative/cours.html",
+    parent: "pages/r310-ia-generative/cours.html",
     sections: [
       "Les 7 défis à connaître", "1. Qualité et validité du contenu généré", "2. Équité et inclusion",
       "3. Coût et développement durable", "4. Transparence et explicabilité",
@@ -891,10 +891,10 @@ const pages = [
   },
   {
     titre: "3. Ingénierie du prompt",
-    lien: "pages/iaGenerative/prompt.html",
+    lien: "pages/r310-ia-generative/prompt.html",
     matiere: "ia-generative",
     type: "Cours",
-    parent: "pages/iaGenerative/cours.html",
+    parent: "pages/r310-ia-generative/cours.html",
     sections: [
       "1. Le contenu et la structure", "2. L'anatomie d'un prompt", "3. Zero-shot, one-shot, few-shot",
       "4. Du prompt design au prompt engineering", "5. Déboguer un prompt",
@@ -903,22 +903,22 @@ const pages = [
   },
   {
     titre: "4. Agents conversationnels et anthropomorphisme",
-    lien: "pages/iaGenerative/anthropomorphisme.html",
+    lien: "pages/r310-ia-generative/anthropomorphisme.html",
     matiere: "ia-generative",
     type: "Cours",
-    parent: "pages/iaGenerative/cours.html",
+    parent: "pages/r310-ia-generative/cours.html",
     sections: [
       "1. De quoi parle l'article ?", "2. Les 3 déterminants de l'anthropomorphisme",
       "3. Les indices anthropomorphes", "4. Les hypothèses et les résultats", "5. Pourquoi c'est utile pour nous",
     ],
   },
-  { titre: "TD", lien: "pages/iaGenerative/TD/td.html", matiere: "ia-generative", type: "TD", sommaire: true },
+  { titre: "TD", lien: "pages/r310-ia-generative/TD/td.html", matiere: "ia-generative", type: "TD", sommaire: true },
   {
     titre: "Analyser les productions d'un agent conversationnel",
-    lien: "pages/iaGenerative/TD/td-analyser.html",
+    lien: "pages/r310-ia-generative/TD/td-analyser.html",
     matiere: "ia-generative",
     type: "TD",
-    parent: "pages/iaGenerative/TD/td.html",
+    parent: "pages/r310-ia-generative/TD/td.html",
     sections: [
       "Le principe", "Exercice 0 : définir les termes", "Exercice 1 : observer les biais des modèles de langue",
       "Exercice 2 : de l'anthropomorphisme ?", "Exercice 3 : questionner l'intégrité d'une pratique",
@@ -926,10 +926,10 @@ const pages = [
   },
   {
     titre: "Produire du contenu avec une IA générative",
-    lien: "pages/iaGenerative/TD/td-produire.html",
+    lien: "pages/r310-ia-generative/TD/td-produire.html",
     matiere: "ia-generative",
     type: "TD",
-    parent: "pages/iaGenerative/TD/td.html",
+    parent: "pages/r310-ia-generative/TD/td.html",
     sections: [
       "Le principe", "Exercice 1 : questionner l'intégrité d'une pratique",
       "Exercice 2 : appliquer la démarche CRISTAL", "Exercice 3 : comparer des modèles avec compar:IA",
@@ -939,7 +939,7 @@ const pages = [
   },
   {
     titre: "Révision de l'éval",
-    lien: "pages/iaGenerative/eval.html",
+    lien: "pages/r310-ia-generative/eval.html",
     matiere: "ia-generative",
     type: "Cours",
     sections: [

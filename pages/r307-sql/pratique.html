@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pratique : triggers, procédures et JDBC Kotlin (R307) | BUT Info Nantes</title>
+  <meta name="description" content="Exercices R307 à trous, corrigés tout de suite : contraintes, requêtes, triggers, procédures PL/SQL et DAO Kotlin en JDBC.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r307-sql/pratique.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Pratique : triggers, procédures et JDBC Kotlin (R307)">
+  <meta property="og:description" content="Exercices R307 à trous, corrigés tout de suite : contraintes, requêtes, triggers, procédures PL/SQL et DAO Kotlin en JDBC.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r307-sql/pratique.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/script.js" defer></script>
+  <style>
+    /* Exercices à trous : seuls les éléments propres à cette page (le reste vient de style.css) */
+    .som { position: sticky; top: 0; z-index: 5; padding: 0.55rem 0; background: var(--fond); border-bottom: 1px solid var(--bordure-forte); }
+    .som ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; margin: 0; padding: 0; list-style: none; }
+    .som li { margin: 0; }
+    .som a { display: inline-flex; gap: 0.4rem; align-items: center; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid var(--bordure-forte); border-radius: 999px; background: var(--surface); color: var(--texte); font: 600 0.88rem var(--police); text-decoration: none; }
+    .som a:hover { border-color: var(--primaire); background: var(--survol); }
+    .som b { color: var(--primaire); }
+    .exo { margin: 1rem 0; padding: 0.9rem 1rem; border: 1px solid var(--bordure-forte); border-left: 4px solid var(--primaire); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--surface); }
+    .exo h3 { margin: 0 0 0.4rem; }
+    .exo h3 small { margin-left: 0.4rem; color: var(--texte-doux); font-weight: 400; }
+    .exo p { margin: 0.2rem 0 0.6rem; }
+    .num { display: inline-block; min-width: 2rem; margin-right: 0.3rem; padding: 0 0.4rem; border-radius: 999px; background: var(--primaire); color: var(--primaire-texte); font-size: 0.8rem; text-align: center; }
+    input.trou { margin: 0 0.1rem; padding: 0 0.25rem; border: 0; border-bottom: 2px dashed var(--sx-annotation); border-radius: 3px; background: color-mix(in srgb, var(--code-fond) 70%, #fff 14%); color: var(--code-texte); font: inherit; }
+    input.trou:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+    input.trou.ok { border-bottom: 2px solid var(--sx-chaine); }
+    input.trou.ko { border-bottom: 2px solid var(--sx-nombre); background: color-mix(in srgb, var(--sx-nombre) 18%, var(--code-fond)); }
+    .exo textarea { width: 100%; min-height: 7rem; padding: 0.7rem; border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--code-fond); color: var(--code-texte); font: 0.86rem/1.5 var(--police-code); resize: vertical; }
+    .act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-family: var(--police); }
+    .btn { min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--primaire); border-radius: var(--rayon); background: var(--primaire); color: var(--primaire-texte); font: 700 0.92rem var(--police); cursor: pointer; }
+    .btn:hover:not(:disabled) { background: var(--primaire-fonce); }
+    .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .btn.sec { background: var(--surface); color: var(--primaire); }
+    .btn.sec:hover:not(:disabled) { background: var(--survol); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .fb { color: var(--texte-doux); font-size: 0.9rem; }
+    .corr { margin-top: 0.6rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; font-family: var(--police); }
+    .chip { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--attention-fond); color: var(--attention); font-size: 0.8rem; font-weight: 700; }
+    .chip.y { background: var(--info-fond); color: var(--primaire); }
+    .score { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 1rem; font-family: var(--police); font-weight: 700; }
+    html { scroll-padding-top: 4.5rem; } /* le sommaire collant ne cache pas le titre visé */
+    @media (max-width: 40rem) { .som { position: static; } html { scroll-padding-top: 0; } }
+  </style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R307 - SQL dans un langage de programmation", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/indexSql.html"}, {"@type": "ListItem", "position": 3, "name": "Pratique : triggers, procédures et JDBC", "item": "https://butinfo-iutnantes.vercel.app/pages/r307-sql/pratique.html"}]}
+  </script>
+</head>
+<body>
+
+  <h1>Révision : triggers, procédures, Kotlin</h1>
+  <p class="consigne">Écris dans les trous (ou dans la zone de texte), puis vérifie. La solution ne s'affiche qu'après ta tentative. Les noms de tables marchent avec ou sans <code>t_</code>, et la casse comme les espaces autour de <code>( ) , = &lt; &gt;</code> ne comptent pas.</p>
+
+  <nav class="som" aria-label="Parties de la page"><ul id="som"></ul></nav>
+
+  <main id="main"><p>Les exercices ont besoin de JavaScript pour s'afficher.</p></main>
+
+  <script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- coloration (même principe que site.js) ---------- */
+const KW={sql:new Set("select from where join on group by order as in not and or is null insert into values update set delete create replace alter table constraint primary foreign key references check unique initially deferred trigger before after each row of for when declare begin exception end if elsif else then loop open close commit rollback transaction read write only call execute print variable raise sqlcode others package body procedure out add".split(" ")),
+ kt:new Set("val var fun class data object if else when for while return try catch finally use null is as package import private init".split(" "))};
+const TY=new Set("number varchar2 rowtype cursor ref refcursor".split(" "));
+const RX={sql:[["sx-commentaire",/--[^\n]*/y],["sx-chaine",/'(?:''|[^'\n])*'/y],["sx-annotation",/:(?:new|old)\b|%[A-Za-z_]+|:[A-Za-z_]\w*/iy],["sx-nombre",/\b\d+(?:\.\d+)?\b/y],["m",/[A-Za-z_]\w*/y]],
+ kt:[["sx-commentaire",/\/\/[^\n]*/y],["sx-chaine",/"(?:\\.|[^"\\\n])*"/y],["sx-nombre",/\b\d+\b/y],["m",/[A-Za-z_]\w*/y]]};
+function hl(t,l){let o="",i=0;const R=RX[l];while(i<t.length){let ok=0;for(const[c,r]of R){r.lastIndex=i;const m=r.exec(t);if(!m||!m[0])continue;let k=c;
+ if(c=="m"){const w=m[0],q=l=="sql"?w.toLowerCase():w;k=KW[l].has(q)?"sx-mot":(l=="sql"?TY.has(q):/^[A-Z]/.test(w))?"sx-type":null}
+ o+=k?`<span class="${k}">${esc(m[0])}</span>`:esc(m[0]);i+=m[0].length;ok=1;break}if(!ok)o+=esc(t[i++])}return o}
+
+/* ---------- tolérance de validation ---------- */
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\bt_(?=employe|service|projet|travail|concerne)/g,"").replace(/\s+/g," ").trim().replace(/ ?([(),;=<>]) ?/g,"$1");
+
+/* ---------- contenu (adapté aux DAO Kotlin : DAOLecture, DAOMaj, DAOProjet, DAOProjetBis) ---------- */
+const S=[
+{id:"a",t:"a) Requêtes à trous",l:"sql",w:0,
+ r:`ALTER TABLE t ADD CONSTRAINT nom PRIMARY KEY (c);\nALTER TABLE t ADD CONSTRAINT nom FOREIGN KEY (c) REFERENCES t2 (c) [INITIALLY DEFERRED];\nALTER TABLE t ADD CONSTRAINT nom CHECK (condition);`,
+ x:[
+ {n:1,t:"Contraintes (TD1)",e:"Complète la contrainte CHECK et la clé étrangère croisée différée.",
+  c:`ALTER TABLE t_employe ___ CONSTRAINT ck_hebdo ___ (hebdo <= 35);\nALTER TABLE t_service ADD CONSTRAINT fkid_chef_nuserv\n  FOREIGN KEY (chef, nuserv) ___ t_employe (nuempl, affect) ___ ___;`,
+  a:["ADD","CHECK","REFERENCES","INITIALLY","DEFERRED"],
+  p:"Sans INITIALLY DEFERRED, impossible d'insérer un service et son chef (ils se référencent) ; si la contrainte est encore violée au COMMIT, Oracle répond ORA-02091 et annule tout."},
+ {n:2,t:"Initialiser les salaires (TD1)",e:"Les responsables de projet à 2500, les chefs à 3500, les autres sous 2000.",
+  c:`UPDATE t_employe SET salaire = 2500 WHERE nuempl ___ (SELECT resp FROM t_projet);\nUPDATE t_employe SET salaire = 3500 WHERE nuempl IN (SELECT ___ FROM t_service);\nUPDATE t_employe SET salaire = 1990 WHERE salaire IS ___;`,
+  a:["IN","chef","NULL"],
+  p:"On teste NULL avec IS NULL, jamais « = NULL ». Et l'ordre compte : 2500, puis 3500 (un chef peut aussi être responsable), puis 1990 pour ceux restés NULL."},
+ {n:3,t:"Détecter les infractions",e:"Employés dont la somme des durées dépasse leur durée hebdomadaire.",
+  c:`SELECT * FROM t_employe e\nWHERE (SELECT ___(t.duree) FROM t_travail t WHERE t.nuempl = ___.nuempl) ___ e.hebdo;`,
+  a:["SUM","e",">"],
+  p:"La sous-requête est corrélée : elle doit citer l'alias e de la requête principale, sinon elle somme tout TRAVAIL. Cette requête devient le cœur du trigger SELECT * INTO."}]},
+
+{id:"b",t:"b) Requêtes à écrire",l:"sql",w:1,
+ r:`-- Schéma : t_employe(nuempl, nomempl, hebdo, affect, salaire)  t_service(nuserv, nomserv, chef)\n--          t_projet(nuproj, nomproj, resp)  t_travail(nuempl, nuproj, duree)  t_concerne(nuserv, nuproj)`,
+ x:[
+ {n:1,t:"Employés et leur service",e:"Écris la requête qui donne nuempl, nomempl, hebdo, salaire de chaque employé et le nom de son service.",
+  s:`SELECT e.nuempl, e.nomempl, e.hebdo, e.salaire, s.nomserv\nFROM t_employe e JOIN t_service s ON e.affect = s.nuserv;`,k:["join","on","e.affect=s.nuserv"],
+  p:"Oublier le ON de la jointure donne un produit cartésien (toutes les paires employé × service)."},
+ {n:2,t:"Projets d'un employé",e:"Pour l'employé n°1 : nom de l'employé, nom du projet et durée (jointure de trois tables).",
+  s:`SELECT e.nomempl, p.nomproj, t.duree\nFROM t_travail t\nJOIN t_employe e ON t.nuempl = e.nuempl\nJOIN t_projet p ON t.nuproj = p.nuproj\nWHERE e.nuempl = 1;`,k:["t_travail","join t_employe","join t_projet","where"],
+  p:"Chaque JOIN a son propre ON ; mélanger les clés (t.nuempl = p.nuproj) ne provoque aucune erreur et renvoie un résultat faux."},
+ {n:3,t:"Total des heures par employé",e:"Nom de chaque employé et total de ses durées de projet.",
+  s:`SELECT e.nuempl, e.nomempl, SUM(t.duree)\nFROM t_employe e JOIN t_travail t ON e.nuempl = t.nuempl\nGROUP BY e.nuempl, e.nomempl;`,k:["sum(","group by","join"],
+  p:"Toute colonne non agrégée du SELECT doit figurer dans le GROUP BY, sinon ORA-00979. Un employé sans ligne de travail disparaît avec un JOIN simple."}]},
+
+{id:"c",t:"c) Triggers",l:"sql",w:0,
+ r:`CREATE OR REPLACE TRIGGER nom\n  {BEFORE | AFTER} {INSERT | DELETE | UPDATE [OF col]} [OR ...] ON table\n  [FOR EACH ROW [WHEN (NEW.col ...)]]\n[DECLARE ...]\nBEGIN ... [EXCEPTION ...]\nEND;`,
+ note:"Les TD n'utilisent que AFTER ; BEFORE n'apparaît que dans le squelette du cours. Il n'y a pas d'exemple avec :OLD seul (DELETE).",
+ x:[
+ {n:1,t:"Trigger ligne : :NEW et :OLD",e:"Interdire la diminution d'un salaire (modif_salaire).",
+  c:`CREATE OR REPLACE ___ modif_salaire\n  AFTER UPDATE ___ salaire ON t_employe\n  FOR EACH ___\nBEGIN\n  IF :___.salaire < :___.salaire THEN\n    RAISE_APPLICATION_ERROR(-20001, 'viol de la règle : un salaire ne peut etre diminué');\n  END IF;\nEND;`,
+  a:["TRIGGER","OF","ROW","NEW","OLD"],
+  p:"Sans FOR EACH ROW, :NEW et :OLD n'existent pas. Et le code d'erreur doit être entre -20000 et -20999 (pas -02292)."},
+ {n:2,t:"Trigger d'alerte",e:"Enregistrer dans t_employe_alerte tout employé dont le salaire dépasse 5000 (insertion ou augmentation).",
+  c:`CREATE OR REPLACE TRIGGER alerte_salaire\n  AFTER INSERT ___ UPDATE OF salaire ON t_employe\n  FOR EACH ROW\n___\n  IF :NEW.salaire > 5000 ___\n    INSERT ___ t_employe_alerte (nuempl, nomempl, hebdo, affect, salaire)\n    ___ (:NEW.nuempl, :NEW.nomempl, :NEW.hebdo, :NEW.affect, :NEW.salaire);\n  END IF;\nEND;`,
+  a:["OR","BEGIN","THEN","INTO","VALUES"],
+  p:"Variante du cours avec WHEN : « WHEN (NEW.stock < 10) » sans « : » devant NEW, mais « : » obligatoire dans le bloc BEGIN."},
+ {n:2,t:"Trigger table : opération induite",e:"À la suppression d'un projet, supprimer ses lignes de travail et de concerne (FK déclarées INITIALLY DEFERRED).",
+  c:`CREATE OR REPLACE TRIGGER supprimer_projet\n  AFTER ___ ON t_projet\nBEGIN\n  DELETE FROM t_travail WHERE nuproj ___ ___ (SELECT nuproj FROM t_projet);\n  DELETE FROM t_concerne WHERE nuproj NOT IN (SELECT nuproj FROM t_projet);\nEND;`,
+  a:["DELETE","NOT","IN"],
+  p:"Pas de FOR EACH ROW : un trigger ligne qui lit sa propre table donne ORA-04091 (table mutante). Si la FK n'est pas différée, le DELETE échoue en ORA-02292."},
+ {n:3,t:"Contrainte dynamique : SELECT * INTO",e:"La somme des durées d'un employé ne doit pas dépasser son hebdo (trigger sur t_travail).",
+  c:`CREATE OR REPLACE TRIGGER maj_duree\n  AFTER INSERT OR UPDATE OF duree ON t_travail\nDECLARE\n  ligne_employe t_employe%___;\nBEGIN\n  SELECT * ___ ligne_employe FROM t_employe e\n  WHERE (SELECT SUM(duree) FROM t_travail t WHERE e.nuempl = t.nuempl) > hebdo;\n  RAISE_APPLICATION_ERROR(-20002, 'Violation : la somme des durées dépasse le temps hebdomadaire');\nEXCEPTION\n  WHEN ___ THEN NULL;\n  WHEN ___ THEN RAISE_APPLICATION_ERROR(-20002, 'Violation : plusieurs employés dépassent leur temps hebdomadaire');\nEND;`,
+  a:["ROWTYPE","INTO","NO_DATA_FOUND","TOO_MANY_ROWS"],
+  p:"NO_DATA_FOUND signifie « aucune infraction » : on l'ignore (NULL). Il faut un second trigger sur t_employe (UPDATE OF hebdo) pour la même règle."}]},
+
+{id:"d",t:"d) Procédures et packages (DAO du TD 4)",l:"sql",w:0,
+ r:`-- Procédures appelées dans les DAO Kotlin :\n-- DAOLecture : call lecture.liste_employes(?) | call lecture.projets_employe(?,?) | call lecture.projets_service(?,?)\n-- DAOMaj     : call body.creer_projet(?,?,?,?) | call body.maj_duree_travail(?,?,?) | call body.supprimer_projet(?)`,
+ note:"Les procédures de lecture renvoient un REF CURSOR, que Kotlin lit avec OracleTypes.CURSOR. Les procédures de mise à jour (package body) s'exécutent avec CallableStatement.executeUpdate().",
+ x:[
+ {n:1,t:"Package lecture : projets_employe (DAOLecture)",e:"Spécification et corps de lecture.projets_employe appelée par DAOLecture.projets_employe(n).",
+  c:`CREATE OR REPLACE PACKAGE lecture IS\n  TYPE cur_empl IS ___ ___;\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste ___ cur_empl);\nEND lecture;\n/\nCREATE OR REPLACE PACKAGE BODY lecture IS\n  PROCEDURE projets_employe(p_nuempl IN NUMBER, liste OUT cur_empl) IS\n  BEGIN\n    SET TRANSACTION READ ___;\n    ___ liste FOR SELECT e.nomempl, p.nomproj, t.duree\n      FROM t_travail t\n      JOIN t_employe e ON t.nuempl = e.nuempl\n      JOIN t_projet p ON t.nuproj = p.nuproj\n      WHERE e.nuempl = p_nuempl;\n    COMMIT;\n  END projets_employe;\nEND lecture;`,
+  a:["REF","CURSOR","OUT","ONLY","OPEN"],
+  p:"Dans DAOLecture, tu récupères ce curseur avec cs.registerOutParameter(2, OracleTypes.CURSOR) puis val result = cs.getObject(2) as ResultSet."},
+ {n:2,t:"Procédures de mise à jour : creer_projet & maj_duree_travail (DAOMaj)",e:"Complète la procédure transactionnelle appelée par DAOMaj.",
+  c:`PROCEDURE creer_projet(p_nuproj IN NUMBER, p_nomproj IN VARCHAR2, p_resp IN NUMBER, p_duree IN NUMBER) IS\nBEGIN\n  SET TRANSACTION READ ___;\n  INSERT INTO t_projet VALUES (p_nuproj, p_nomproj, p_resp);\n  INSERT INTO t_travail VALUES (p_resp, p_nuproj, p_duree);\n  ___;\nEXCEPTION\n  WHEN OTHERS THEN\n    ___;\n    RAISE;\nEND creer_projet;`,
+  a:["WRITE","COMMIT","ROLLBACK"],
+  p:"Dans DAOMaj, l'appel \"call body.creer_projet(?,?,?,?)\" utilise executeUpdate(). En cas d'erreur Oracle (trigger ou contrainte), e.errorCode et e.message s'affichent dans ton catch (e: SQLException)."},
+ {n:3,t:"Tester tes procédures sous SQL Developer",e:"Exécuter lecture.liste_employes et body.maj_duree_travail avant le test Kotlin.",
+  c:`___ li REFCURSOR;\n___ lecture.liste_employes(:li);\n___ li;\n___ body.maj_duree_travail(1, 2, 10);`,
+  a:["VARIABLE","EXECUTE|EXEC","PRINT","CALL"],
+  p:"En SQL Developer, la variable bind prend ':' (:li), alors qu'en Kotlin JDBC on écrit \"call lecture.liste_employes(?)\" avec registerOutParameter(1, OracleTypes.CURSOR)."}]},
+
+{id:"e",t:"e) Kotlin : create, delete, update pour chaque DAO (9 exos)",l:"kt",w:0,
+ r:`// 1. DAOProjet    (Statement)         : create, delete, update via stmt.executeUpdate("...")\n// 2. DAOProjetBis (PreparedStatement) : create, delete, update via ps = conn!!.prepareStatement("... ? ...")\n// 3. DAOMaj       (CallableStatement) : create, delete, update via cs = conn!!.prepareCall("call body....")`,
+ note:"9 exercices à trous : les 3 méthodes (create, delete, update) pour DAOProjet, puis DAOProjetBis, puis DAOMaj.",
+ x:[
+ /* --- DAOProjet (Statement) --- */
+ {n:1,t:"1/9 : DAOProjet.create (Statement)",e:"Insérer le projet puis la ligne de travail dans une transaction avec Statement.",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "INSERT INTO t_projet VALUES(\${p.nuproj},'\${p.nomproj}',\${p.resp})"\n    val req2 = "INSERT INTO t_travail VALUES(\${tr.nuempl},\${tr.nuproj},\${tr.duree})"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.___ = false\n        stmt.___(req1)\n        stmt.executeUpdate(req2)\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.___()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","autoCommit","executeUpdate","commit","rollback"],
+  p:"Avec Statement, on insère d'abord le parent (t_projet) puis l'enfant (t_travail) pour respecter la clé étrangère."},
+
+ {n:1,t:"2/9 : DAOProjet.delete (Statement)",e:"Supprimer d'abord dans t_travail puis dans t_projet avec Statement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "DELETE FROM t_projet WHERE nuproj=\${p.nuproj}"\n    val req2 = "DELETE FROM t_travail WHERE nuproj=\${tr.nuproj}"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.autoCommit = ___\n        stmt.executeUpdate(___) // enfant d'abord\n        stmt.executeUpdate(___) // parent ensuite\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.rollback()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","false","req2","req1","commit"],
+  p:"Ordre inverse de create : on supprime d'abord t_travail (req2), puis t_projet (req1), sinon Oracle lève ORA-02292."},
+
+ {n:1,t:"3/9 : DAOProjet.update (Statement)",e:"Mettre à jour t_projet et t_travail avec Statement (en corrigeant la requête de DAOProjet.kt).",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val req1 = "UPDATE t_projet SET nomproj='\${p.nomproj}', resp=\${p.resp} WHERE nuproj=\${p.nuproj}"\n    val req2 = "UPDATE t_travail SET duree=\${tr.duree} WHERE nuempl=\${tr.nuempl} AND nuproj=\${tr.nuproj}"\n    try {\n        val stmt: Statement = conn!!.___()\n        conn.___ = false\n        stmt.___(req1)\n        stmt.executeUpdate(req2)\n        conn.___()\n        conn.autoCommit = true\n        stmt.close()\n    } catch (e: SQLException) {\n        conn?.___()\n        conn?.autoCommit = true\n    }\n}`,
+  a:["createStatement","autoCommit","executeUpdate","commit","rollback"],
+  p:"Deux erreurs à corriger dans DAOProjet.kt : pas de point-virgule ';' à la fin des requêtes SQL en JDBC, et la 2e requête doit viser t_travail (pas t_projet avec 'numepl')."},
+
+ /* --- DAOProjetBis (PreparedStatement) --- */
+ {n:2,t:"4/9 : DAOProjetBis.create (PreparedStatement)",e:"Insérer dans t_projet et t_travail avec des requêtes préparées (?).",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val ps1 = conn!!.___("INSERT INTO t_projet VALUES(?, ?, ?)")\n    val ps2 = conn.prepareStatement("INSERT INTO t_travail VALUES(?, ?, ?)")\n    try {\n        conn.autoCommit = false\n        ps1.setInt(1, p.nuproj)\n        ps1.___(2, p.nomproj)\n        ps1.setInt(3, p.resp)\n        ps1.___()\n        ps2.setInt(1, tr.nuempl)\n        ps2.setInt(2, tr.nuproj)\n        ps2.setInt(3, tr.duree)\n        ps2.executeUpdate()\n        conn.___()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        ps1.close()\n        ps2.close()\n    }\n}`,
+  a:["prepareStatement","setString","executeUpdate","commit","rollback"],
+  p:"Avec PreparedStatement, on ne met pas d'apostrophes autour du '?' : setString(2, p.nomproj) s'occupe de l'échappement."},
+
+ {n:2,t:"5/9 : DAOProjetBis.delete (PreparedStatement)",e:"Supprimer le travail puis le projet avec PreparedStatement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val psTravail = conn!!.___("DELETE FROM t_travail WHERE nuproj=?")\n    val psProjet = conn.prepareStatement("DELETE FROM t_projet WHERE nuproj=?")\n    try {\n        conn.___ = false\n        psTravail.___(1, tr.nuproj)\n        psTravail.executeUpdate()\n        psProjet.setInt(1, p.nuproj)\n        psProjet.___()\n        conn.commit()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        psTravail.close()\n        psProjet.close()\n    }\n}`,
+  a:["prepareStatement","autoCommit","setInt","executeUpdate","rollback"],
+  p:"N'oublie pas de fermer les deux PreparedStatement (psTravail.close() et psProjet.close()) dans le bloc finally."},
+
+ {n:2,t:"6/9 : DAOProjetBis.update (PreparedStatement)",e:"Mettre à jour le projet et la durée de travail avec PreparedStatement.",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val ps1 = conn!!.___("UPDATE t_projet SET nomproj=?, resp=? WHERE nuproj=?")\n    val ps2 = conn.prepareStatement("UPDATE t_travail SET duree=? WHERE nuempl=? AND nuproj=?")\n    try {\n        conn.autoCommit = false\n        ps1.___(1, p.nomproj)\n        ps1.setInt(2, p.resp)\n        ps1.setInt(3, p.nuproj)\n        ps1.executeUpdate()\n        ps2.___(1, tr.duree)\n        ps2.setInt(2, tr.nuempl)\n        ps2.setInt(3, tr.nuproj)\n        ps2.___()\n        conn.commit()\n    } catch (e: SQLException) {\n        conn?.___()\n    } finally {\n        conn?.autoCommit = true\n        ps1.close()\n        ps2.close()\n    }\n}`,
+  a:["prepareStatement","setString","setInt","executeUpdate","rollback"],
+  p:"Les '?' se numérotent de gauche à droite : dans ps1, nomproj est le 1, resp le 2 et nuproj (du WHERE) le 3."},
+
+ /* --- DAOMaj (CallableStatement / Procédures) --- */
+ {n:3,t:"7/9 : DAOMaj.create (Procédure stockée)",e:"Appeler la procédure body.creer_projet(?,?,?,?) avec CallableStatement.",
+  c:`fun create(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.creer_projet(?,?,?,?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.setInt(1, p.nuproj)\n        cs.___(2, p.nomproj)\n        cs.setInt(3, p.resp)\n        cs.setInt(4, tr.duree)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setString","executeUpdate","errorCode"],
+  p:"Pas besoin de gérer autoCommit côté Kotlin : c'est la procédure PL/SQL creer_projet qui fait le COMMIT ou le ROLLBACK."},
+
+ {n:3,t:"8/9 : DAOMaj.delete (Procédure stockée)",e:"Appeler la procédure body.supprimer_projet(?) avec CallableStatement.",
+  c:`fun delete(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.supprimer_projet(?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.___(1, p.nuproj)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setInt","executeUpdate","errorCode"],
+  p:"Avec la procédure body.supprimer_projet(?), la suppression en cascade (t_travail puis t_projet) se fait entièrement côté Oracle."},
+
+ {n:3,t:"9/9 : DAOMaj.update (Procédure stockée)",e:"Appeler la procédure body.maj_duree_travail(?,?,?) avec CallableStatement.",
+  c:`fun update(p: Projet, tr: Travail) {\n    val conn = session?.getConnectionOracle()\n    val requete = "call body.maj_duree_travail(?,?,?)"\n    try {\n        val cs: CallableStatement = conn!!.___(requete)\n        cs.setInt(1, tr.nuempl)\n        cs.___(2, tr.nuproj)\n        cs.setInt(3, tr.duree)\n        cs.___()\n        cs.close()\n    } catch (e: SQLException) {\n        println(e.___)\n        println(e.message)\n    }\n}`,
+  a:["prepareCall","setInt","executeUpdate","errorCode"],
+  p:"Si la nouvelle durée dépasse hebdo, le trigger maj_duree lève -20002, intercepté par la procédure et récupéré dans e.errorCode."}]}
+];
+
+/* ---------- moteur ---------- */
+const st={};
+const segs=x=>x.c.split("___");
+function fillHtml(x,l,sol){return segs(x).map((g,k)=>hl(g,l)+(k<x.a.length?(sol?`<span class="sx-chaine">${esc(x.a[k].split("|")[0])}</span>`:`<input class="trou" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="trou ${k+1}" size="${Math.max(4,Math.max(...x.a[k].split("|").map(a=>a.length))+1)}">`):"")).join("")}
+function maj(s){const n=st[s.id].size;$("#sc-"+s.id).textContent=n+"/"+s.x.length;$("#"+s.id+" .score span").textContent="Réussis : "+n+" / "+s.x.length}
+function corr(d,s,x){const c=$(".corr",d);c.hidden=false;
+ c.innerHTML=`<pre data-lang="aucun"><code>${s.w?hl(x.s,s.l):fillHtml(x,s.l,1)}</code></pre><div class="piege"><p><strong>Piège.</strong> ${x.p}</p></div>`;}
+function draw(s){const el=$("#"+s.id+" .liste");st[s.id]=new Set();el.innerHTML="";
+ s.x.forEach((x,i)=>{const d=document.createElement("article");d.className="exo";
+  d.innerHTML=`<h3><span class="num">${s.id.toUpperCase()}${i+1}</span>${x.t}<small>${"★".repeat(x.n)+"☆".repeat(3-x.n)}</small></h3><p>${x.e}</p>`+
+   (s.w?`<textarea spellcheck="false" aria-label="Ta requête" placeholder="Écris ta requête ici…"></textarea>`:`<pre data-lang="aucun"><code>${fillHtml(x,s.l)}</code></pre>`)+
+   `<div class="act"><button class="btn v" type="button"${s.w?" disabled":""}>${s.w?"Voir la solution":"Vérifier"}</button><button class="btn sec sol" type="button" hidden>Voir la solution</button><span class="fb" role="status"></span></div><div class="corr" hidden></div>`;
+  el.append(d);const fb=$(".fb",d),sol=$(".sol",d),v=$(".v",d);
+  if(s.w){const ta=$("textarea",d);ta.oninput=()=>v.disabled=ta.value.trim().length<5;
+   v.onclick=()=>{v.disabled=ta.disabled=true;const t=norm(ta.value);corr(d,s,x);
+    const ch=document.createElement("div");ch.className="chips";ch.innerHTML=x.k.map(k=>`<span class="chip ${t.includes(norm(k))?"y":""}">${t.includes(norm(k))?"✓":"✗"} ${esc(k)}</span>`).join("");$(".corr",d).prepend(ch);
+    const g=document.createElement("div");g.className="act";g.innerHTML=`<span class="fb">Compare, puis note-toi :</span><button class="btn" type="button">Je l'avais</button><button class="btn sec" type="button">À revoir</button>`;$(".corr",d).append(g);
+    const [oui,non]=$$("button",g);oui.onclick=()=>{st[s.id].add(i);maj(s);g.remove()};non.onclick=()=>g.remove();};
+  }else{
+   v.onclick=()=>{const r=$$("input",d).map((n,k)=>{const ok=x.a[k].split("|").some(a=>norm(a)==norm(n.value));n.classList.toggle("ok",ok);n.classList.toggle("ko",!ok);return ok});
+    const nb=r.filter(Boolean).length;
+    if(nb==r.length){st[s.id].add(i);maj(s);$$("input",d).forEach(n=>n.disabled=true);v.disabled=true;sol.hidden=true;fb.textContent="Tout est juste.";corr(d,s,x)}
+    else{fb.textContent=nb+" / "+r.length+" trous corrects. Corrige ou regarde la solution.";sol.hidden=false}};
+   sol.onclick=()=>{$$("input",d).forEach(n=>n.disabled=true);v.disabled=sol.hidden=true;fb.textContent="Solution vue (non comptée).";corr(d,s,x)};
+  }});
+ maj(s)}
+
+$("#main").innerHTML=S.map(s=>`<section class="loi-card" id="${s.id}"><h2>${s.t}</h2><div class="a-retenir"><pre data-lang="aucun"><code>${hl(s.r,s.l)}</code></pre>${s.note?`<p>${s.note}</p>`:""}</div><div class="liste"></div><div class="score"><span></span><button class="btn sec rec" type="button">Recommencer</button></div></section>`).join("");
+$("#som").innerHTML=S.map(s=>`<li><a href="#${s.id}">${s.t.split(")")[0]}) ${s.t.split(") ")[1].split(" ")[0]} <b id="sc-${s.id}"></b></a></li>`).join("");
+S.forEach(s=>{draw(s);$("#"+s.id+" .rec").onclick=()=>draw(s)});
+  </script>
+
+</body>
+</html>

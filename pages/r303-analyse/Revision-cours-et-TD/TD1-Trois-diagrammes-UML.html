@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="3f672217-240f-4800-ab25-eefe876d87b1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD 1 Trois diagrammes UML (R303) | BUT Info Nantes</title>
+  <meta name="description" content="Énoncé et correction du TD 1 R303 : cas d'utilisation, séquences et classes.">
+  <link rel="canonical" href="https://butinfo-iutnantes.vercel.app/pages/r303-analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BUT INFO2">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="TD 1 Trois diagrammes UML (R303) | BUT Info Nantes">
+  <meta property="og:description" content="Énoncé et correction du TD 1 R303 : cas d'utilisation, séquences et classes.">
+  <meta property="og:url" content="https://butinfo-iutnantes.vercel.app/pages/r303-analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html">
+  <meta property="og:image" content="https://butinfo-iutnantes.vercel.app/assets/img/partage.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="../../../assets/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../../assets/site.webmanifest">
+
+  <link rel="stylesheet" href="../../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../../assets/css/style.css">
+  <script>
+    // Thème posé tout de suite pour éviter un flash de couleur ; le reste de site.js est en defer.
+    // Clé et valeurs par défaut : les mêmes que DEFAUT dans assets/js/site.js.
+    (function () { var r = { theme: "bleu", mode: "clair", hc: false, syntaxe: true }; try { Object.assign(r, JSON.parse(localStorage.getItem("butinfo-reglages") || "{}")); } catch (e) {} var h = document.documentElement; h.dataset.theme = r.theme; h.dataset.mode = r.mode; h.dataset.syntaxe = r.syntaxe ? "on" : "off"; if (r.hc) h.dataset.hc = "on"; })();
+  </script>
+  <script src="../../../assets/js/site.js" defer></script>
+  <script src="../../../assets/js/script.js" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "BUT INFO2", "item": "https://butinfo-iutnantes.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "R303 - Analyse", "item": "https://butinfo-iutnantes.vercel.app/pages/r303-analyse/Revision-cours-et-TD/TD1-Trois-diagrammes-UML.html"}]}
+  </script>
+</head>
+<body>
+
+<style>
+  /* Mise en page : cours en colonne unique, cartes blanches sur fond gris très clair, palette bleue du cours de probabilités */
+  :root {
+    --bg: #f9fafb;
+    --fg: #222222;
+    --titre: #111111;
+    --muet: #555555;
+    --carte: #ffffff;
+    --bordure: #e5e7eb;
+    --bordure-tableau: #d1d5db;
+    --entete: #f3f4f6;
+    --accent: #2563eb;
+    --accent-titre: #1e3a8a;
+    --survol: #dbeafe;
+    --code-bg: #1f2937;
+    --code-fg: #f9fafb;
+    --tip-bg: #1f2937;
+    --tip-fg: #f9fafb;
+    --tip-titre: #60a5fa;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    max-width: 850px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    color: var(--fg);
+    background-color: var(--bg);
+    color-scheme: light;
+  }
+
+  h1 { text-align: center; margin-bottom: 2rem; color: var(--titre); }
+
+  .sous-titre { text-align: center; color: var(--muet); }
+
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  h2 {
+    margin-top: 0;
+    color: var(--accent-titre);
+    font-size: 1.25rem;
+    border-bottom: 2px solid var(--bordure);
+    padding-bottom: 0.5rem;
+    text-wrap: balance;
+  }
+
+  h3 { color: var(--titre); font-size: 1rem; margin: 1rem 0 0.25rem; }
+
+  ul { padding-left: 1.25rem; }
+  li { margin-bottom: 0.5rem; }
+
+  .enonce { font-style: italic; color: var(--muet); }
+
+  .exemple-titre {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muet);
+    margin: 1rem 0 0.4rem;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+  .alerte {
+    border-left: 4px solid var(--accent);
+    background: var(--survol);
+    padding: 0.6rem 0.9rem;
+    border-radius: 4px;
+    margin: 0.75rem 0;
+  }
+
+  /* Termes interactifs */
+  .terme {
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom: 2px dotted var(--accent);
+    cursor: help;
+    transition: background-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .terme:hover { background-color: var(--survol); }
+
+  .astuce-tactile { display: none; }
+
+  /* Tableau de synthèse */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--carte);
+    margin-top: 1rem;
+  }
+  th, td {
+    border: 1px solid var(--bordure-tableau);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background-color: var(--entete); }
+
+  /* Infobulle */
+  #tooltip {
+    position: absolute;
+    display: none;
+    width: 380px;
+    max-width: 90vw;
+    background: var(--tip-bg);
+    color: var(--tip-fg);
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  #tooltip h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--tip-titre);
+    font-size: 1.05rem;
+  }
+  #tooltip p { margin: 0.25rem 0; }
+  #tooltip code { background: rgba(255, 255, 255, 0.12); padding: 0 0.2rem; border-radius: 3px; }
+  .def-bloc { display: none; }
+  .def-bloc.actif { display: block; }
+
+  figure.schema { margin: 0.75rem 0 1rem; }
+  figure.schema img { display: block; max-width: 100%; height: auto; border: 1px solid var(--bordure); border-radius: 6px; background: #fff; }
+  figure.schema figcaption { font-size: 0.8rem; color: var(--muet); margin-top: 0.3rem; }
+
+  @media (hover: none) {
+    .astuce-souris { display: none; }
+    .astuce-tactile { display: inline; }
+    #tooltip {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      width: auto;
+      max-width: none;
+      max-height: 60vh;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body { padding-top: 1rem; padding-bottom: 1rem; }
+  }
+</style>
+
+
+<h1>TD 1 : Trois diagrammes UML</h1>
+<p class='sous-titre'>
+  <em><span class='astuce-souris'>Passe la souris sur</span><span class='astuce-tactile'>Touche</span> les <span class='terme' data-def='diagramme'>termes soulignés en bleu</span> pour afficher leur définition.</em>
+</p>
+
+<section class='carte'>
+  <h2>Le principe</h2>
+  <p>Ce TD relie trois types de diagrammes UML.</p>
+  <ul><li>Le <span class='terme' data-def='cas-utilisation'>diagramme de cas d'utilisation</span> dit ce que le système fait pour ses <span class='terme' data-def='acteur'>acteurs</span>.</li><li>Le <span class='terme' data-def='sequence'>diagramme de séquences</span> montre les échanges dans le temps : <span class='terme' data-def='boite-noire'>boîte noire</span> (acteurs et système) ou <span class='terme' data-def='boite-blanche'>boîte blanche</span> (objets et méthodes connus).</li><li>Le <span class='terme' data-def='diagramme'>diagramme de classes</span> donne la structure : classes, méthodes, associations.</li></ul>
+</section>
+<section class='carte'>
+  <h2>Ex. 1.1 : choix d'une lumière ambiante</h2>
+  <p class='enonce'>Proposer le diagramme de classes en cohérence avec ce diagramme de séquences boîte blanche (système de contrôle de lumière).</p>
+  <figure class='schema'><img alt='Énoncé' src='captures/td1-01.webp' width='855' height='697' loading='lazy' decoding='async'><figcaption>Énoncé</figcaption></figure>
+  <h3>Corrigé</h3>
+  <ul><li>Chaque ligne de vie est une <span class='terme' data-def='classe'>classe</span> : PanneauDeControle, SystèmeDeControle, Plafonnier, LampeDeBureau, LumièreExtérieure.</li><li>Chaque message reçu devient une méthode de la classe qui le reçoit (par exemple <code>fixerConfigCour(...)</code> et <code>calculer(v1, v2)</code> pour SystèmeDeControle, <code>état()</code> et <code>luminosité()</code> pour les lampes).</li><li>Le panneau parle au système, et le système parle aux plafonniers, à la lampe de bureau et à la lumière extérieure : ce sont les <span class='terme' data-def='association'>associations</span> à tracer. Il y a deux plafonniers (plaf1, plaf2), d'où une <span class='terme' data-def='multiplicite'>multiplicité</span> de 2.</li></ul>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td1-04.webp' width='1572' height='889' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+</section>
+<section class='carte'>
+  <h2>Ex. 1.2 : inscription à un séminaire</h2>
+  <p class='enonce'>Même question pour la fonctionnalité « Inscription à un séminaire ».</p>
+  <figure class='schema'><img alt='Énoncé' src='captures/td1-02.webp' width='1316' height='518' loading='lazy' decoding='async'><figcaption>Énoncé</figcaption></figure>
+  <h3>Corrigé</h3>
+  <ul><li>Classes et méthodes : Séminaire (<code>ddeInscription(unEtudiant)</code>, <code>ajoutListeInscrits()</code>), Étudiant (<code>aPasseCours()</code>, <code>ajoutAuPlanning()</code>), Cours (<code>getPrerequis()</code>).</li><li>Entre Séminaire et Étudiant il y a une <span class='terme' data-def='dependance'>dépendance</span> : l'étudiant est seulement un paramètre de la demande, et il ne sera pas forcément inscrit. Sa durée de vie est celle de la demande.</li><li>Les étudiants inscrits sont, eux, reliés au séminaire par l'association « Inscription », qui dure tant qu'ils suivent le séminaire. On la représente avec une <span class='terme' data-def='classe-association'>classe-association</span>.</li></ul>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td1-03.webp' width='501' height='265' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+</section>
+<section class='carte'>
+  <h2>Ex. 2.1 : cas d'utilisation de la formation</h2>
+  <p class='enonce'>Une entreprise veut informatiser le processus de formation de ses employés. Proposer le diagramme de cas d'utilisation.</p>
+  <h3>Corrigé</h3>
+  <ul><li>Acteurs : l'employé, le responsable formation, l'organisme de formation. Le comptable n'en est pas un : ses actions ne sont pas informatisées.</li><li><strong>Demander une formation</strong> (employé) : il consulte le catalogue et choisit un thème, une formation ou une session.</li><li><strong>Traiter les demandes</strong> (responsable formation) : il donne son accord ou son refus, et le système envoie le bon de commande à l'organisme.</li><li><strong>Gérer ses demandes</strong> (employé) : il consulte, précise ou annule ses demandes.</li><li><strong>Mettre à jour le catalogue</strong> (responsable formation) : formations, regroupements par thèmes, dates et lieux des sessions.</li></ul>
+  <figure class='schema'><img alt='Corrigé (UML2 par la pratique, p. 219)' src='captures/td1-05.webp' width='680' height='660' loading='lazy' decoding='async'><figcaption>Corrigé (UML2 par la pratique, p. 219)</figcaption></figure>
+</section>
+<section class='carte'>
+  <h2>Ex. 2.2 : séquences « Mettre à jour le catalogue »</h2>
+  <p class='enonce'>Diagramme de séquences boîte noire : créer une formation (avec ses sessions s'il y en a plusieurs), ajouter une session, supprimer une session.</p>
+  <h3>Corrigé</h3>
+  <ul><li>Le tout est dans un fragment <span class='terme' data-def='loop'>loop</span> : le responsable peut enchaîner les mises à jour.</li><li>Un fragment <span class='terme' data-def='alt'>alt</span> à trois cas : <code>[création]</code>, <code>[ajoutSession]</code>, <code>[suppressionSession]</code>.</li><li>Dans <code>[création]</code>, <code>créerCalendrierSessions()</code> est dans un fragment <span class='terme' data-def='opt'>opt</span> : il n'a lieu que s'il y a plusieurs sessions.</li><li>La suppression d'une session envoie « annulation session » aux employés inscrits (acteur secondaire).</li></ul>
+  <figure class='schema'><img alt='Corrigé (UML2 par la pratique, p. 222)' src='captures/td1-06.webp' width='820' height='640' loading='lazy' decoding='async'><figcaption>Corrigé (UML2 par la pratique, p. 222)</figcaption></figure>
+</section>
+<section class='carte'>
+  <h2>Ex. 3 : bibliothèque, diagramme de classes d'analyse</h2>
+  <p class='enonce'>À partir du cas d'utilisation, du diagramme de séquences système et du <span class='terme' data-def='contrat'>contrat</span> de EmpruntLivre(ISBN), proposer un diagramme de classes d'analyse.</p>
+  <figure class='schema'><img alt='Énoncé : cas d'utilisation' src='captures/td1-07.webp' width='554' height='372' loading='lazy' decoding='async'><figcaption>Énoncé : cas d'utilisation</figcaption></figure>
+  <figure class='schema'><img alt='Énoncé : séquences système' src='captures/td1-08.webp' width='462' height='251' loading='lazy' decoding='async'><figcaption>Énoncé : séquences système</figcaption></figure>
+  <p>Contrat : <code>EmpruntLivre(ISBN)</code>. Pré-conditions : le catalogue existe, l'adhérent est reconnu. Post-conditions : un prêt <em>p</em> est créé, sa date est celle du jour, sa dateRetour vaut la date du jour + 2 semaines, et il est lié au livre (ISBN), à l'adhérent et à la bibliothèque.</p>
+  <h3>Corrigé</h3>
+  <ul><li>Les post-conditions donnent les classes : Prêt (date, dateRetour), Livre (ISBN), Adhérent. Bibliothèque, Bibliothécaire et Catalogue viennent du cas d'utilisation.</li><li>La date de retour se calcule à partir de la date : c'est un attribut <span class='terme' data-def='derive'>dérivé</span> (<code>/ date retour</code>).</li><li>Pas d'opérations dans le diagramme : c'est un diagramme d'analyse, on ne montre que les attributs et les associations.</li></ul>
+  <figure class='schema'><img alt='Schéma du corrigé' src='captures/td1-09.webp' width='600' height='420' loading='lazy' decoding='async'><figcaption>Schéma du corrigé</figcaption></figure>
+</section>
+
+<!-- INFOBULLE : DÉFINITIONS DES TERMES -->
+<div id="tooltip">
+  <div id="def-acteur" class="def-bloc"><h3>Acteur</h3><p>Une personne ou un système qui interagit avec le système étudié.</p></div>
+  <div id="def-alt" class="def-bloc">
+    <h3>Fragment alt</h3>
+    <p>Fragment combiné « alternative » : un seul des compartiments est exécuté, selon sa condition entre crochets (comme un if / else).</p>
+  </div>
+  <div id="def-association" class="def-bloc">
+    <h3>Association</h3>
+    <p>Lien entre deux classes, avec ses <strong>multiplicités</strong> aux deux extrémités et éventuellement un nom ou des rôles.</p>
+  </div>
+  <div id="def-boite-blanche" class="def-bloc">
+    <h3>Diagramme de séquences « boîte blanche »</h3>
+    <p>Les classes du système sont connues : les lignes de vie sont des objets, et les messages sont des méthodes de ces classes. On peut en déduire un diagramme de classes.</p>
+  </div>
+  <div id="def-boite-noire" class="def-bloc">
+    <h3>Diagramme de séquences « boîte noire »</h3>
+    <p>Les classes ne sont pas encore connues : on ne montre que les échanges entre les acteurs et le système vu comme un seul bloc.</p>
+  </div>
+  <div id="def-cas-utilisation" class="def-bloc"><h3>Cas d'utilisation</h3><p>Une action que le système permet de faire, vue du point de vue d'un acteur.</p></div>
+  <div id="def-classe" class="def-bloc">
+    <h3>Classe</h3>
+    <p>Rectangle en trois parties : nom, attributs, méthodes. C'est un modèle d'objets partageant les mêmes caractéristiques.</p>
+  </div>
+  <div id="def-classe-association" class="def-bloc">
+    <h3>Classe d'association</h3>
+    <p>Classe attachée à une association pour porter ses propres attributs (ex. les heures de l'escale).</p>
+  </div>
+  <div id="def-contrat" class="def-bloc">
+    <h3>Contrat d'une opération système</h3>
+    <p>Texte qui décrit une opération : nom, responsabilité, pré-conditions (ce qui doit être vrai avant) et post-conditions (ce qui est vrai après).</p>
+  </div>
+  <div id="def-dependance" class="def-bloc"><h3>Dépendance</h3><p>Une classe utilise une autre sans la posséder. Flèche en pointillés.</p></div>
+  <div id="def-derive" class="def-bloc">
+    <h3>Élément dérivé</h3>
+    <p>Attribut ou association précédé de « / » : il se calcule à partir d'autres éléments, on ne le stocke pas.</p>
+  </div>
+  <div id="def-diagramme" class="def-bloc">
+    <h3>Diagramme de classes</h3>
+    <p>Représentation UML de la structure statique d'un système : classes, attributs, associations et contraintes.</p>
+  </div>
+  <div id="def-loop" class="def-bloc"><h3>Loop</h3><p>Une partie du diagramme qui se répète.</p></div>
+  <div id="def-multiplicite" class="def-bloc">
+    <h3>Multiplicité</h3>
+    <p>Nombre d'objets liés de chaque côté : <code>1</code>, <code>0..1</code>, <code>0..*</code>, <code>1..*</code>.</p>
+  </div>
+  <div id="def-opt" class="def-bloc">
+    <h3>Fragment opt</h3>
+    <p>Fragment combiné « optionnel » : son contenu n'est exécuté que si la condition est vraie (comme un if sans else).</p>
+  </div>
+  <div id="def-sequence" class="def-bloc"><h3>Diagramme de séquences</h3><p>Montre les échanges de messages entre acteurs et objets, dans l'ordre du temps.</p></div>
+</div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+  const termes = document.querySelectorAll('.terme');
+  const tactile = window.matchMedia('(hover: none)');
+  let termeOuvert = null;
+
+  function afficher(cle) {
+    document.querySelectorAll('.def-bloc').forEach(b => b.classList.remove('actif'));
+    const bloc = document.getElementById('def-' + cle);
+    if (!bloc) return;
+    bloc.classList.add('actif');
+    tooltip.style.display = 'block';
+  }
+
+  function masquer() {
+    tooltip.style.display = 'none';
+    termeOuvert = null;
+  }
+
+  termes.forEach(terme => {
+    const cle = terme.getAttribute('data-def');
+
+    terme.addEventListener('mouseenter', () => {
+      if (tactile.matches) return;
+      afficher(cle);
+    });
+
+    terme.addEventListener('mousemove', (e) => {
+      if (tactile.matches) return;
+      const decalage = 15;
+      let x = e.pageX + decalage;
+      let y = e.pageY + decalage;
+      if (x + tooltip.offsetWidth > window.innerWidth - 20) {
+        x = e.pageX - tooltip.offsetWidth - decalage;
+      }
+      if (x < 10) x = 10;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    });
+
+    terme.addEventListener('mouseleave', () => {
+      if (tactile.matches) return;
+      masquer();
+    });
+
+    terme.addEventListener('click', (e) => {
+      if (!tactile.matches) return;
+      e.stopPropagation();
+      if (termeOuvert === terme) {
+        masquer();
+        return;
+      }
+      termeOuvert = terme;
+      afficher(cle);
+    });
+  });
+
+  document.addEventListener('click', () => {
+    if (tactile.matches) masquer();
+  });
+</script>
+
+</body>
+</html>

@@ -30,8 +30,10 @@ BUT-INFO/
 │   └── site.webmanifest nom et icônes du site pour les téléphones
 └── pages/
     ├── site/            Thème, avis, plan du site, politique de confidentialité, mentions légales
-    ├── iaGenerative/    R310 : cours, TD et page de révision de l'éval (eval.html)
-    └── …                une page HTML par cours, TD ou TP, rangée par matière
+    ├── r301-web/        un dossier par matière, nommé « code-mot-clé » :
+    ├── r302-algos/        r303-analyse, r304-qualite-dev, r305-prog-systeme, r306-reseaux,
+    ├── …                  r307-sql, r308-probabilites, r309-crypto, r310-ia-generative
+    └── r310-ia-generative/  dont eval.html, la page de révision de l'éval
 ```
 
 Les fichiers restés à la racine doivent y être : Google et les hébergeurs vont chercher `robots.txt`, `sitemap.xml`, `404.html` et le fichier de vérification à cet endroit précis.
@@ -55,14 +57,16 @@ Ajouter un objet dans le tableau `matieres` de `assets/js/script.js` :
 ```js
 {
   id: "architecture",
-  titre: "R305 - Architecture",
+  titre: "R401 - Architecture",
   description: "Processeur, mémoire, assembleur et systèmes.",
-  lien: "pages/architecture/indexArchi.html",
-  semestre: "S3",
+  lien: "pages/r401-architecture/indexArchi.html",
+  semestre: "S4",
 },
 ```
 
-La carte s'ajoute à la grille de l'accueil, dans l'ordre du tableau.
+Le titre reprend l'intitulé officiel de Madoc, et le dossier se nomme avec le code en minuscules suivi d'un mot-clé court (`pages/r401-architecture/`). La carte s'ajoute à la grille de l'accueil, dans l'ordre du tableau.
+
+Si un dossier change de nom, ajouter une redirection de l'ancienne adresse dans `vercel.json` (section `redirects`), pour ne pas casser les liens déjà partagés ni le référencement Google.
 
 Les semestres du filtre sont dans le tableau `semestres` du même fichier. Un semestre qui n'a encore aucune matière affiche « pas encore commencé » avec un bouton pour revenir en arrière. Le jour où le S4 commence, on met `semestre: "S4"` sur ses matières et le message disparaît.
 
@@ -158,7 +162,7 @@ Deux autres blocs communs, utilisés dans R310 :
 
 ## Page de révision d'éval
 
-`pages/iaGenerative/eval.html` est une page de révision qu'on peut recopier pour une autre matière :
+`pages/r310-ia-generative/eval.html` est une page de révision qu'on peut recopier pour une autre matière :
 
 - les notions sont des `<details class="notion" data-id="…">`, rangées dans trois sections `p1`, `p2`, `p3` (de la plus importante à la plus secondaire). Le `<summary>` porte la question, le contenu la réponse et un lien `notion__pied` vers la partie du cours (`cours.html#section-3` vise le 3e `<h2>` de la page) ;
 - le script de la page ajoute les boutons « Je sais » / « À revoir », la barre de progression et le filtre. Les choix sont gardés dans le `localStorage` sous la clé `butinfo-r310-eval` : changer la clé pour une autre matière, et le dire dans la section 6 de `politique.html` ;
