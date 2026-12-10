@@ -59,6 +59,7 @@
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
 }</code></pre>
+  <div class="a-retenir"><p>Le plugin ajoute Hibernate au projet, H2 est la base de données, JUnit et Mockito servent aux tests.</p></div>
   </section>
 
   <section class="loi-card">
@@ -320,6 +321,204 @@ public class MainEntityManager {
     }
 }</code></pre>
     <p>En utilisant createStatement (<code>https://javadoc.io/doc/jakarta.persistence/jakarta.persistence-api/latest/jakarta.persistence/jakarta/persistence/EntityManager.html</code>), supprimer tous les produits puis les afficher.</p>
+  <h3>Réponses aux questions</h3><ul><li><code>@Entity</code> : la classe devient une table. <code>@Id</code> : clé primaire. <code>@GeneratedValue(IDENTITY)</code> : la base génère l’id. <code>@Column</code> : nom et contraintes de la colonne.</li><li>JavaBean : classe avec un constructeur public sans argument, des attributs privés, des getters/setters, et en principe <code>Serializable</code> (ton <code>Product</code> n’a pas besoin de l’être ici).</li><li>Session : l’entité gérée est <code>entities.Product</code>, les données sont sur disque (<code>~/test</code>), et <code>create</code> recrée le schéma à chaque lancement.</li><li>EntityManager : unité <code>myPersistenceUnit</code>, données en mémoire (<code>jdbc:h2:mem:test</code>), perdues à l’arrêt.</li></ul><h3><code>entities/Product.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities;
+import java.util.Objects;
+import jakarta.persistence.*;
+
+@Entity
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_name", nullable = false, length = 150,unique=true)
+    private String name;
+    @Column(name = "product_price", nullable = false)
+    private Double price;
+    @Column(name = "product_quantity", nullable = false)
+    private Integer quantity;
+
+    public Product() {
+
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public Product(String name, Double price, Integer quantity) {
+        if (price &lt;0 ||  quantity &lt; 0) {
+            throw new IllegalArgumentException("price and/or quantity cannot be negative");
+        }
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return Objects.equals(id, product.id) &amp;&amp; Objects.equals(name, product.name) &amp;&amp; Objects.equals(price, product.price) &amp;&amp; Objects.equals(quantity, product.quantity);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, price, quantity);
+    }
+}</code></pre>
+<h3><code>MainSession.java</code></h3>
+<pre><code>package iut.nantes.hibernate;
+import iut.nantes.hibernate.entities.Product;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.TypedQuery;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
+
+import java.io.IOException;
+import java.util.List;
+
+public class MainSession {
+    public static void main(String[] args) throws IOException {
+
+//Avec des sessions hibernate.cfg.xml
+        Configuration config = new Configuration();
+        config.addAnnotatedClass(iut.nantes.hibernate.entities.Product.class);
+        config.configure();
+
+
+
+
+        // local SessionFactory bean created
+        SessionFactory sessionFactory = config.buildSessionFactory();
+        Session session = sessionFactory.openSession();
+
+        try {
+            session.beginTransaction();
+
+            Product product1 = new Product("Test1",10.0,2);
+            Product product2 = new Product("Test2",220.0,20);
+            session.persist(product1);
+            session.persist(product2);
+            session.getTransaction().commit();
+            List&lt;Product&gt; products;
+            products= session.createQuery("SELECT p FROM Product p", Product.class).getResultList();
+            System.out.println(products);
+
+            //TODO Supprimer les produits créés et afficher les produits
+            session.getTransaction().begin();
+            session.remove(product1);
+            session.remove(product2);
+            session.getTransaction().commit();
+            products= session.createQuery("SELECT p FROM Product p", Product.class).getResultList();
+            System.out.println(products);
+        } finally{
+            session.close();
+            sessionFactory.close();
+        }
+    }
+}</code></pre>
+<h3><code>MainEntityManager.java</code></h3>
+<pre><code>package iut.nantes.hibernate;
+import iut.nantes.hibernate.entities.Product;
+import jakarta.persistence.*;
+
+import java.io.IOException;
+import java.util.List;
+
+public class MainEntityManager {
+    public static void main(String[] args) throws IOException {
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            // Ne pas fournir d'ID : Hibernate le génère automatiquement
+            Product product1 = new Product("Test1",10.0,2);
+            Product product2 = new Product("Test2",220.0,20);
+            //Persistance
+            em.persist(product1);
+            em.persist(product2);
+
+            List&lt;Product&gt; products;
+            //Requête
+            TypedQuery&lt;Product&gt; query = em.createQuery("from Product", Product.class);
+            products= query.getResultList();
+            System.out.println(products);
+
+            //Modification
+            product1.setPrice(1000.5);
+            em.persist(product1);
+            products= query.getResultList();
+            System.out.println(products);
+
+            //Suppression
+            em.remove(product1);
+            products= query.getResultList();
+            System.out.println(products);
+
+            //TODO supprimer tous les produits en utilisant un createStatement et les afficher
+            Statement statement = em.createStatement("DELETE FROM Product");
+            statement.execute();
+            products= query.getResultList();
+            System.out.println(products);
+
+
+
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            em.close();
+            emf.close();
+        }
+
+    }
+}</code></pre>
+<div class="a-retenir"><p>Le second <code>persist(product1)</code> est inutile : l’entité est déjà gérée, <code>setPrice</code> suffit (dirty checking). <code>createStatement</code> vient de JPA 4.0 ; en JPA 3 on écrit <code>createQuery(...).executeUpdate()</code>.</p></div>
   </section>
 
   <section class="loi-card">
@@ -364,6 +563,225 @@ public class MainEntityManager {
     <p><code>public void deleteAll()</code><br>
     Vous devrez utiliser un "Statement".</p>
     <p>Quelques indications :</p>
+  
+<h3><code>repositories/ProductRepository.java</code></h3>
+<pre><code>package iut.nantes.hibernate.repositories;
+
+import iut.nantes.hibernate.entities.Product;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class ProductRepository implements CrudRepository&lt;Product, Integer&gt; {
+
+    private final EntityManager entityManager;
+
+    public ProductRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
+
+    @Override
+    public &lt;S extends Product&gt; S save(S entity) {
+        if (entity == null) {
+            throw new IllegalArgumentException("Entity cannot be null");
+        }
+
+        EntityTransaction transaction = entityManager.getTransaction();
+
+        try {
+            transaction.begin();
+
+            S savedEntity;
+
+            if (entity.getId() == null) {
+                entityManager.persist(entity);
+                savedEntity = entity;
+            } else {
+                savedEntity = entityManager.merge(entity);
+            }
+
+            transaction.commit();
+            return savedEntity;
+
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public &lt;S extends Product&gt; Iterable&lt;S&gt; saveAll(Iterable&lt;S&gt; entities) {
+        if (entities == null) {
+            throw new IllegalArgumentException("Entities cannot be null");
+        }
+
+        List&lt;S&gt; savedEntities = new ArrayList&lt;&gt;();
+
+        for (S entity : entities) {
+            if (entity == null) {
+                throw new IllegalArgumentException("Entity cannot be null");
+            }
+            savedEntities.add(save(entity));
+        }
+
+        return savedEntities;
+    }
+
+    @Override
+    public Optional&lt;Product&gt; findById(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Id cannot be null");
+        }
+
+        return Optional.ofNullable(
+                entityManager.find(Product.class, id)
+        );
+    }
+
+    @Override
+    public boolean existsById(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Id cannot be null");
+        }
+
+        return findById(id).isPresent();
+    }
+
+    @Override
+    public Iterable&lt;Product&gt; findAll() {
+        return entityManager
+                .createQuery("SELECT p FROM Product p", Product.class)
+                .getResultList();
+    }
+
+    @Override
+    public Iterable&lt;Product&gt; findAllById(Iterable&lt;Integer&gt; ids) {
+        if (ids == null) {
+            throw new IllegalArgumentException("Ids cannot be null");
+        }
+
+        List&lt;Integer&gt; idList = new ArrayList&lt;&gt;();
+
+        for (Integer id : ids) {
+            if (id == null) {
+                throw new IllegalArgumentException("Id cannot be null");
+            }
+            idList.add(id);
+        }
+
+        if (idList.isEmpty()) {
+            return new ArrayList&lt;&gt;();
+        }
+
+        return entityManager.createQuery(
+                        "SELECT p FROM Product p WHERE p.id IN :ids",
+                        Product.class
+                )
+                .setParameter("ids", idList)
+                .getResultList();
+    }
+
+    @Override
+    public long count() {
+        return entityManager.createQuery(
+                "SELECT COUNT(p) FROM Product p",
+                Long.class
+        ).getSingleResult();
+    }
+
+    @Override
+    public void deleteById(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Id cannot be null");
+        }
+
+        EntityTransaction transaction = entityManager.getTransaction();
+
+        try {
+            transaction.begin();
+
+            Product product = entityManager.find(Product.class, id);
+
+            if (product != null) {
+                entityManager.remove(product);
+            }
+
+            transaction.commit();
+
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public void delete(Product entity) {
+        if (entity == null) {
+            throw new IllegalArgumentException("Entity cannot be null");
+        }
+
+        deleteById(entity.getId());
+    }
+
+    @Override
+    public void deleteAllById(Iterable&lt;? extends Integer&gt; ids) {
+        if (ids == null) {
+            throw new IllegalArgumentException("Ids cannot be null");
+        }
+
+        for (Integer id : ids) {
+            if (id == null) {
+                throw new IllegalArgumentException("Id cannot be null");
+            }
+        }
+
+        for (Integer id : ids) {
+            deleteById(id);
+        }
+    }
+
+    @Override
+    public void deleteAll(Iterable&lt;? extends Product&gt; entities) {
+        if (entities == null) {
+            throw new IllegalArgumentException("Entities cannot be null");
+        }
+
+        for (Product product : entities) {
+            if (product == null) {
+                throw new IllegalArgumentException("Entity cannot be null");
+            }
+        }
+
+        for (Product product : entities) {
+            delete(product);
+        }
+    }
+
+    @Override
+    public void deleteAll() {
+        EntityTransaction transaction = entityManager.getTransaction();
+
+        try {
+            transaction.begin();
+            entityManager.createStatement("DELETE FROM Product").execute();
+            transaction.commit();
+
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        }
+    }
+}</code></pre>
+<div class="a-retenir"><ul><li>Chaque écriture : <code>begin</code>, action, <code>commit</code>, et <code>rollback</code> en cas d’erreur.</li><li><code>save</code> : id nul → <code>persist</code>, sinon <code>merge</code> (on garde l’objet retourné).</li><li>La suppression en masse de <code>deleteAll()</code> ignore le contexte de persistance : ajoute <code>entityManager.clear()</code> après le commit.</li></ul></div>
   </section>
 
   <section class="loi-card">
@@ -456,6 +874,243 @@ public class Main {
         }
     }
 }</code></pre>
+  <h3><code>entities/onetomany/User.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.onetomany;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity(name = "iut.nantes.hibernate.entities.onetomany.User")
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private String username;
+
+    @OneToMany(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List&lt;Product&gt; products = new ArrayList&lt;&gt;();
+
+    public User() {
+    }
+
+    public User(String username) {
+        this.username = username;
+    }
+
+    public void addProduct(Product product) {
+        products.add(product);
+        product.setUser(this);
+    }
+
+    public void removeProduct(Product product) {
+        products.remove(product);
+        product.setUser(null);
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public List&lt;Product&gt; getProducts() {
+        return products;
+    }
+}</code></pre>
+<h3><code>entities/onetomany/Product.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.onetomany;
+
+import jakarta.persistence.*;
+
+import java.util.Objects;
+
+@Entity(name = "iut.nantes.hibernate.entities.onetomany.Product")
+@Table(name = "om_product")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_name", nullable = false, length = 150,unique=true)
+    private String name;
+    @Column(name = "product_price", nullable = false)
+    private Double price;
+    @Column(name = "product_quantity", nullable = false)
+    private Integer quantity;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public Product() {
+
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public Product(String name, Double price, Integer quantity) {
+        if (price &lt;0 ||  quantity &lt; 0) {
+            throw new IllegalArgumentException("price and/or quantity cannot be negative");
+        }
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return Objects.equals(id, product.id) &amp;&amp; Objects.equals(name, product.name) &amp;&amp; Objects.equals(price, product.price) &amp;&amp; Objects.equals(quantity, product.quantity);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, price, quantity);
+    }
+}</code></pre>
+<h3><code>entities/onetomany/Main.java</code></h3>
+<pre><code>package iut.nantes.hibernate;
+
+import iut.nantes.hibernate.entities.onetomany.Product;
+import iut.nantes.hibernate.entities.onetomany.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            // 1. Création d'un utilisateur
+            User user = new User("amine");
+
+            // 2. Création des produits
+            Product p1 = new Product("PC", 1200.0, 5);
+            Product p2 = new Product("Clavier", 50.0, 10);
+            Product p3 = new Product("Souris", 25.0, 15);
+
+            // 3. Association des produits à l'utilisateur
+            user.addProduct(p1);
+            user.addProduct(p2);
+            user.addProduct(p3);
+
+            // 4. Enregistrement en base de données
+            em.getTransaction().begin();
+
+            em.persist(user);
+
+            em.getTransaction().commit();
+
+            System.out.println("Utilisateur et produits enregistrés !");
+
+            // 5. Récupération de l'utilisateur
+            em.clear();
+
+            User foundUser = em.find(User.class, user.getId());
+
+            System.out.println("\nUtilisateur : " + foundUser.getUsername());
+
+            // 6. Affichage des produits
+            System.out.println("Liste des produits :");
+
+            for (Product product : foundUser.getProducts()) {
+                System.out.println(product);
+            }
+
+            // 7. Suppression d'un produit
+            em.getTransaction().begin();
+
+            Product productToRemove = foundUser.getProducts().get(0);
+            foundUser.removeProduct(productToRemove);
+
+            em.getTransaction().commit();
+
+            System.out.println("\nProduit supprimé !");
+
+            // 8. Vérification
+            System.out.println("Produits restants :");
+
+            for (Product product : foundUser.getProducts()) {
+                System.out.println(product);
+            }
+
+        } catch (Exception e) {
+
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            e.printStackTrace();
+
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+}</code></pre>
+<div class="a-retenir"><ul><li><code>Product</code> porte la clé étrangère <code>user_id</code> : c’est le côté propriétaire. <code>mappedBy = "user"</code> désigne son attribut.</li><li><code>cascade</code> : persister le user persiste ses produits. <code>orphanRemoval</code> : un produit retiré de la liste est supprimé.</li></ul></div>
   </section>
 
   <section class="loi-card">
@@ -539,6 +1194,199 @@ public class Main {
         }
     }
 }</code></pre>
+  <h3><code>entities/manytomany/User.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomany;
+
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity(name = "iut.nantes.hibernate.entities.manytomany.User")
+@Table(name = "mm_user")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false)
+    private String username;
+
+    @ManyToMany(mappedBy = "users")
+    private Set&lt;Product&gt; products = new HashSet&lt;&gt;();
+
+    public User() {}
+
+    public User(String username) {
+        this.username = username;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public Set&lt;Product&gt; getProducts() {
+        return products;
+    }
+}</code></pre>
+<h3><code>entities/manytomany/Product.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomany;
+
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity(name = "iut.nantes.hibernate.entities.manytomany.Product")
+@Table(name = "mm_product")
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_name", nullable = false, length = 150, unique = true)
+    private String name;
+
+    @Column(name = "product_price", nullable = false)
+    private Double price;
+
+    @Column(name = "product_quantity", nullable = false)
+    private Integer quantity;
+
+
+    public Product() {}
+
+    public Product(String name, Double price, Integer quantity) {
+        if (price &lt; 0 || quantity &lt; 0) {
+            throw new IllegalArgumentException("price and/or quantity cannot be negative");
+        }
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    @ManyToMany
+    @JoinTable(
+            name = "product_user",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set&lt;User&gt; users = new HashSet&lt;&gt;();
+
+    public Set&lt;User&gt; getUsers() {
+        return users;
+    }
+
+    public void addUser(User user) {
+        users.add(user);
+        user.getProducts().add(this);
+    }
+
+    public void removeUser(User user) {
+        users.remove(user);
+        user.getProducts().remove(this);
+    }
+}</code></pre>
+<h3><code>entities/manytomany/Main.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomany;
+
+import iut.nantes.hibernate.entities.manytomany.Product;
+import iut.nantes.hibernate.entities.manytomany.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            // Création des utilisateurs
+            User user1 = new User("Alice");
+            User user2 = new User("Bob");
+
+            // Création des produits
+            Product product1 = new Product("Ordinateur", 899.99, 10);
+            Product product2 = new Product("Clavier", 49.99, 25);
+            Product product3 = new Product("Souris", 19.99, 50);
+
+            // Association ManyToMany
+            product1.addUser(user1);
+            product1.addUser(user2);
+
+            product2.addUser(user1);
+
+            product3.addUser(user2);
+
+            // Persistance
+            em.persist(user1);
+            em.persist(user2);
+
+            em.persist(product1);
+            em.persist(product2);
+            em.persist(product3);
+
+            em.getTransaction().commit();
+
+            // Affichage des associations
+            System.out.println("Produits de Alice :");
+
+            User alice = em.find(User.class, user1.getId());
+
+            for (Product product : alice.getProducts()) {
+                System.out.println(
+                        product.getName() + " - " + product.getPrice() + " €"
+                );
+            }
+
+            System.out.println("\nUtilisateurs du produit Ordinateur :");
+
+            Product ordinateur = em.find(Product.class, product1.getId());
+
+            for (User user : ordinateur.getUsers()) {
+                System.out.println(user.getUsername());
+            }
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+}</code></pre>
+<div class="a-retenir"><p>Chaque entité a sa propre table (<code>mm_user</code>, <code>mm_product</code>), sans points dans le nom. Sans <code>em.clear()</code> avant les <code>find</code>, tu relis le cache et pas la base.</p></div>
   </section>
 
   <section class="loi-card">
@@ -630,6 +1478,320 @@ public class UserProduct {
     }
 }</code></pre>
     <p>Coder User et Product qui seront en OneToMany avec UserProduct. Créer un main pour tester.</p>
+  <h3><code>entities/manytomanywithparameter/User.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomanywithparameter;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity(name="iut.nantes.hibernate.entities.manytomanywithparameter.User")
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private String username;
+
+    @OneToMany(mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private List&lt;UserProduct&gt; products = new ArrayList&lt;&gt;();
+
+    public User() {}
+
+    public User(String username) {
+        this.username = username;
+    }
+
+    public void addProduct(Product product, int quantity) {
+        UserProduct userProduct = new UserProduct(this, product, quantity);
+        products.add(userProduct);
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public List&lt;UserProduct&gt; getProducts() {
+        return products;
+    }
+}</code></pre>
+<h3><code>entities/manytomanywithparameter/Product.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomanywithparameter;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+@Entity(name = "iut.nantes.hibernate.entities.manytomanywithparameter.Product")
+@Table(name = "mp_product")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "product_name", nullable = false, length = 150,unique=true)
+    private String name;
+    @Column(name = "product_price", nullable = false)
+    private Double price;
+    @Column(name = "product_quantity", nullable = false)
+    private Integer quantity;
+    @OneToMany(mappedBy = "product")
+    private List&lt;UserProduct&gt; owners = new ArrayList&lt;&gt;();
+
+    public Product() {
+
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public Product(String name, Double price, Integer quantity) {
+        if (price &lt;0 ||  quantity &lt; 0) {
+            throw new IllegalArgumentException("price and/or quantity cannot be negative");
+        }
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return Objects.equals(id, product.id) &amp;&amp; Objects.equals(name, product.name) &amp;&amp; Objects.equals(price, product.price) &amp;&amp; Objects.equals(quantity, product.quantity);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, price, quantity);
+    }
+}</code></pre>
+<h3><code>entities/manytomanywithparameter/UserProduct.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomanywithparameter;
+
+import jakarta.persistence.*;
+
+@Entity(name="iut.nantes.hibernate.entities.manytomanywithparameter.UserProduct")
+@Table(name = "user_product")
+public class UserProduct {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    public UserProduct() {}
+
+    public UserProduct(User user, Product product, Integer quantity) {
+        if (quantity &lt; 0) {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative"
+            );
+        }
+
+        this.user = user;
+        this.product = product;
+        this.quantity = quantity;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        if (quantity &lt; 0) {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative"
+            );
+        }
+        this.quantity = quantity;
+    }
+}</code></pre>
+<h3><code>entities/manytomanywithparameter/Main.java</code></h3>
+<pre><code>package iut.nantes.hibernate.entities.manytomanywithparameter;
+
+import iut.nantes.hibernate.entities.manytomanywithparameter.User;
+import iut.nantes.hibernate.entities.manytomanywithparameter.Product;
+import iut.nantes.hibernate.entities.manytomanywithparameter.UserProduct;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        EntityManagerFactory emf =
+                Persistence.createEntityManagerFactory("myPersistenceUnit");
+
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            // Création des produits
+            Product p1 = new Product("Ordinateur", 899.99, 10);
+            Product p2 = new Product("Souris", 25.50, 50);
+            Product p3 = new Product("Clavier", 49.99, 30);
+
+            // Persistance des produits
+            em.persist(p1);
+            em.persist(p2);
+            em.persist(p3);
+
+            // Création des utilisateurs
+            User user1 = new User("Alice");
+            User user2 = new User("Bob");
+
+            // Association des produits avec les utilisateurs
+            user1.addProduct(p1, 2);
+            user1.addProduct(p2, 3);
+
+            user2.addProduct(p2, 1);
+            user2.addProduct(p3, 2);
+
+            // Persistance des utilisateurs
+            // CascadeType.ALL enregistre aussi les UserProduct
+            em.persist(user1);
+            em.persist(user2);
+
+            em.getTransaction().commit();
+
+            System.out.println("Données enregistrées avec succès !");
+
+            // Récupération d'un utilisateur
+            User user = em.find(User.class, user1.getId());
+
+            if (user != null) {
+                System.out.println("\nUtilisateur ID : " + user.getId());
+
+                for (UserProduct up : user.getProducts()) {
+                    System.out.println(
+                            "Produit : " + up.getProduct().getName()
+                                    + " | Quantité : " + up.getQuantity()
+                    );
+                }
+            }
+
+        } catch (Exception e) {
+
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+
+            e.printStackTrace();
+
+        } finally {
+            em.close();
+            emf.close();
+        }
+    }
+}</code></pre>
+<h3><code>META-INF/persistence.xml</code></h3><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             version="3.0"&gt;
+
+    &lt;persistence-unit name="myPersistenceUnit"&gt;
+        &lt;provider&gt;org.hibernate.jpa.HibernatePersistenceProvider&lt;/provider&gt;
+
+        &lt;class&gt;iut.nantes.hibernate.entities.Product&lt;/class&gt;
+
+        &lt;class&gt;iut.nantes.hibernate.entities.onetomany.Product&lt;/class&gt;
+        &lt;class&gt;iut.nantes.hibernate.entities.onetomany.User&lt;/class&gt;
+
+        &lt;class&gt;iut.nantes.hibernate.entities.manytomany.Product&lt;/class&gt;
+        &lt;class&gt;iut.nantes.hibernate.entities.manytomany.User&lt;/class&gt;
+
+        &lt;class&gt;iut.nantes.hibernate.entities.manytomanywithparameter.Product&lt;/class&gt;
+        &lt;class&gt;iut.nantes.hibernate.entities.manytomanywithparameter.User&lt;/class&gt;
+        &lt;class&gt;iut.nantes.hibernate.entities.manytomanywithparameter.UserProduct&lt;/class&gt;
+
+
+        &lt;properties&gt;
+            &lt;property name="jakarta.persistence.jdbc.driver"
+                      value="org.h2.Driver"/&gt;
+            &lt;property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/&gt;
+            &lt;!-- Travail sur disque
+            &lt;property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:~/test"/&gt;
+                      --&gt;
+            &lt;property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:mem:test"/&gt;
+            &lt;property name="jakarta.persistence.jdbc.user"
+                      value="sa"/&gt;
+            &lt;property name="jakarta.persistence.jdbc.password"
+                      value=""/&gt;
+
+            &lt;property name="hibernate.hbm2ddl.auto"
+                      value="update"/&gt;
+            &lt;property name="hibernate.show_sql"
+                      value="true"/&gt;
+            &lt;property name="show_sql" value="true" /&gt;
+            &lt;property name="format_sql" value="true" /&gt;
+        &lt;/properties&gt;
+
+    &lt;/persistence-unit&gt;
+&lt;/persistence&gt;</code></pre><div class="a-retenir"><ul><li>La relation a un attribut (<code>quantity</code>), donc elle devient une entité : deux <code>@ManyToOne</code>.</li><li>Les produits sont persistés à part ; la cascade de <code>User</code> enregistre les <code>UserProduct</code>.</li><li><code>addProduct</code> ne remplit pas <code>product.owners</code> : pour garder les deux côtés cohérents, ajoute-y aussi <code>userProduct</code> (avec une méthode dans <code>Product</code>).</li></ul></div>
   </section>
 
 </body>

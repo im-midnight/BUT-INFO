@@ -224,7 +224,24 @@ em.close();</code></pre>
 
   <!-- 6. SYNTHÈSE -->
   <section class="loi-card">
-    <h2>6. Synthèse</h2>
+<h2>6. Ce qu’il faut savoir pour le TD</h2>
+<h3>Les 4 états d’une entité</h3><div class="table-wrapper"><table><thead><tr><th>État</th><th>Signification</th><th>Comment on y arrive</th></tr></thead><tbody><tr><td>Nouvelle</td><td>Pas encore connue de JPA</td><td><code>new Product(...)</code></td></tr><tr><td>Gérée</td><td>Suivie : toute modification part en base au commit</td><td><code>persist</code>, <code>find</code>, requête, retour de <code>merge</code></td></tr><tr><td>Détachée</td><td>Existe en base mais n’est plus suivie</td><td><code>clear</code>, <code>close</code></td></tr><tr><td>Supprimée</td><td>Sera effacée au commit</td><td><code>remove</code></td></tr></tbody></table></div><h3>Session ou EntityManager</h3><div class="table-wrapper"><table><thead><tr><th></th><th>Session (Hibernate)</th><th>EntityManager (JPA)</th></tr></thead><tbody><tr><td>Configuration</td><td><code>hibernate.cfg.xml</code></td><td><code>META-INF/persistence.xml</code></td></tr><tr><td>Fabrique</td><td><code>SessionFactory</code></td><td><code>EntityManagerFactory</code></td></tr></tbody></table></div><h3>Le squelette à connaître par cœur</h3><pre><code>EntityTransaction tx = em.getTransaction();
+try {
+    tx.begin();
+    // persist, merge, remove
+    tx.commit();
+} catch (Exception e) {
+    if (tx.isActive()) tx.rollback();
+    throw e;
+}</code></pre><h3>Requêtes JPQL</h3><p>On interroge les classes et leurs attributs, pas les tables ni les colonnes.</p><pre><code>em.createQuery("SELECT p FROM Product p WHERE p.id IN :ids", Product.class)
+  .setParameter("ids", ids)
+  .getResultList();
+
+em.createQuery("SELECT COUNT(p) FROM Product p", Long.class).getSingleResult();</code></pre><h3>Réussir une relation</h3><div class="a-retenir"><ul><li>Le côté propriétaire a la clé étrangère ou le <code>@JoinTable</code> ; l’autre a <code>mappedBy</code>. Seul le propriétaire est enregistré.</li><li>En mémoire, mets à jour les deux côtés avec des méthodes <code>addX</code> / <code>removeX</code>.</li><li>Par défaut : <code>@ManyToOne</code> et <code>@OneToOne</code> sont EAGER, <code>@OneToMany</code> et <code>@ManyToMany</code> sont LAZY.</li><li>Chaque entité a un constructeur sans argument. Deux entités de même nom simple demandent des <code>@Entity(name=...)</code> différents, et chacune sa table.</li><li>Toute nouvelle entité se déclare dans <code>persistence.xml</code> avec <code>&lt;class&gt;</code>.</li></ul></div>
+</section>
+
+  <section class="loi-card">
+    <h2>7. Synthèse</h2>
     <p>L'essentiel à retenir sur JPA pour modéliser et manipuler une base de données en Java :</p>
     <div class="table-wrapper">
       <table>
